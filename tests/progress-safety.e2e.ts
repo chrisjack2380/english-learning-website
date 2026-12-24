@@ -40,11 +40,21 @@ test('protected storage survives temporary learning until a valid import is conf
       mimeType: 'application/json',
       buffer: Buffer.from(JSON.stringify(state)),
     });
-  page.once('dialog', (dialog) => dialog.dismiss());
-  await importState();
+  // Reading File.text() completes after setInputFiles. Wait for each
+  // confirmation and the form reset before registering the next decision.
+  async function respondToImport(confirm: boolean) {
+    const decision = page.waitForEvent('dialog').then(async (dialog) => {
+      const message = dialog.message();
+      if (confirm) await dialog.accept();
+      else await dialog.dismiss();
+      expect(message).toContain('确认替换');
+    });
+    await Promise.all([decision, importState()]);
+    await expect(file).toHaveValue('');
+  }
+  await respondToImport(false);
   expect(await stored(page)).toBe(broken);
-  page.once('dialog', (dialog) => dialog.accept());
-  await importState();
+  await respondToImport(true);
   await expect(page.getByText('备份已导入，学习进度已恢复。')).toBeVisible();
   await expect.poll(async () => JSON.parse((await stored(page))!).profile.minutes).toBe(10);
   await page.reload();
