@@ -23,7 +23,11 @@ Windows，Node 24.15.0，Chromium 独立浏览器上下文，生产子路径 `/e
 
 **第一次发布。** [23e47b6 的 Pages 构建](https://github.com/chrisjack2380/english-learning-website/actions/runs/51635609712/job/159605423787) 单元 84/84、生产浏览器 98/98，部署成功。本机访问原网址 HTTP 200，入口脚本与本机构建同为 `index-BwRkshdy.js`。隔离的 360 × 780 浏览器在线走完通勤首段，回应和换境草稿各刷新一次后均能继续。独立 [PR 检查](https://github.com/chrisjack2380/english-learning-website/actions/runs/51635617922) 首次为 97/98。备份测试在文件异步读取尚未完成时注册两次弹窗处理，已改为逐次等待确认和表单重置。生产站点逻辑未更改。修正后在本机生产预览重复该测试 12/12 通过。
 
-**证据。** 本机生产 HTML 在 `playwright-report/production/index.html`，截图在 `output/local/playwright/`，同屏对照在 `output/local/upgrade/360-{prior,now}-task.png`。线上使用独立报告目录和 Pages 的 pages-online-evidence。模拟网络、语音识别和模型不等于真实设备、真人或供应商验收。
+**公开网站与复测。** [应用 23e47b6 的发布后检查](https://github.com/chrisjack2380/english-learning-website/actions/runs/51635609712/job/159609868176) 通过 98/98（7.1 分钟）。修正测试的 [641b30c](https://github.com/chrisjack2380/english-learning-website/actions/runs/51637524665/job/159611790589) 通过 GitHub 单元 84/84 和生产浏览器 98/98（6.2 分钟）。在 Windows 上对同一套应用另跑完整生产回归 98/98（2.4 分钟）和实际 HTTPS 98/98（7.2 分钟），包括受保护档案取消与确认导入、双标签页改址、脚本故障恢复、七条路线和 1480 个音频资源。音频逐资源验证检查返回状态、类型与体积，实际播放和慢速控制使用样例。
+
+另用两个全新浏览器上下文，在本机开发预览分别按顺序完成 11 节 B1–B2 和 11 节 C1 引导课。每对回应任务不同，刷新后两组各保留 11 条引导完成，选择支架未获独立输出分。换境、次日无提示作答和返学率必须分开评估，当前无真实用户效果数据。
+
+**证据。** 本机生产 HTML 在 `playwright-report/production/index.html`，截图在 `output/local/playwright/`，同屏对照在 `output/local/upgrade/360-{prior,now}-task.png`。本机线上报告为 `playwright-report/online/index.html`，本机同屏对照见 `output/local/upgrade/comparison.html`。上述文件未随网站发布。GitHub 另存 Pages 的 pages-online-evidence。模拟网络、语音识别和模型不等于真实设备、真人或供应商验收。
 
 ---
 
