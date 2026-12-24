@@ -5,6 +5,7 @@ import { adultVocabulary, adultTranslations } from './legacy-teaching';
 import { communicationScenes } from './advanced-content';
 import { beginnerVocabulary } from './beginner-teaching';
 import basicExpressions from './basic-expressions.json' with { type: 'json' };
+import { optionOrder } from './option-order';
 export type LearningGoal = 'ielts' | 'toefl' | 'business' | 'work' | 'daily';
 export const goalLabels: Record<LearningGoal, string> = {
   ielts: 'IELTS',
@@ -30,9 +31,13 @@ export type KnowledgeEntry = {
   usage: string;
   contrast: string;
   scene: string;
+  stageId?: string;
   domain: 'business' | 'academic' | 'daily';
   source: string;
   question: { prompt: string; options: string[]; answer: string; why: string };
+};
+type Unit = Omit<KnowledgeEntry, 'question'> & {
+  question: Pick<KnowledgeEntry['question'], 'prompt' | 'why'>;
 };
 export const knowledgeSources = [
   {
@@ -497,7 +502,7 @@ const seeds: Seed[] = [
     'presentation',
   ],
 ];
-export const coreKnowledgeEntries: KnowledgeEntry[] = seeds.map(
+const coreUnits: Unit[] = seeds.map(
   ([term, zh, en, ipa, collocations, example, translation, usage, contrast, domain, scene]) => ({
     id: term.replaceAll(' ', '-'),
     term,
@@ -550,8 +555,6 @@ export const coreKnowledgeEntries: KnowledgeEntry[] = seeds.map(
     source: domain === 'academic' ? 'awl' : 'original',
     question: {
       prompt: `在这个例句中，${term} 表示什么？`,
-      options: [zh, '无需证据即可保证结果', '与当前任务无关的个人信息'],
-      answer: zh,
       why: contrast,
     },
   }),
@@ -563,10 +566,11 @@ export const wordId = (term: string) =>
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, '-')
         .replace(/^-|-$/g, '');
-const lifeEntries: KnowledgeEntry[] = [...lifeJourneys, officeLab].flatMap((j) =>
+const journeys = [...lifeJourneys, officeLab];
+const lifeEntries: Unit[] = journeys.flatMap((j) =>
   j.stages.flatMap((s) => [
     ...s.words.map(
-      ([term, zh, en, example, translation, collocations]): KnowledgeEntry => ({
+      ([term, zh, en, example, translation, collocations]): Unit => ({
         id: wordId(term),
         term,
         zh,
@@ -583,24 +587,17 @@ const lifeEntries: KnowledgeEntry[] = [...lifeJourneys, officeLab].flatMap((j) =
         usage: `${s.title}：${en}。`,
         contrast: '按当前情境理解；简单的同义表达也可以准确传达意思。',
         scene: j.id,
+        stageId: s.id,
         domain: 'daily',
         source: 'original',
         question: {
           prompt: `在这个场景中，${term} 表示什么？`,
-          options: [
-            zh,
-            ...s.words
-              .filter((w) => w[0] !== term)
-              .slice(0, 2)
-              .map((w) => w[1]),
-          ],
-          answer: zh,
           why: translation,
         },
       }),
     ),
     ...s.expressions.map(
-      ([term, zh, explanation]): KnowledgeEntry => ({
+      ([term, zh, explanation]): Unit => ({
         id: wordId(term),
         term,
         zh,
@@ -617,25 +614,20 @@ const lifeEntries: KnowledgeEntry[] = [...lifeJourneys, officeLab].flatMap((j) =
         usage: explanation,
         contrast: explanation,
         scene: j.id,
+        stageId: s.id,
         domain: 'daily',
         source: 'original',
         question: {
           prompt: `这句话在${s.title}中想表达什么？`,
-          options: [
-            zh,
-            ...s.expressions.filter((e) => e[0] !== term).map((e) => e[1]),
-            '拒绝参与当前活动',
-          ],
-          answer: zh,
           why: explanation,
         },
       }),
     ),
   ]),
 );
-const legacyEntries: KnowledgeEntry[] = [
+const legacyEntries: Unit[] = [
   ...adultVocabulary.map(
-    ([term, zh, en, example, translation, collocations]): KnowledgeEntry => ({
+    ([term, zh, en, example, translation, collocations]): Unit => ({
       id: wordId(term),
       term,
       zh,
@@ -657,8 +649,6 @@ const legacyEntries: KnowledgeEntry[] = [
       source: 'original',
       question: {
         prompt: `这里的 ${term} 表示什么？`,
-        options: [zh, '去机场办理登机', '选择水果的成熟程度'],
-        answer: zh,
         why: translation,
       },
     }),
@@ -685,17 +675,39 @@ const legacyEntries: KnowledgeEntry[] = [
       source: 'original',
       question: {
         prompt: '这句表达想传递什么？',
-        options: [adultTranslations[e.natural] || e.usage, '要求购买一张机票', '询问水果价格'],
-        answer: adultTranslations[e.natural] || e.usage,
         why: e.explanation,
       },
     })),
   ),
 ];
-const basicEntries: KnowledgeEntry[] = [
+const basicSceneByExpression = new Map<string, string>([
+  ...['Hello!', "I'm Lin.", 'Nice to meet you, too.', 'Goodbye!'].map(
+    (term) => [term, 'greeting'] as const,
+  ),
+  ...[
+    "I'd like a coffee, please.",
+    'A small one, please.',
+    'Three dollars.',
+    "Yes, that's fine.",
+    'Thank you!',
+    'Two cups.',
+    'Three cups.',
+    'Thank you.',
+  ].map((term) => [term, 'cafe'] as const),
+  ...[
+    'Excuse me. Where is the cafe?',
+    'Go straight.',
+    'Turn right.',
+    'Thank you for your help.',
+    'The cup is on the table.',
+    'The cup is under the table.',
+    'The cup is in the box.',
+  ].map((term) => [term, 'directions'] as const),
+]);
+const basicEntries: Unit[] = [
   ...Object.entries(beginnerVocabulary).flatMap(([scene, words]) =>
     words.map(
-      ([term, zh, en, example, translation, collocations]): KnowledgeEntry => ({
+      ([term, zh, en, example, translation, collocations]): Unit => ({
         id: wordId(term),
         term,
         zh,
@@ -716,14 +728,6 @@ const basicEntries: KnowledgeEntry[] = [
         source: 'original',
         question: {
           prompt: `这里的 ${term} 表示什么？`,
-          options: [
-            zh,
-            ...words
-              .filter((w) => w[0] !== term)
-              .slice(0, 2)
-              .map((w) => w[1]),
-          ],
-          answer: zh,
           why: translation,
         },
       }),
@@ -745,31 +749,118 @@ const basicEntries: KnowledgeEntry[] = [
     ipa: '',
     usage: e.zh,
     contrast: '简单表达同样可以完成任务。',
-    scene: 'greeting',
+    scene: basicSceneByExpression.get(e.en)!,
     domain: 'daily' as const,
     source: 'original',
     question: {
       prompt: '这句表达是什么意思？',
-      options: [
-        e.zh,
-        ...basicExpressions
-          .filter((x) => x.zh !== e.zh)
-          .slice(0, 2)
-          .map((x) => x.zh),
-      ],
-      answer: e.zh,
       why: e.zh,
     },
   })),
 ];
-export const knowledgeEntries: KnowledgeEntry[] = [
+const units = [
   ...new Map(
-    [...coreKnowledgeEntries, ...lifeEntries, ...legacyEntries, ...basicEntries].map((e) => [
-      e.id,
-      e,
-    ]),
+    [...coreUnits, ...lifeEntries, ...legacyEntries, ...basicEntries].map((e) => [e.id, e]),
   ).values(),
-].map((e) => coreKnowledgeEntries.find((c) => c.id === e.id) || e);
+].map((e) => coreUnits.find((c) => c.id === e.id) || e);
+
+// A definition, a request and a complete reply call for different kinds of choices.
+// Keep topic and speech form together, then vary the two neighbours for each question.
+function groupKey(entry: Unit, scope: string) {
+  return scope + (entry.example === entry.term ? ':sentence' : ':term');
+}
+const peers = new Map<string, Unit[]>();
+function scopes(e: Unit) {
+  const topic = e.level === 'A1' ? 'beginners' : e.domain;
+  const groups = [e.scene, topic];
+  if (e.stageId) groups.unshift(e.stageId + ':stage');
+  return groups.map((scope) => groupKey(e, scope));
+}
+for (const e of units) {
+  for (const group of scopes(e)) {
+    if (!peers.has(group)) peers.set(group, []);
+    peers.get(group)!.push(e);
+  }
+}
+const contrasts: Record<string, [string, string]> = {
+  allocate: ['prioritize', 'negotiate'],
+  assess: ['justify', 'synthesize'],
+  evidence: ['hypothesis', 'causal-relationship'],
+  constraint: ['trade-off', 'concession'],
+  sustainable: ['reliable', 'significant'],
+  mitigate: ['assess', 'acknowledge'],
+  implement: ['evaluate', 'justify'],
+  evaluate: ['implement', 'prioritize'],
+  justify: ['clarify', 'acknowledge'],
+  infer: ['assess', 'synthesize'],
+  coherent: ['significant', 'reliable'],
+  significant: ['coherent', 'sustainable'],
+  reliable: ['significant', 'coherent'],
+  perspective: ['hypothesis', 'assumption'],
+  clarify: ['negotiate', 'justify'],
+  negotiate: ['clarify', 'commit'],
+  prioritize: ['allocate', 'implement'],
+  'trade-off': ['constraint', 'concession'],
+  'follow-up': ['escalate', 'revisit'],
+  'subject-to-approval': ['provided-that', 'on-the-other-hand'],
+  'provided-that': ['whereas', 'subject-to-approval'],
+  whereas: ['provided-that', 'in-hindsight'],
+  'causal-relationship': ['hypothesis', 'evidence'],
+  hypothesis: ['evidence', 'constraint'],
+  synthesize: ['infer', 'justify'],
+  acknowledge: ['justify', 'prioritize'],
+  hedging: ['present-perfect-continuous', 'causal-relationship'],
+  'present-perfect-continuous': ['hedging', 'in-hindsight'],
+  'get-into': ['find-my-feet', 'mingle'],
+  'find-my-feet': ['get-into', 'follow-up'],
+  'written-confirmation': ['additional-charge', 'status-update'],
+  'on-the-other-hand': ['provided-that', 'in-hindsight'],
+};
+const unitsById = new Map(units.map((entry) => [entry.id, entry]));
+function distractors(e: Unit): Unit[] {
+  const pair = contrasts[e.id];
+  if (pair) return pair.map((id) => unitsById.get(id)!);
+  const others = new Map<string, Unit>();
+  for (const group of scopes(e)) {
+    const pool = peers.get(group)!;
+    const index = pool.indexOf(e);
+    for (let i = 1; i < pool.length; i++) {
+      const offset = i % 2 ? (i + 1) / 2 : -i / 2;
+      const item = pool[(index + offset + pool.length) % pool.length];
+      if (item.zh !== e.zh) others.set(item.id, item);
+      if (others.size === 2) return [...others.values()];
+    }
+  }
+  return [...others.values()];
+}
+const comparisons = new Map(units.map((e) => [e.id, distractors(e)]));
+export function reviewAlternatives(e: KnowledgeEntry): string[] {
+  return (comparisons.get(e.id) || []).map((alternative) => alternative.term);
+}
+export const knowledgeEntries: KnowledgeEntry[] = units.map((e) => ({
+  ...e,
+  question: {
+    ...e.question,
+    answer: e.zh,
+    options: optionOrder(
+      [e.zh, ...comparisons.get(e.id)!.map((other) => other.zh)],
+      e.id,
+      'definition',
+    ),
+  },
+}));
+export const coreKnowledgeEntries = knowledgeEntries.filter((e) =>
+  coreUnits.some((core) => core.id === e.id),
+);
+
+export function knowledgeRoute(e: KnowledgeEntry) {
+  const journey = journeys.find((j) => j.id === e.scene);
+  if (journey && e.stageId) return { kind: 'journey', journey, stageId: e.stageId } as const;
+  if (Object.hasOwn(beginnerVocabulary, e.scene))
+    return { kind: 'basic', sceneId: e.scene, focusTerm: e.term } as const;
+  return { kind: 'communication', knowledgeId: e.id } as const;
+}
+
 export function lookupKnowledge(text: string) {
   const normalized = text
     .toLowerCase()

@@ -1771,7 +1771,7 @@ input:not([type='radio']):not([type='file']):not([type='checkbox']) {
   color: #8a937d;
   line-height: 2;
 }
-.onboard-art .world {
+.onboard-art .journey-world {
   margin-top: 25px;
   border: 0;
   border-radius: 120px 120px 20px 20px;
@@ -2850,11 +2850,12 @@ input:not([type='radio']):not([type='file']):not([type='checkbox']) {
     font-size: 12px;
     line-height: 1.9;
   }
-  .onboard-art .world {
+  .onboard-art .journey-world {
     position: absolute;
     right: 0;
-    top: 46px;
-    width: 46%;
+    top: 44px;
+    width: 43%;
+    max-width: 222px;
     border-radius: 60px 60px 12px 12px;
     margin: 0;
   }
@@ -2928,7 +2929,7 @@ input:not([type='radio']):not([type='file']):not([type='checkbox']) {
   .stats-row strong small {
     display: block;
   }
-  .onboard-art .world {
+  .onboard-art .journey-world {
     width: 43%;
     top: 60px;
   }
@@ -4215,5 +4216,441 @@ select {
 @media (prefers-reduced-motion: reduce) {
   .scene-activity * {
     animation: none !important;
+  }
+}
+
+/* Keep the scene prominent for observation and the current exercise within reach. */
+.observation-intro {
+  margin: 0 0 16px;
+}
+.observation-intro h2 {
+  font-size: 21px;
+  line-height: 1.4;
+  margin: 6px 0;
+}
+.observation-intro p {
+  font-size: 14px;
+  color: var(--muted);
+  margin: 6px 0;
+}
+.observation-intro h2:focus,
+.journey-lesson h2:focus,
+.transfer-practice:focus {
+  outline: none;
+}
+.journey-lesson,
+.transfer-practice,
+.journey-environment,
+.journey-player :is(button, textarea, input) {
+  scroll-margin-block: 18px;
+}
+.word-progress {
+  accent-color: var(--green);
+  width: 100%;
+  height: 10px;
+  border: none;
+  margin-bottom: 10px;
+}
+.text-office .world-word-elements {
+  position: static;
+  padding-top: 16px;
+}
+.journey-player .journey-lesson {
+  overflow-wrap: anywhere;
+}
+.journey-player .journey-lesson .response-options {
+  display: flex;
+}
+.journey-player .journey-environment .journey-world:has(.world-word-elements) {
+  min-height: 358px;
+}
+.journey-player .scene-activity {
+  inset: 85px 18px 174px;
+}
+.journey-player .scene-state {
+  top: 6px;
+  max-width: 67%;
+  line-height: 1.4;
+}
+.journey-player .scene-actor {
+  height: 70px;
+}
+.journey-player .scene-actor b {
+  height: 44px;
+}
+.journey-player .scene-view-switch .tag {
+  min-height: 32px;
+}
+.journey-player .scene-view-switch {
+  top: 44px;
+}
+.journey-player .scene-content:has(.image-fallback-note) .scene-activity {
+  display: none;
+}
+.journey-player .image-fallback-note {
+  padding-top: 95px;
+}
+.journey-lesson .auto-dialogue {
+  margin: 12px 0;
+}
+.journey-lesson .auto-dialogue .text-button {
+  margin-inline: 8px;
+  font-size: 13px;
+}
+.journey-lesson .auto-dialogue .button {
+  margin-top: 0;
+}
+.journey-lesson .recall-clue {
+  color: var(--green);
+  font-weight: 600;
+  border-left: 3px solid #9aad89;
+  padding-left: 12px;
+}
+.answer-hints {
+  margin: 12px 0;
+}
+.answer-note,
+.transfer-feedback {
+  border-left: 3px solid #a3b696;
+  padding: 14px 16px;
+  background: #fffefa;
+  line-height: 1.7;
+}
+.answer-note [lang='en'],
+.transfer-feedback [lang='en'] {
+  font-weight: 600;
+}
+.transfer-practice {
+  margin: 20px 0;
+  padding: 19px;
+  background: #edf2e9;
+  border: 1px solid #d9e4d2;
+  border-radius: 16px;
+}
+.transfer-practice h3 {
+  margin: 12px 0 6px;
+  font-size: 19px;
+}
+.transfer-practice p {
+  margin: 8px 0;
+  line-height: 1.65;
+}
+.transfer-practice label {
+  display: block;
+  margin: 16px 0 8px;
+  font-weight: 600;
+}
+.transfer-practice textarea {
+  border-radius: 9px;
+  border: 1px solid #94a78b;
+  padding: 12px;
+  font: inherit;
+  font-size: 16px;
+  color: inherit;
+  background: #fffefa;
+  resize: vertical;
+}
+.transfer-practice .transfer-line {
+  font-size: 20px;
+  font-weight: 600;
+}
+.transfer-practice .button {
+  margin-top: 6px;
+}
+.transfer-caption,
+.transfer-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.transfer-caption {
+  color: #496649;
+  font-size: 13px;
+  font-weight: 600;
+}
+.transfer-controls {
+  justify-content: space-between;
+  margin-block: 6px 12px;
+}
+.transfer-practice .text-button {
+  min-height: 40px;
+}
+.transfer-feedback {
+  font-size: 14px;
+}
+.route-toggle,
+.scene-toggle {
+  display: none;
+}
+.journey-player .journey-lesson .english {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 760px) {
+  .journey-player > .section-heading {
+    margin: 12px 0 5px;
+    align-items: center;
+  }
+  .journey-player > .section-heading h1 {
+    font-size: 21px;
+  }
+  .journey-player > .section-heading :is(.eyebrow, .muted) {
+    display: none;
+  }
+  .journey-player .route-toggle,
+  .journey-player .scene-toggle {
+    display: inline-flex;
+    min-height: 36px;
+    font-size: 13px;
+  }
+  .journey-player .journey-stage-road:not(.expanded) {
+    display: none;
+  }
+  .journey-player .journey-stage-road {
+    margin: 6px 0;
+  }
+  .journey-player .teaching-road {
+    margin: 6px 0 12px;
+    gap: 3px;
+  }
+  .journey-player .teaching-road li {
+    padding: 6px 8px;
+  }
+  .journey-player .teaching-road li:not(.current) {
+    display: none;
+  }
+  .journey-player .teaching-road li.current + li {
+    display: block;
+  }
+  .journey-player .teaching-road li.current + li::before {
+    content: '接下来 · ';
+  }
+  .journey-player .journey-layout {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .journey-player:not(.phase-0):not(.scene-open) .scene-content {
+    display: none;
+  }
+  .journey-player:not(.phase-0):not(.scene-open) .discovered-word {
+    display: none;
+  }
+  .journey-player:not(.phase-0) .journey-environment {
+    order: 2;
+  }
+  .journey-player:not(.phase-0) .journey-lesson {
+    order: 1;
+  }
+  .journey-player .journey-lesson {
+    padding: 16px !important;
+  }
+  .journey-player .journey-lesson h2 {
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+  .journey-player .journey-lesson h3 {
+    font-size: 17px;
+    line-height: 1.5;
+  }
+  .journey-player .journey-lesson .eyebrow {
+    font-size: 11px;
+  }
+  .journey-player .guided-options {
+    gap: 7px;
+    margin: 12px 0;
+  }
+  .journey-player .guided-options button {
+    padding: 12px;
+    min-height: 45px;
+  }
+  .journey-player .observation-intro .eyebrow {
+    display: none;
+  }
+  .journey-player .observation-intro h2 {
+    font-size: 18px;
+  }
+  .journey-player .observation-intro {
+    margin: 0 0 10px;
+  }
+  .journey-player .journey-environment .journey-world:has(.world-word-elements) {
+    min-height: 350px;
+  }
+  .journey-player .world-word-elements {
+    bottom: 12px;
+    left: 12px;
+    right: 12px;
+    gap: 6px;
+  }
+  .journey-player .world-word-elements button {
+    padding: 7px 8px;
+  }
+  .journey-player .transfer-practice {
+    padding: 14px;
+  }
+  .journey-player .scene-state {
+    font-size: 12px;
+  }
+  .journey-player .auto-dialogue {
+    padding: 14px;
+  }
+  .journey-player.phase-0 .journey-environment {
+    display: flex;
+    flex-direction: column;
+  }
+  .journey-player.phase-0 .auto-dialogue {
+    order: 2;
+    margin-bottom: 0;
+  }
+  .journey-player.phase-0 .discovered-word {
+    margin-top: 10px;
+    padding: 14px !important;
+  }
+}
+@media (max-width: 700px) {
+  .journey-player .journey-lesson,
+  .journey-player .transfer-practice,
+  .journey-player :is(button, textarea, input) {
+    scroll-margin-top: 124px;
+  }
+}
+
+.journey-lesson .note {
+  display: block;
+  margin-block: 10px;
+}
+.journey-lesson .response-saved {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+.journey-lesson .transfer-street {
+  display: none;
+}
+.journey-lesson .transfer-feedback {
+  margin-block: 12px;
+}
+.journey-lesson h2 + .english {
+  margin-top: 10px;
+}
+.journey-player .scene-view-switch button {
+  border: 0;
+}
+.journey-player .scene-actor {
+  right: 7%;
+}
+@media (max-width: 760px) {
+  .transferring .journey-environment {
+    display: none;
+  }
+  .journey-lesson .transfer-street {
+    display: block;
+    margin: 12px 0;
+    border-radius: 10px;
+    aspect-ratio: 2.6;
+    background-color: #dfe9db;
+    background-size: 300% 300%;
+    background-position: 0 0;
+  }
+  .journey-player .transfer-caption {
+    font-size: 12px;
+  }
+  .journey-player .journey-lesson .english {
+    font-size: 21px;
+    line-height: 1.45;
+    margin: 14px 0;
+  }
+  .journey-player .journey-lesson .muted {
+    line-height: 1.6;
+  }
+  .journey-player:not(.phase-0) .journey-environment:has(.discovered-word) {
+    display: flex;
+    flex-direction: column;
+  }
+  .journey-player:not(.phase-0) .journey-environment .auto-dialogue {
+    order: 3;
+  }
+  .journey-player .journey-lesson .button.primary {
+    margin-top: 10px;
+  }
+  .journey-player .guided-options button {
+    font-size: 15px;
+  }
+}
+
+/* Preview the selected lesson using the same image as today's card. */
+.onboard-art .journey-world {
+  min-height: 0;
+}
+.onboard-art .journey-place {
+  top: auto;
+  bottom: 18px;
+  left: 24px;
+  right: 16px;
+  font-size: 17px;
+}
+.onboard-art .world-pause {
+  top: auto;
+  bottom: 12px;
+}
+.onboard-art .image-fallback-note {
+  padding: 30% 14px 0;
+  text-align: center;
+}
+.onboard-art > p,
+.onboard-promise {
+  color: #52644f;
+}
+@media (max-width: 960px) {
+  .onboard-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+  .duration-options > button {
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 700px) {
+  .onboard-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .onboard-art .journey-world {
+    aspect-ratio: 1.23;
+    max-height: 145px;
+  }
+  .onboard-art .journey-place {
+    bottom: 10px;
+    left: 9px;
+    right: 42px;
+    font-size: 12px;
+    letter-spacing: 0;
+  }
+  .onboard-art .world-pause {
+    bottom: 5px;
+    right: 5px;
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+  }
+  .onboard-art .image-loading-note,
+  .onboard-art .image-fallback-note {
+    font-size: 11px;
+    padding: 0;
+    top: 38%;
+    position: absolute;
+    left: 8px;
+    right: 8px;
+  }
+}
+@media (max-width: 360px) {
+  .onboard-art .journey-world {
+    width: 40%;
+  }
+  .onboard-art h1 {
+    font-size: 25px;
+  }
+  .onboard-art > p {
+    font-size: 11px;
   }
 }

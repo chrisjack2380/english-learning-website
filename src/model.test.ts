@@ -40,6 +40,16 @@ describe('private model settings and safe provider transport', () => {
     lockModels();
     vi.unstubAllGlobals();
   });
+  it('requires fresh authorization after a second tab changes the destination', async () => {
+    const first = config('compatible');
+    await saveModel(first, mockKey);
+    const other = { ...first, endpoint: 'https://other.example.org/chat/completions' };
+    storage.set(MODEL_PREFS_KEY, JSON.stringify({ models: [other], defaultId: first.id }));
+    expect(() => activeModel()).toThrow('解锁');
+    expect(hasSecret(first.id)).toBe(false);
+    storage.set(MODEL_PREFS_KEY, JSON.stringify({ models: [first], defaultId: first.id }));
+    expect(() => activeModel()).toThrow('解锁');
+  });
   it('keeps session keys off disk and stores only whitelisted metadata', async () => {
     await saveModel({ ...config(), apiKey: 'unexpected' } as ModelConfig, mockKey);
     expect(hasSecret(config().id)).toBe(true);

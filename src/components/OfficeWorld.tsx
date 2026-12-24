@@ -54,6 +54,7 @@ export default function OfficeWorld({
     scene.add(light);
     const resize = () => {
       const { width, height } = element.getBoundingClientRect();
+      if (!width || !height) return;
       renderer.setSize(width, height);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
@@ -61,7 +62,7 @@ export default function OfficeWorld({
     const observer = new ResizeObserver(resize);
     observer.observe(element);
     resize();
-    const clock = new THREE.Clock();
+    let previousFrame = 0;
     const ray = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let pointerDown = { x: 0, y: 0 };
@@ -130,16 +131,18 @@ export default function OfficeWorld({
         if (!disposed) setStatus('fallback');
       },
     );
-    const tick = () => {
+    const tick = (now: number) => {
       if (disposed) return;
       frame = requestAnimationFrame(tick);
-      const delta = Math.min(clock.getDelta(), 0.1);
+      const delta = previousFrame ? Math.min((now - previousFrame) / 1000, 0.1) : 0;
+      previousFrame = now;
+      if (!element.clientWidth || !model) return;
       if (!reduced.current) mixer?.update(delta);
       if (mixer) canvas.dataset.animationTime = String(mixer.time);
       controls.update();
       renderer.render(scene, camera);
     };
-    tick();
+    frame = requestAnimationFrame(tick);
     return () => {
       disposed = true;
       cancelAnimationFrame(frame);

@@ -16,6 +16,7 @@ export function ReviewPanel({
   const [queue, setQueue] = useState(() => dueLessons(state).map((l) => l.id));
   const [index, setIndex] = useState(0);
   const [results, setResults] = useState<boolean[]>([]);
+  const [early, setEarly] = useState(false);
   const current = lessons.find((l) => l.id === queue[index]);
   return (
     <section>
@@ -55,12 +56,12 @@ export function ReviewPanel({
           <h2>{results.length ? '本轮复习完成' : '今天没有到期的课程'}</h2>
           <p>
             {results.length
-              ? `${results.filter(Boolean).length} / ${results.length} 个知识点首次回忆正确。${results.some((x) => !x) ? '答错的知识已安排 10 分钟后再练。' : '正确知识的复习间隔已延长。'}`
+              ? `${results.filter(Boolean).length} / ${results.length} 个知识点首次回忆正确。${results.some((x) => !x) ? '答错的知识已安排 10 分钟内再练。' : early ? '未到期的课程保留原复习日期。' : '正确知识的复习间隔已延长。'}`
               : '学完课程后会自动安排复习，你也可以提前巩固。'}
           </p>
           <p className="note">
             首次错题：立即复习；正确课程：次日复习。复习正确后按 1 / 3 / 7 / 14 天延长；复习答错则
-            10 分钟后再练。这是学习建议，不是长期掌握保证。
+            10 分钟后再练。提前巩固答对不会延长间隔。
           </p>
           <button className="button primary" onClick={onExit}>
             回到今日学习
@@ -77,6 +78,7 @@ export function ReviewPanel({
                 );
                 setIndex(0);
                 setResults([]);
+                setEarly(true);
               }}
             >
               提前巩固已学知识

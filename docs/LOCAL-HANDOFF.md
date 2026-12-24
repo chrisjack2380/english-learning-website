@@ -1,6 +1,10 @@
 # 本机与其他智能体接手指南
 
-更新：2026-10-27（Asia/Shanghai）。用户选择离开当前 Codex 云开发环境；GitHub 是代码交接来源，GitHub Pages 继续托管现有网站。
+更新于 2026-12-25（Asia/Shanghai）。当前开发在 Windows 本机，GitHub Pages 继续使用原地址。已完成从 `8039755` 起的连续学习升级。先看 [本轮交接](../HANDOFF.md) 和 [量化验收](TESTING.md)。
+
+**本轮预览** 使用 `http://127.0.0.1:5191/`。重启可在项目目录运行 `node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5191 --strictPort`。此前 5173、当前 5191 与线上地址各自保存数据，切换地址不会自动迁移。生产回归使用 4173，线上测试不启动本地服务。测试前清除当前终端遗留的 SITE_URL 环境设置，避免把本地图片放入线上目录。
+
+**恢复与回退** 先导出学习备份。读取失败时保留原始副本和临时学习备份，不清空或覆盖。多标签冲突先导出各自记录。仅在独立浏览器核对导入结果，确认后才替换需要恢复的档案。若需撤回换境，先关闭 `TransferPractice.tsx` 的试点配置，保持读取与保存支持。若需撤回其他界面改动，在原分支做普通修复提交，参照 `8039755` 的相关文件，保留新读档保护和可选字段。避免老版本丢弃重练和提示记录。复跑生产回归后再快进发布，不回退分支指针。
 
 本机接手已建立 `E:\appdevelop\english-learning-website`，分支仍为 `feat/english-learning-mvp`，起点 `3b10287`。本机 Node 24.15.0 / npm 11.12.1 可安装并启动项目，开发地址 `http://127.0.0.1:5173/`；仓库 CI 继续使用 `.node-version` 指定的版本。本机实测与后续发布结果见 HANDOFF / TESTING 顶部，不能沿用历史云结果。
 
@@ -10,7 +14,7 @@
 
 - 仓库：https://github.com/chrisjack2380/english-learning-website
 - 完整代码分支：`feat/english-learning-mvp`。
-- 已发布应用源码：`13a5c146fc276b072728c9c32e2dda60ed461e9b`；此后的交接文档提交不会改变该部署来源。
+- 部署来源请核对 [Pages 发布记录](https://github.com/chrisjack2380/english-learning-website/actions/workflows/pages.yml) 中成功部署的应用提交。仅修改交接文档不会重发网站。
 - `main` 目前只有初始 README；直接下载默认分支会拿不到网站代码。
 - [PR #1](https://github.com/chrisjack2380/english-learning-website/pull/1) 尚未合并。接手不需要先合并；不得自动合并、强推或删除重要分支。
 - 网站：https://chrisjack2380.github.io/english-learning-website/
@@ -29,6 +33,8 @@ npm run dev
 以终端实际输出的网址为准，默认 `http://localhost:5173/`。在本地智能体应用中打开这个项目文件夹，并选择本地执行环境。已有同名 checkout 时先检查 `git status`、保存个人修改，再获取开发分支；不要覆盖已有目录。
 
 仓库公开，克隆不需要云环境凭据；推送时在本机使用自己的 GitHub 登录。不要复制云端 Token、私人模型配置或缓存。无需提供 Vercel 凭据、网站模型 Key 或其他付费服务才能运行基础教学功能。
+
+本次原生 Git 的非交互推送检查返回没有可用登录；使用当前已连接的 GitHub 通道创建提交并快进更新原分支，逐次确认远程文件树与本机测试内容一致，再 fetch 同步本机分支。没有提取、复制或保存凭据；不能据此声称本机 Git CLI 已完成登录。后续可继续使用已连接通道，或由用户在本机自行登录 GitHub。
 
 网站学习进度存在浏览器本地，同一个线上网址与本地开发网址的存储不共享。需要转移学习进度时，使用网站学习数据导出/导入；个人模型配置不包含在学习备份中，也不要放进 Git。
 
@@ -65,7 +71,7 @@ SITE_URL=https://chrisjack2380.github.io/english-learning-website/ npm run test:
 
 生产浏览器测试使用 `dist` 和 4173 端口，测试期间不要同时执行其他构建覆盖产物。新环境的实际测试结果需自行核实；历史云端通过不代表 Windows 已验收。
 
-## 已核实的发布与交接边界
+## 历史发布与交接边界（2026-10-27）
 
 2026-10-27 核实 [Pages run 38422813178](https://github.com/chrisjack2380/english-learning-website/actions/runs/38422813178) 的 build、deploy、verify-online 均成功，[CI run 38422825649](https://github.com/chrisjack2380/english-learning-website/actions/runs/38422825649) 成功，来源均为 `13a5c14`；公开网站返回 HTTP 200。此次交接没有重跑浏览器或下载复查最新线上截图。线上截图/报告在 Pages run 的 `pages-online-evidence`，历史文档截图有独立来源，不要混用。
 

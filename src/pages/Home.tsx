@@ -1,7 +1,11 @@
+import { useEffect, useState } from 'react';
+import { officeLab } from '../office-lab';
 import { ArrowRight, BookOpen, Clock3, RotateCcw, Sprout } from 'lucide-react';
 import { useKnowledge } from '../components/KnowledgeContext';
 import { knowledgeEntries, goalLabels } from '../knowledge';
-import { journeyPlan } from '../journey-learning';
+import { dueWordIds } from '../knowledge-learning';
+import { lifeJourneys } from '../life-content';
+import { isStageUnlocked, journeyPlan, stageAttempt } from '../journey-learning';
 import { dayKey, nextLesson, trackLessons, dueLessons, type LearningState } from '../learning';
 import type { Page } from '../types';
 import type { SceneId } from '../content';
@@ -21,7 +25,7 @@ export function HomePage({
   setSceneId: (id: SceneId) => void;
   startToday: () => void;
   continueCourse: () => void;
-  onJourney: (id: string) => void;
+  onJourney: (id: string, stageId?: string) => void;
 }) {
   const k = useKnowledge();
   const profile = state.profile!;
@@ -30,10 +34,31 @@ export function HomePage({
   const words = knowledgeEntries.filter(
     (e) => k.state.records[e.id]?.introducedAt || k.state.records[e.id]?.understood,
   );
-  const due = words.filter(
-    (e) => k.state.records[e.id].due > 0 && k.state.records[e.id].due <= Date.now(),
+  const due = dueWordIds(k.state);
+  const today = words.filter((e) => {
+    const introduced = k.state.records[e.id].introducedAt;
+    return introduced !== undefined && dayKey(introduced) === dayKey();
+  });
+  // Refresh due cards even when the learner leaves the dashboard open.
+  const [, setNow] = useState(Date.now);
+  useEffect(() => {
+    const refresh = () => setNow(Date.now());
+    const timer = window.setInterval(refresh, 15000);
+    window.addEventListener('focus', refresh);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+    };
+  }, []);
+  const responseReviews = [...lifeJourneys, officeLab].flatMap((j) =>
+    j.stages.flatMap((s, index) => {
+      const stages = state.journeys?.[j.id]?.stages ?? {};
+      const dueAt = stageAttempt(stages[s.id]).outputDue;
+      return dueAt && dueAt <= Date.now() && isStageUnlocked(j, stages, index)
+        ? [{ journey: j, stage: s }]
+        : [];
+    }),
   );
-  const today = words.filter((e) => dayKey(k.state.records[e.id].introducedAt) === dayKey());
   const next = nextLesson(state);
   const courseDue = dueLessons(state);
   const path = trackLessons(state);
@@ -57,7 +82,8 @@ export function HomePage({
         <div className="hero-copy">
           <span className="hero-kicker">
             <span />
-            你的下一小步 · {goalLabels[k.state.goal]}
+            {due.length ? '到期复习' : plan.resuming ? '继续上次学习' : '今日情境'} ·{' '}
+            {goalLabels[k.state.goal]}
           </span>
           <h2>
             {due.length
@@ -73,6 +99,11 @@ export function HomePage({
             开始今天的学习
             <ArrowRight size={18} />
           </button>
+          {due.length > 0 && plan.resuming && (
+            <button className="text-button" onClick={() => onJourney(plan.journey.id, segment.id)}>
+              继续上次 · {segment.title}
+            </button>
+          )}
           <button className="text-button" onClick={continueCourse}>
             {profile.level === 'beginner' ? '继续入门课程' : '继续系统沟通课'}
           </button>
@@ -147,6 +178,21 @@ export function HomePage({
             分钟；可按自己的节奏调整。退出后从已保存步骤继续。
           </p>
           <div className="task-list">
+            {responseReviews.map(({ journey, stage }) => (
+              <button
+                className="task-row"
+                key={journey.id + '/' + stage.id}
+                onClick={() => onJourney(journey.id, stage.id)}
+              >
+                <span className="task-marker review-marker">
+                  <RotateCcw size={18} />
+                </span>
+                <span>
+                  <strong>再练一句 · {stage.title}</strong>
+                  <small>查看自评回应，可选择重练本段</small>
+                </span>
+              </button>
+            ))}
             {courseDue.length > 0 && (
               <button className="task-row" onClick={() => navigate('review')}>
                 <span className="task-marker review-marker">
@@ -174,10 +220,13 @@ export function HomePage({
                 className="task-row"
                 key={s.id}
                 disabled={
-                  i > 0 &&
-                  !state.journeys?.[plan.journey.id]?.stages[plan.upcoming[i - 1].id]?.completed
+                  !isStageUnlocked(
+                    plan.journey,
+                    state.journeys?.[plan.journey.id]?.stages ?? {},
+                    plan.stage + i,
+                  )
                 }
-                onClick={() => onJourney(plan.journey.id)}
+                onClick={() => onJourney(plan.journey.id, s.id)}
               >
                 <span className="task-marker current-marker">{i + 1}</span>
                 <span>

@@ -86,6 +86,9 @@ export function SettingsPage({
         <p>
           无需账号。记录保存在本设备、当前浏览器中；清除网站数据、无痕模式或更换设备可能丢失记录，不会自动同步。导入备份会替换当前记录。
         </p>
+        <p className="muted">
+          备份包括课程、词库、已完成阶段与重练草稿。导入前请先导出本次学习记录。个人模型配置及临时对话草稿不随备份迁移。
+        </p>
         <div className="row wrap">
           <button className="button primary" onClick={exportData}>
             <ArrowDownToLine size={17} />

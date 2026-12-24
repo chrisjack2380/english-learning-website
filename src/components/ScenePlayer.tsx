@@ -15,8 +15,11 @@ import { Speak, VoiceInput } from './Speech';
 import { LearningText } from './KnowledgeContext';
 import { JourneyPlayer } from './JourneyPlayer';
 import { basicJourney } from '../journey-adapters';
+import { lookupKnowledge } from '../knowledge';
+import { dialogueOptions } from '../option-order';
 type SceneProps = {
   id: SceneId;
+  focusTerm?: string;
   embedded?: boolean;
   lessonId?: string;
   onFinish: (mistakes: number) => void;
@@ -27,6 +30,7 @@ export function ScenePlayer(props: SceneProps) {
   const scene = props.lessonId
     ? sceneForLesson(props.lessonId)
     : scenes.find((s) => s.id === props.id)!;
+  const focus = !props.lessonId && props.focusTerm ? lookupKnowledge(props.focusTerm) : undefined;
   return advanced ? (
     <DialogueScenePlayer {...props} />
   ) : (
@@ -37,7 +41,12 @@ export function ScenePlayer(props: SceneProps) {
       <JourneyPlayer
         journey={basicJourney(
           scene,
-          props.lessonId ? `course-${props.lessonId}` : `scene-${props.id}`,
+          props.lessonId
+            ? `course-${props.lessonId}`
+            : focus
+              ? `knowledge-${focus.id}`
+              : `scene-${props.id}`,
+          focus?.term,
         )}
         onExit={props.onExit}
         onFinish={(_c, m) => props.onFinish(m)}
@@ -337,7 +346,7 @@ export function DialogueScenePlayer({
                 ) : (
                   <fieldset className="answer-options" disabled={result === 'correct'}>
                     <legend className="sr-only">选择对话回答</legend>
-                    {turn.options.map((o, i) => (
+                    {dialogueOptions(turn.options, lessonId ?? scene.id, step).map((o, i) => (
                       <label className={`answer-option ${answer === o ? 'chosen' : ''}`} key={o}>
                         <input
                           type="radio"

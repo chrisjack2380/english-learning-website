@@ -1,10 +1,13 @@
+import { evidenceDir } from './evidence';
 import { test, expect, type Page } from '@playwright/test';
 import { communicationScenes, higherLessons } from '../src/advanced-content';
 import { STORAGE_KEY } from '../src/learning';
+import { communicationJourney } from '../src/journey-adapters';
+import { stageRecallTerms } from '../src/context-practice';
 async function shot(page: Page, name: string) {
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
-    path: `output/${process.env.SITE_URL ? 'online' : 'playwright'}/communication-${name}.png`,
+    path: `${evidenceDir}/communication-${name}.png`,
     fullPage: true,
     animations: 'disabled',
   });
@@ -16,8 +19,7 @@ async function onboard(page: Page, advanced = false) {
   await expect(page.getByRole('heading', { name: /今天，也向前/ })).toBeVisible();
 }
 async function execute(page: Page, id: string, wrong = false, advanced = false) {
-  if (await page.getByRole('button', { name: '高级自由表达', exact: true }).count())
-    await page.getByRole('button', { name: '高级自由表达', exact: true }).click();
+  await page.getByRole('button', { name: '高级自由表达', exact: true }).click();
   const s = communicationScenes.find((s) => s.id === id)!;
   const lesson = higherLessons.find((l) => l.id === id + (advanced ? '-c1' : ''))!;
   await expect(page.getByRole('heading', { name: lesson.title, exact: true })).toBeVisible();
@@ -27,8 +29,6 @@ async function execute(page: Page, id: string, wrong = false, advanced = false) 
   await expect(page.locator('.communication-world')).toHaveClass(/paused/);
   await page.getByRole('button', { name: '下一步示范' }).click();
   await expect(page.getByRole('heading', { name: '角色示范 · 2 / 4' })).toBeVisible();
-  if (await page.getByRole('button', { name: '高级自由表达', exact: true }).count())
-    await page.getByRole('button', { name: '高级自由表达', exact: true }).click();
   await page.getByRole('button', { name: '开始听力任务' }).click();
   await page.getByRole('radio', { name: s.listening.answer, exact: true }).check();
   await page.getByRole('button', { name: '检查答案' }).click();
@@ -138,6 +138,101 @@ test('all C1 task extensions execute with independent prerequisites and saved pr
     communicationScenes.length - 1,
   );
 });
+test('C1 guided practice uses an actual meeting task and distinguishes four-turn practice', async ({
+  page,
+}) => {
+  await onboard(page, true);
+  await page.getByRole('button', { name: '继续系统沟通课' }).click();
+  const scene = communicationScenes[0];
+  const stage = communicationJourney(scene, 'course-meeting-c1').stages[0];
+  for (const [word] of stage.words) {
+    await page
+      .locator('.world-word-elements')
+      .getByRole('button', { name: `+ ${word}`, exact: true })
+      .click();
+  }
+  await page.getByRole('button', { name: '学习词汇与表达' }).click();
+  await page.getByRole('button', { name: '开始情境回忆' }).click();
+  await expect(page.getByRole('button', { name: '试试 C1 四轮挑战' })).toBeVisible();
+  for (const term of stageRecallTerms(stage)) {
+    await page
+      .getByRole('group', { name: '情境回忆选项' })
+      .getByRole('button', { name: term, exact: true })
+      .click();
+    await page.getByRole('button', { name: '理解并继续' }).click();
+  }
+  await page
+    .getByRole('group', { name: '听力选项' })
+    .getByRole('button', { name: stage.listening.answer, exact: true })
+    .click();
+  await page.getByRole('button', { name: '检查听力' }).click();
+  await page.getByLabel('情境填空').fill(stage.cloze.answer);
+  await page.getByRole('button', { name: '检查填空' }).click();
+  await page.getByLabel('我已尝试跟读').check();
+  await expect(page.locator('.journey-lesson')).toContainText(scene.turns[0].advanced.label);
+  await page.getByRole('button', { name: '看选项回答' }).click();
+  await page
+    .getByRole('group', { name: '简单回应选项' })
+    .getByRole('button', { name: scene.turns[0].sample, exact: true })
+    .click();
+  await page.getByRole('button', { name: '完成简单回应' }).click();
+  await page.getByRole('button', { name: '学习路径', exact: true }).click();
+  await expect(page.getByText('已完成引导练习', { exact: true })).toBeVisible();
+  await expect(page.getByText('已完成四轮自主沟通', { exact: true })).toHaveCount(0);
+  const state = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), STORAGE_KEY);
+  expect(state.completed).toEqual(['meeting-c1']);
+  expect(state.outputs[0].turns[0].guided).toBe(true);
+});
+
+test('conversation resumes in this tab without carrying over review or AI consent', async ({
+  page,
+}) => {
+  await onboard(page);
+  await page.getByRole('button', { name: '继续系统沟通课' }).click();
+  await page.getByRole('button', { name: '高级自由表达', exact: true }).click();
+  await page.getByRole('button', { name: '开始听力任务' }).click();
+  const scene = communicationScenes[0];
+  for (const target of [scene.listening.answer, scene.analysisQuestion.answer]) {
+    await page.getByRole('radio', { name: target, exact: true }).check();
+    await page.getByRole('button', { name: '检查答案' }).click();
+    await page.getByRole('button', { name: '继续', exact: true }).click();
+  }
+  await page.getByLabel('你的自主英文回答').fill(scene.turns[0].sample);
+  await page.getByRole('button', { name: '查看分层反馈' }).click();
+  await page.getByLabel('我已对照沟通目标、事实和参考核对意思与语气').check();
+  await page.getByRole('button', { name: '回应追问', exact: true }).click();
+  await page.getByText('需要支架？查看一种参考回应', { exact: true }).click();
+  await page.getByLabel('你的自主英文回答').fill(scene.turns[1].sample);
+  await page.getByRole('button', { name: '查看分层反馈' }).click();
+  await page.getByLabel('我已对照沟通目标、事实和参考核对意思与语气').check();
+  await page.getByLabel(/本场景提交回答后使用我的 AI/).check();
+  const before = await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY);
+  expect(before).not.toContain(scene.turns[1].sample);
+  await page.reload();
+  await page.getByRole('button', { name: '学习路径', exact: true }).click();
+  await page.getByRole('button', { name: '继续沟通', exact: true }).click();
+  await page.getByRole('button', { name: '继续第 2 轮沟通', exact: true }).click();
+  await expect(page.getByLabel('你的自主英文回答')).toHaveValue(scene.turns[1].sample);
+  await expect(page.getByLabel(/本场景提交回答后使用我的 AI/)).not.toBeChecked();
+  await expect(page.getByRole('button', { name: '回应追问', exact: true })).toHaveCount(0);
+  await expect(page.locator('.output-history')).toContainText(scene.turns[0].sample);
+  for (let i = 1; i < scene.turns.length; i++) {
+    if (i > 1) await page.getByLabel('你的自主英文回答').fill(scene.turns[i].sample);
+    await page.getByRole('button', { name: '查看分层反馈' }).click();
+    await page.getByLabel('我已对照沟通目标、事实和参考核对意思与语气').check();
+    await page
+      .getByRole('button', { name: i === 3 ? '完成沟通任务' : '回应追问', exact: true })
+      .click();
+  }
+  const state = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), STORAGE_KEY);
+  expect(state.outputs[0].turns).toHaveLength(4);
+  expect(state.outputs[0].turns[1].revised).toBe(true);
+  expect(
+    await page.evaluate(() =>
+      Object.keys(sessionStorage).some((k) => k.includes('communication-draft')),
+    ),
+  ).toBe(false);
+});
 test('expression upgrades explain grammar, register and unsupported free-text limits', async ({
   page,
 }) => {
@@ -172,12 +267,12 @@ for (const device of [
     await onboard(page);
     await shot(page, `${device.name}-home`);
     await page.getByRole('button', { name: '继续系统沟通课' }).click();
+    await expect(page.getByRole('button', { name: '高级自由表达', exact: true })).toBeVisible();
     await shot(page, `${device.name}-scene`);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
-    if (await page.getByRole('button', { name: '高级自由表达', exact: true }).count())
-      await page.getByRole('button', { name: '高级自由表达', exact: true }).click();
+    await page.getByRole('button', { name: '高级自由表达', exact: true }).click();
     await page.getByRole('button', { name: '开始听力任务' }).click();
     await page.getByRole('radio', { name: communicationScenes[0].listening.answer }).check();
     await page.getByRole('button', { name: '检查答案' }).click();
@@ -223,8 +318,7 @@ test('using a reference retains scaffolding evidence and schedules review instea
 }) => {
   await onboard(page);
   await page.getByRole('button', { name: '继续系统沟通课' }).click();
-  if (await page.getByRole('button', { name: '高级自由表达', exact: true }).count())
-    await page.getByRole('button', { name: '高级自由表达', exact: true }).click();
+  await page.getByRole('button', { name: '高级自由表达', exact: true }).click();
   await page.getByRole('button', { name: '开始听力任务' }).click();
   await page.getByRole('radio', { name: communicationScenes[0].listening.answer }).check();
   await page.getByRole('button', { name: '检查答案' }).click();

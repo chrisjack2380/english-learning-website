@@ -1,5 +1,5 @@
 import { officeLab } from './office-lab';
-import { parseKnowledge, type KnowledgeState } from './knowledge-learning';
+import { parseKnowledge, nextReview, shortReview, type KnowledgeState } from './knowledge-learning';
 import { parseJourneys, type JourneyRecords } from './journey-learning';
 import { lifeJourneys } from './life-content';
 import { knowledgeEntries, type LearningGoal } from './knowledge';
@@ -44,7 +44,31 @@ export const freshState = (): LearningState => ({
   sceneResults: [],
   activity: {},
 });
-const DAY = 86400000;
+export function loadProgress() {
+  let raw: string | null = null;
+  try {
+    raw = localStorage.getItem(STORAGE_KEY);
+    return { state: raw === null ? freshState() : parseState(raw), raw, protected: false };
+  } catch {
+    return { state: freshState(), raw, protected: true };
+  }
+}
+export function saveProgress(state: LearningState, snapshot: ReturnType<typeof loadProgress>) {
+  if (snapshot.protected) return 'protected';
+  try {
+    const current = localStorage.getItem(STORAGE_KEY);
+    if (current !== snapshot.raw) {
+      snapshot.protected = true;
+      return 'changed';
+    }
+    const raw = JSON.stringify(state);
+    if (raw !== current) localStorage.setItem(STORAGE_KEY, raw);
+    snapshot.raw = raw;
+    return 'saved';
+  } catch {
+    return 'unavailable';
+  }
+}
 export function dayKey(now = Date.now()) {
   const d = new Date(now);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -241,17 +265,20 @@ export function finishLesson(
 ): LearningState {
   if (!canOpen(s, id)) return s;
   const clean = firstCorrect === 3 && sceneMistakes === 0;
+  const previous = s.skills[id];
+  const keepSchedule = previous && (clean || (previous.interval === 0 && previous.due > now));
   return {
     ...s,
     completed: s.completed.includes(id) ? s.completed : [...s.completed, id],
     skills: {
       ...s.skills,
-      [id]: {
-        status: clean ? 'learned' : 'review',
-        due: now + (clean ? DAY : 0),
-        interval: clean ? 1 : 0,
-        correctReviews: 0,
-      },
+      [id]: keepSchedule
+        ? previous
+        : {
+            status: clean ? 'learned' : 'review',
+            ...(clean ? nextReview(0, now) : { due: now, interval: 0 }),
+            correctReviews: 0,
+          },
     },
     attempts: [...s.attempts, { lessonId: id, correct: firstCorrect, total: 3, at: now }].slice(
       -500,
@@ -265,16 +292,8 @@ export function reviewSkill(
   now = Date.now(),
 ): LearningState {
   const old = s.skills[id];
-  if (!old) return s;
-  const interval = correct
-    ? old.interval < 1
-      ? 1
-      : old.interval < 3
-        ? 3
-        : old.interval < 7
-          ? 7
-          : 14
-    : 0;
+  // Voluntary early practice never advances the spaced review schedule.
+  if (!old || (correct && old.due > now)) return s;
   const streak = correct ? old.correctReviews + 1 : 0;
   return {
     ...s,
@@ -282,8 +301,7 @@ export function reviewSkill(
       ...s.skills,
       [id]: {
         status: correct ? 'learned' : 'review',
-        due: now + (correct ? interval * DAY : 10 * 60000),
-        interval,
+        ...(correct ? nextReview(old.interval, now) : shortReview(old, now)),
         correctReviews: streak,
       },
     },
@@ -299,6 +317,7 @@ export function finishScene(
   const skills = { ...s.skills };
   if (mistakes > 0)
     for (const l of lessons.filter((l) => l.scene === scene && skills[l.id])) {
+      if (skills[l.id].interval === 0 && skills[l.id].due > now) continue;
       skills[l.id] = {
         ...skills[l.id],
         status: 'review',

@@ -1,3 +1,4 @@
+import { evidenceDir } from './evidence';
 import { test, expect, type Page } from '@playwright/test';
 import { lifeJourneys } from '../src/life-content';
 import { stageRecallTerms } from '../src/context-practice';
@@ -28,7 +29,7 @@ async function shot(page: Page, name: string) {
     )
     .toBe(true);
   await page.screenshot({
-    path: `output/${process.env.SITE_URL ? 'online' : 'playwright'}/journey-${name}.png`,
+    path: `${evidenceDir}/journey-${name}.png`,
     fullPage: !(await page.getByRole('dialog').count()),
     animations: 'disabled',
   });
@@ -84,11 +85,13 @@ async function finishStage(page: Page, s: JourneyStage, typed = false, wrong = f
     await page.getByLabel('我的简单回应').fill(s.output.equivalents[0] || s.output.answer);
     await page.getByRole('button', { name: '查看表达反馈', exact: true }).click();
     await expect(page.locator('.journey-lesson p.note[role=status]')).toContainText('意思正确');
-  } else
+  } else {
+    await page.getByRole('button', { name: '看选项回答' }).click();
     await page
       .getByRole('group', { name: '简单回应选项' })
       .getByRole('button', { name: s.output.answer, exact: true })
       .click();
+  }
   await page.getByRole('button', { name: '完成简单回应', exact: true }).click();
   await expect(page.getByRole('heading', { name: '这一小段，已经学进生活。' })).toBeVisible();
 }
@@ -100,7 +103,11 @@ for (const j of lifeJourneys)
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     page.on('console', (m) => {
-      if (m.type() === 'error') errors.push(m.text());
+      if (m.type() === 'error') {
+        const resource = m.location().url;
+        const path = resource.startsWith('http') ? new URL(resource).pathname : '';
+        errors.push([m.text(), path].join(' '));
+      }
     });
     await onboard(page);
     await page.getByRole('button', { name: '场景探索', exact: true }).click();
@@ -160,6 +167,7 @@ test('first visit input-first route saves discovery separately, restores current
   await page.getByLabel('情境填空').fill(s.cloze.answer);
   await page.getByRole('button', { name: '检查填空' }).click();
   await page.getByLabel('我已尝试跟读').check();
+  await page.getByRole('button', { name: '看选项回答' }).click();
   await page
     .getByRole('group', { name: '简单回应选项' })
     .getByRole('button', { name: s.output.answer, exact: true })
@@ -325,7 +333,13 @@ test('existing adult and beginner scenarios complete the default guided flow and
   ).toBeVisible();
   let saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), STORAGE_KEY);
   expect(saved.completed).toEqual(['meeting']);
-  expect(saved.attempts[0].correct).toBe(1);
+  // The learner missed listening and cloze and used selectable support for output.
+  expect(saved.journeys['course-meeting'].stages.guided.firstChecks).toEqual({
+    vocabulary: false,
+    listening: false,
+    output: false,
+  });
+  expect(saved.attempts[0].correct).toBe(0);
   expect(saved.outputs[0].turns[0].guided).toBe(true);
   await page.getByRole('button', { name: '场景探索', exact: true }).click();
   await page.getByRole('button', { name: /Beginner · A1–A2/ }).click();

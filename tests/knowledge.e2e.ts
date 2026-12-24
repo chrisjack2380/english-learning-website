@@ -1,8 +1,12 @@
+import { evidenceDir } from './evidence';
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { knowledgeEntries } from '../src/knowledge';
 import { knowledgeToScene } from '../src/knowledge-learning';
-import { STORAGE_KEY } from '../src/learning';
+import { freshState, STORAGE_KEY } from '../src/learning';
+import { freshStage } from '../src/journey-learning';
+import { lifeJourneys } from '../src/life-content';
+import { stageRecallTerms } from '../src/context-practice';
 async function onboard(page: Page, goal = 'business') {
   await page.goto('./');
   await page.getByLabel('新手学习目标').selectOption(goal);
@@ -11,7 +15,7 @@ async function onboard(page: Page, goal = 'business') {
   await expect(page.getByRole('heading', { name: '让知识，真正用得出来。' })).toBeVisible();
 }
 async function shot(page: Page, name: string) {
-  const dir = process.env.SITE_URL ? 'output/online' : 'output/playwright';
+  const dir = evidenceDir;
   mkdirSync(dir, { recursive: true });
   await page.evaluate(() => scrollTo(0, 0));
   await page.screenshot({
@@ -24,8 +28,7 @@ async function application(page: Page, id: string) {
   const scene = knowledgeToScene(id);
   await page.getByRole('button', { name: `把 ${id} 用到场景里`, exact: true }).click();
   await expect(page.getByRole('heading', { name: scene.title, exact: true })).toBeVisible();
-  if (await page.getByRole('button', { name: '高级自由表达', exact: true }).count())
-    await page.getByRole('button', { name: '高级自由表达', exact: true }).click();
+  await page.getByRole('button', { name: '高级自由表达', exact: true }).click();
   await page.getByRole('button', { name: '开始听力任务' }).click();
   await page.getByRole('radio', { name: scene.listening.answer, exact: true }).check();
   await page.getByRole('button', { name: '检查答案' }).click();
@@ -69,6 +72,10 @@ test('knowledge meaning, dictionary, saved vocabulary, scenario output and next 
   await page.getByRole('dialog').getByRole('button', { name: '加入个人词库' }).click();
   await shot(page, 'dictionary');
   await page.getByRole('button', { name: '关闭词典' }).click();
+  await expect(page.getByRole('radio')).toHaveCount(0);
+  await page.getByRole('button', { name: '开始自测' }).click();
+  await expect(page.getByRole('navigation', { name: '知识单元' })).toHaveCount(0);
+  await expect(page.locator('.knowledge-unit > p')).not.toContainText([knowledgeEntries[0].zh]);
   await page.getByRole('radio', { name: knowledgeEntries[0].zh, exact: true }).check();
   await page.getByRole('button', { name: '检查理解' }).click();
   await application(page, 'allocate');
@@ -81,6 +88,129 @@ test('knowledge meaning, dictionary, saved vocabulary, scenario output and next 
   await page.getByLabel('只看个人词库').check();
   await expect(page.getByRole('button', { name: /allocate.*已理解/ })).toBeVisible();
   expect(errors).toEqual([]);
+});
+test('self-test isolates the answer, records only the target and returns to the selected entry', async ({
+  page,
+}) => {
+  await onboard(page);
+  const target = knowledgeEntries.find((e) => e.id === 'allocate')!;
+  await page.getByRole('button', { name: '开始自测' }).click();
+  await expect(page.locator('.knowledge-unit h2')).toBeFocused();
+  await expect(page.locator('.knowledge-unit .english')).toHaveText(target.example);
+  await expect(page.getByRole('radio')).toHaveCount(3);
+  await page
+    .getByRole('radio', {
+      name: target.question.options.find((o) => o !== target.zh)!,
+      exact: true,
+    })
+    .check();
+  await page.getByRole('button', { name: '检查理解' }).click();
+  await expect(page.locator('.knowledge-unit .note[role=status]')).toContainText('10 分钟');
+  await expect(page.getByRole('radio').first()).toBeDisabled();
+  await page.getByRole('button', { name: '返回查阅' }).click();
+  await expect(page.locator('.knowledge-unit h2')).toHaveText(target.term);
+  await expect(page.getByRole('radio')).toHaveCount(0);
+  const records = await page.evaluate(
+    (k) => JSON.parse(localStorage.getItem(k)!).knowledge.records,
+    STORAGE_KEY,
+  );
+  expect(Object.keys(records)).toEqual([target.id]);
+  expect(records[target.id]).toMatchObject({ lapses: 1, understood: false });
+});
+test('knowledge routes explain a locked stage and open the 3D office without a model service', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await onboard(page);
+  await page.getByLabel('搜索知识').fill('subway station');
+  await page
+    .getByRole('navigation', { name: '知识单元' })
+    .getByRole('button', { name: /^subway station / })
+    .click();
+  await expect(page.locator('.knowledge-unit')).toContainText('进入地铁站');
+  await expect(page.getByRole('button', { name: '先学 · 准备出门' })).toBeVisible();
+  await page.getByLabel('搜索知识').fill('notebook');
+  await page
+    .getByRole('navigation', { name: '知识单元' })
+    .getByRole('button', { name: /^notebook / })
+    .click();
+  await page.getByRole('button', { name: '把 notebook 用到场景里', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '3D 办公室学习实验', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: '+ notebook', exact: true })).toBeVisible();
+  expect(errors).toEqual([]);
+});
+test('an unlocked term opens its own stage without changing the original completion', async ({
+  page,
+}) => {
+  const [first, second] = lifeJourneys[0].stages;
+  const completed = {
+    ...freshStage(),
+    learningVersion: 2,
+    phase: 6,
+    seen: first.words.map((w) => w[0]),
+    recognized: stageRecallTerms(first),
+    listening: true,
+    cloze: true,
+    imitated: true,
+    output: true,
+    completed: true,
+  };
+  const state = {
+    ...freshState(),
+    profile: { level: 'basics', minutes: 10, createdAt: Date.now() },
+    journeys: { commute: { stage: 0, at: Date.now(), stages: { [first.id]: completed } } },
+  };
+  await page.addInitScript(({ key, state }) => localStorage.setItem(key, JSON.stringify(state)), {
+    key: STORAGE_KEY,
+    state,
+  });
+  await page.goto('./');
+  await page.getByRole('button', { name: '知识与词库', exact: true }).click();
+  await page.getByLabel('搜索知识').fill('subway station');
+  await page
+    .getByRole('navigation', { name: '知识单元' })
+    .getByRole('button', { name: /^subway station / })
+    .click();
+  await page.getByRole('button', { name: '把 subway station 用到场景里', exact: true }).click();
+  await expect(page.getByRole('button', { name: '+ subway station', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: new RegExp(second.title) })).toHaveAttribute(
+    'aria-current',
+    'step',
+  );
+  const records = await page.evaluate(
+    (k) => JSON.parse(localStorage.getItem(k)!).journeys.commute.stages,
+    STORAGE_KEY,
+  );
+  expect(records[first.id].completed).toBe(true);
+  expect(records[second.id]?.completed).toBeFalsy();
+});
+test('a word-review hint survives reload and never counts as an independent answer or a mistake', async ({
+  page,
+}) => {
+  await onboard(page);
+  await page.getByRole('button', { name: '开始自测' }).click();
+  await page.getByRole('radio', { name: '分配资源或时间', exact: true }).check();
+  await page.getByRole('button', { name: '检查理解' }).click();
+  await page.getByRole('button', { name: /^温故知新/ }).click();
+  const review = page.locator('.word-review');
+  await review.getByRole('button', { name: '需要一点提示' }).click();
+  await review.getByRole('button', { name: '收起提示' }).click();
+  await page.reload();
+  await page.getByRole('button', { name: /^温故知新/ }).click();
+  await expect(review).toContainText('用过提示');
+  await review.getByRole('button', { name: 'allocate', exact: true }).click();
+  await review.getByRole('button', { name: '检查词语回忆' }).click();
+  await expect(review.getByRole('status')).toContainText('借助提示答对了');
+  const record = await page.evaluate(
+    (k) => JSON.parse(localStorage.getItem(k)!).knowledge.records.allocate,
+    STORAGE_KEY,
+  );
+  expect(record.assisted).toBe(1);
+  expect(record.lapses || 0).toBe(0);
+  expect(record.recognitions || 0).toBe(0);
+  expect(record.pendingHint).toBeUndefined();
+  expect(record.due - Date.now()).toBeGreaterThan(500000);
 });
 test('supplementary licensed dictionary and arbitrary personal vocabulary work without an AI provider', async ({
   page,
@@ -162,8 +292,7 @@ test('answering automatically triggers speech and exposes sentence synchronizati
   await onboard(page);
   await page.getByRole('button', { name: '把 allocate 用到场景里' }).click();
   const s = knowledgeToScene('allocate');
-  if (await page.getByRole('button', { name: '高级自由表达', exact: true }).count())
-    await page.getByRole('button', { name: '高级自由表达', exact: true }).click();
+  await page.getByRole('button', { name: '高级自由表达', exact: true }).click();
   await page.getByRole('button', { name: '开始听力任务' }).click();
   await page.getByRole('radio', { name: s.listening.answer, exact: true }).check();
   await page.getByRole('button', { name: '检查答案' }).click();
@@ -249,8 +378,7 @@ test('explicit scene AI mode sends the submitted answer automatically and preser
   await page.getByRole('button', { name: '知识与词库', exact: true }).click();
   await page.getByRole('button', { name: '把 allocate 用到场景里', exact: true }).click();
   const s = knowledgeToScene('allocate');
-  if (await page.getByRole('button', { name: '高级自由表达', exact: true }).count())
-    await page.getByRole('button', { name: '高级自由表达', exact: true }).click();
+  await page.getByRole('button', { name: '高级自由表达', exact: true }).click();
   await page.getByRole('button', { name: '开始听力任务' }).click();
   await page.getByRole('radio', { name: s.listening.answer, exact: true }).check();
   await page.getByRole('button', { name: '检查答案' }).click();

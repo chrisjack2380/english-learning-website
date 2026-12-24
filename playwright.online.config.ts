@@ -8,7 +8,8 @@ if (url.protocol !== 'https:' || url.username || url.password || url.search || u
   throw new Error('SITE_URL 必须是无凭据、无查询参数的 HTTPS 网站地址。');
 if (!url.pathname.endsWith('/')) url.pathname += '/';
 
-export default defineConfig(base, {
+export default defineConfig({
+  ...base,
   use: { ...base.use, baseURL: url.href },
   outputDir: 'test-results/online',
   reporter: [['list'], ['html', { outputFolder: 'playwright-report/online', open: 'never' }]],

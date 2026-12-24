@@ -1,6 +1,8 @@
 import { knowledgeEntries, coreKnowledgeEntries, type LearningGoal } from './knowledge';
 import { generateScene } from './scene-generator';
 import type { CommunicationScene } from './scene-schema';
+import { lifeJourneys } from './life-content';
+import { officeLab } from './office-lab';
 export type KnowledgeRecord = {
   saved: boolean;
   understood: boolean;
@@ -12,6 +14,8 @@ export type KnowledgeRecord = {
   recognizedAt?: number;
   recognitions?: number;
   lapses?: number;
+  pendingHint?: boolean;
+  assisted?: number;
 };
 export type KnowledgeState = {
   goal: LearningGoal;
@@ -42,6 +46,7 @@ export function parseKnowledge(value: unknown): KnowledgeState {
       !Number.isFinite(r.due) ||
       r.due < 0 ||
       ![0, 1, 3, 7, 14].includes(r.interval) ||
+      (r.pendingHint !== undefined && typeof r.pendingHint !== 'boolean') ||
       typeof r.lastOutput !== 'string' ||
       r.lastOutput.length > 1500
     )
@@ -53,8 +58,9 @@ export function parseKnowledge(value: unknown): KnowledgeState {
       due: r.due,
       interval: r.interval,
       lastOutput: r.lastOutput,
+      ...(r.pendingHint ? { pendingHint: true } : {}),
       ...Object.fromEntries(
-        ['introducedAt', 'recognizedAt', 'recognitions', 'lapses']
+        ['introducedAt', 'recognizedAt', 'recognitions', 'lapses', 'assisted']
           .filter((k) => r[k as 'introducedAt'] !== undefined)
           .map((k) => {
             const n = r[k as 'introducedAt'];
@@ -62,7 +68,8 @@ export function parseKnowledge(value: unknown): KnowledgeState {
               typeof n !== 'number' ||
               !Number.isFinite(n) ||
               n < 0 ||
-              (['recognitions', 'lapses'].includes(k) && (!Number.isInteger(n) || n > 100000))
+              (['recognitions', 'lapses', 'assisted'].includes(k) &&
+                (!Number.isInteger(n) || n > 100000))
             )
               throw new Error('词语学习证据无效');
             return [k, n];
@@ -92,6 +99,23 @@ export function parseKnowledge(value: unknown): KnowledgeState {
     ...(words ? { words: words.map((w) => ({ term: w.term, context: w.context, zh: w.zh })) } : {}),
   };
 }
+export function nextReview(interval: number, now: number) {
+  const days = interval === 0 ? 1 : interval === 1 ? 3 : interval === 3 ? 7 : 14;
+  return { interval: days, due: now + days * 86400000 };
+}
+export function shortReview(record: { interval: number; due: number }, now: number) {
+  const due = now + 600000;
+  return {
+    interval: 0,
+    due: record.interval === 0 && record.due > now ? Math.min(record.due, due) : due,
+  };
+}
+export function dueWordIds(s?: KnowledgeState, now = Date.now()) {
+  if (!s) return [];
+  return Object.entries(s.records)
+    .filter(([, r]) => (r.introducedAt !== undefined || r.understood) && r.due > 0 && r.due <= now)
+    .map(([id]) => id);
+}
 export function recordKnowledge(
   s: KnowledgeState,
   id: string,
@@ -103,6 +127,8 @@ export function recordKnowledge(
     | 'again'
     | 'discover'
     | 'recognize'
+    | 'hint'
+    | 'assisted'
     | 'miss',
   output = '',
   now = Date.now(),
@@ -117,42 +143,38 @@ export function recordKnowledge(
     lastOutput: '',
   };
   const next = { ...r };
-  if (action === 'discover' && !next.introducedAt) next.introducedAt = now;
+  if (action === 'hint') next.pendingHint = true;
+  if (action === 'recognize' && r.pendingHint) action = 'assisted';
+  if (action === 'recognize' || action === 'miss' || action === 'assisted') delete next.pendingHint;
+  if (action === 'discover') next.introducedAt ??= now;
+  if ((action === 'recognize' || action === 'practice') && r.due <= now)
+    Object.assign(next, nextReview(r.interval, now));
   if (action === 'recognize') {
     next.understood = true;
-    next.introducedAt ||= now;
+    next.introducedAt ??= now;
     next.recognitions = (r.recognitions || 0) + 1;
-    if (!r.recognizedAt || r.due <= now) {
-      next.interval = r.interval === 0 ? 1 : r.interval === 1 ? 3 : r.interval === 3 ? 7 : 14;
-      next.due = now + next.interval * 86400000;
-    }
     next.recognizedAt = now;
   }
-  if (action === 'miss') {
-    next.introducedAt ||= now;
-    next.lapses = (r.lapses || 0) + 1;
-    next.interval = 0;
-    next.due = now + 10 * 60000;
-    // Prevent immediate make-up attempts from erasing the short review.
-    next.recognizedAt = now;
+  if (action === 'miss' || action === 'assisted') {
+    next.introducedAt ??= now;
+    if (action === 'miss') next.lapses = (r.lapses || 0) + 1;
+    else next.assisted = (r.assisted || 0) + 1;
+    Object.assign(next, shortReview(r, now));
   }
   if (action === 'save' || action === 'remove') next.saved = action === 'save';
   if (action === 'understand') {
-    next.introducedAt ||= now;
+    next.introducedAt ??= now;
     next.understood = true;
-    next.due = now;
+    if (!r.due) next.due = now;
   }
   if (action === 'practice') {
     // A completed application includes the scenario's meaning/listening checks.
     next.understood = true;
+    next.introducedAt ??= now;
     next.practices++;
     next.lastOutput = output.slice(0, 1500);
-    if ((!r.practices && !r.recognizedAt) || r.due <= now) {
-      next.interval = r.interval === 0 ? 1 : r.interval === 1 ? 3 : r.interval === 3 ? 7 : 14;
-      next.due = now + next.interval * 86400000;
-    }
   }
-  if (action === 'again') {
+  if (action === 'again' && !(r.interval === 0 && r.due > now)) {
     next.interval = 0;
     next.due = now;
   }
@@ -178,17 +200,7 @@ export function knowledgeToScene(id: string, advanced = false): CommunicationSce
   const housing = e.scene === 'housing';
   const base = generateScene({
     request: `练习 ${e.term}：${e.zh}`,
-    template: [
-      'commute',
-      'groceries',
-      'dining',
-      'airport',
-      'hotel',
-      'healthcare',
-      'office-day',
-    ].includes(e.scene)
-      ? 'meeting'
-      : e.scene,
+    template: [...lifeJourneys, officeLab].some((j) => j.id === e.scene) ? 'meeting' : e.scene,
     level: advanced ? 'C1' : 'B2',
     product: '',
     facts: '',

@@ -2,10 +2,15 @@ import { officeLab } from './office-lab';
 import { lifeJourneys } from './life-content';
 import type { LearningGoal } from './knowledge';
 import { stageRecallTerms } from './context-practice';
-export type StageProgress = {
+import type { LearningJourney } from './journey-schema';
+export type StageAttempt = {
   learningVersion?: 2;
   outputMode?: 'supported' | 'reviewed' | 'self-checked';
   outputText?: string;
+  outputHinted?: boolean;
+  outputDue?: number;
+  transfer?: { text: string; hint: number; checked: boolean };
+  transferActive?: boolean;
   hinted?: string[];
   firstChecks?: { vocabulary: boolean; listening: boolean; output: boolean };
   phase: number;
@@ -19,6 +24,9 @@ export type StageProgress = {
   completed: boolean;
   at: number;
 };
+// The original completion is the permanent prerequisite. Keep only the latest
+// retry alongside it, so replays never unlock or revoke other stages.
+export type StageProgress = StageAttempt & { replay?: StageAttempt };
 export type JourneyProgress = { stage: number; stages: Record<string, StageProgress>; at: number };
 export type JourneyRecords = Record<string, JourneyProgress>;
 export const freshStage = (): StageProgress => ({
@@ -34,6 +42,40 @@ export const freshStage = (): StageProgress => ({
   completed: false,
   at: Date.now(),
 });
+export function stageAttempt(record?: StageProgress): StageAttempt {
+  return record?.replay ?? record ?? freshStage();
+}
+export function restartStage(record?: StageProgress): StageProgress {
+  const attempt: StageAttempt = { ...freshStage(), learningVersion: 2 };
+  return record?.completed ? { ...record, replay: attempt } : attempt;
+}
+export function patchStage(
+  record: StageProgress | undefined,
+  patch: Partial<StageAttempt>,
+  now = Date.now(),
+): StageProgress {
+  const attempt: StageAttempt = { ...stageAttempt(record), learningVersion: 2, ...patch, at: now };
+  if (patch.completed) {
+    if (attempt.outputMode === 'self-checked') attempt.outputDue = patch.outputDue ?? now + 600000;
+    else delete attempt.outputDue;
+  }
+  if (!record?.replay) return attempt;
+  const result = { ...record, replay: attempt };
+  if (attempt.completed) {
+    if (attempt.outputDue !== undefined) result.outputDue = attempt.outputDue;
+    else delete result.outputDue;
+  }
+  return result;
+}
+export function isStageUnlocked(
+  journey: LearningJourney,
+  stages: JourneyProgress['stages'],
+  index: number,
+) {
+  return (
+    !!journey.stages[index] && journey.stages.slice(0, index).every((s) => stages[s.id]?.completed)
+  );
+}
 export function parseJourneys(value: unknown, known: (id: string) => boolean): JourneyRecords {
   if (
     !value ||
@@ -62,7 +104,7 @@ export function parseJourneys(value: unknown, known: (id: string) => boolean): J
     const life = [...lifeJourneys, officeLab].find((j) => j.id === id);
     if (life && r.stage >= life.stages.length) throw new Error('阶段位置无效');
     const stages: JourneyProgress['stages'] = {};
-    for (const [sid, p] of Object.entries(r.stages)) {
+    function readAttempt(sid: string, p: StageAttempt): StageAttempt {
       if (
         !/^[a-z0-9-]{1,100}$/.test(sid) ||
         (life && !life.stages.some((s) => s.id === sid)) ||
@@ -104,6 +146,20 @@ export function parseJourneys(value: unknown, known: (id: string) => boolean): J
       )
         throw new Error('表达记录无效');
       if (
+        (p.outputHinted !== undefined && typeof p.outputHinted !== 'boolean') ||
+        (p.outputDue !== undefined && !finite(p.outputDue)) ||
+        (p.transferActive !== undefined && typeof p.transferActive !== 'boolean') ||
+        (p.transfer !== undefined &&
+          (!p.transfer ||
+            typeof p.transfer.text !== 'string' ||
+            p.transfer.text.length > 500 ||
+            !Number.isInteger(p.transfer.hint) ||
+            p.transfer.hint < 0 ||
+            p.transfer.hint > 3 ||
+            typeof p.transfer.checked !== 'boolean'))
+      )
+        throw new Error('换境练习记录无效');
+      if (
         p.hinted !== undefined &&
         (!Array.isArray(p.hinted) ||
           p.hinted.length > 100 ||
@@ -130,10 +186,22 @@ export function parseJourneys(value: unknown, known: (id: string) => boolean): J
         )
           throw new Error('阶段词语证据无效');
       }
-      stages[sid] = {
+      return {
         ...(p.learningVersion === 2 ? { learningVersion: 2 as const } : {}),
         ...(p.outputMode ? { outputMode: p.outputMode } : {}),
         ...(p.outputText !== undefined ? { outputText: p.outputText } : {}),
+        ...(p.outputHinted !== undefined ? { outputHinted: p.outputHinted } : {}),
+        ...(p.outputDue !== undefined ? { outputDue: p.outputDue } : {}),
+        ...(p.transferActive !== undefined ? { transferActive: p.transferActive } : {}),
+        ...(p.transfer
+          ? {
+              transfer: {
+                text: p.transfer.text,
+                hint: p.transfer.hint,
+                checked: p.transfer.checked,
+              },
+            }
+          : {}),
         ...(p.hinted !== undefined ? { hinted: [...p.hinted] } : {}),
         ...(p.firstChecks
           ? {
@@ -158,9 +226,22 @@ export function parseJourneys(value: unknown, known: (id: string) => boolean): J
         at: p.at,
       };
     }
-    result[id] = { stage: r.stage, stages, at: r.at };
-    if (life && life.stages.slice(0, r.stage).some((s) => !stages[s.id]?.completed))
-      throw new Error('阶段先修记录不完整');
+    for (const [sid, p] of Object.entries(r.stages)) {
+      const original = readAttempt(sid, p);
+      if (p.replay !== undefined && !original.completed) throw new Error('阶段重练缺少完成记录');
+      stages[sid] =
+        p.replay === undefined ? original : { ...original, replay: readAttempt(sid, p.replay) };
+    }
+    let stage = r.stage;
+    if (life && !isStageUnlocked(life, stages, stage)) {
+      // Older versions could reset an earlier stage, then jump past it via a
+      // completed neighbour. Resume the gap. Never fabricate completion.
+      const earlier = life.stages.slice(0, stage);
+      if (earlier.some((s) => !stages[s.id]) || !stages[earlier[stage - 1].id]?.completed)
+        throw new Error('阶段先修记录不完整');
+      stage = earlier.findIndex((s) => !stages[s.id].completed);
+    }
+    result[id] = { stage, stages, at: r.at };
   }
   return result;
 }
@@ -172,14 +253,31 @@ export function journeyPlan(records: JourneyRecords, goal: LearningGoal, minutes
   const active = ordered.filter(
     (j) => !j.stages.every((s) => records[j.id]?.stages[s.id]?.completed),
   );
+  const drafts = ordered
+    .flatMap((journey) => {
+      const stages = records[journey.id]?.stages;
+      if (!stages) return [];
+      return journey.stages.flatMap((s, index) => {
+        const saved = stages[s.id];
+        if (!saved || !isStageUnlocked(journey, stages, index)) return [];
+        const attempt = stageAttempt(saved);
+        return !attempt.completed || (attempt.transferActive && !attempt.transfer?.checked)
+          ? [{ journey, index, at: attempt.at }]
+          : [];
+      });
+    })
+    .sort((a, b) => b.at - a.at);
+  const draft = drafts[0];
   const recent = active
     .filter((j) => records[j.id])
     .sort((a, b) => records[b.id].at - records[a.id].at)[0];
-  const journey = recent || active[0] || ordered[0];
-  const index = journey.stages.findIndex((s) => !records[journey.id]?.stages[s.id]?.completed);
+  const journey = draft?.journey || recent || active[0] || ordered[0];
+  const index =
+    draft?.index ?? journey.stages.findIndex((s) => !records[journey.id]?.stages[s.id]?.completed);
   const stage = Math.max(0, index);
   return {
     journey,
+    resuming: !!draft,
     stage,
     upcoming: journey.stages.slice(stage, stage + Math.max(1, Math.floor(minutes / 10))),
     allDone: active.length === 0,

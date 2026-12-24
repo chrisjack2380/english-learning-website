@@ -147,14 +147,16 @@ describe('progress and scheduling', () => {
   });
   it('correct recall increases intervals; wrong recall schedules ten minutes', () => {
     let s = finishLesson(freshState(), 'hello', 2, 0, now);
+    let due = now;
     for (const interval of [1, 3, 7, 14, 14]) {
-      s = reviewSkill(s, 'hello', true, now);
+      s = reviewSkill(s, 'hello', true, due);
       expect(s.skills.hello.interval).toBe(interval);
-      expect(s.skills.hello.due).toBe(now + interval * 86400000);
+      due += interval * 86400000;
+      expect(s.skills.hello.due).toBe(due);
     }
-    s = reviewSkill(s, 'hello', false, now);
+    s = reviewSkill(s, 'hello', false, due);
     expect(s.skills.hello.interval).toBe(0);
-    expect(s.skills.hello.due).toBe(now + 600000);
+    expect(s.skills.hello.due).toBe(due + 600000);
     expect(s.skills.hello.status).toBe('review');
   });
   it('never duplicates completed courses', () => {

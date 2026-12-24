@@ -1,9 +1,10 @@
+import { evidenceDir } from './evidence';
 import { test, expect, type Page } from '@playwright/test';
 import { lessons, scenes, sceneForLesson } from '../src/content';
 async function screenshot(page: Page, name: string) {
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
-    path: `output/${process.env.SITE_URL ? 'online' : 'playwright'}/${name}.png`,
+    path: `${evidenceDir}/${name}.png`,
     fullPage: true,
     animations: 'disabled',
   });

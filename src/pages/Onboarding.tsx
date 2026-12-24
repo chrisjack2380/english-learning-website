@@ -1,13 +1,16 @@
 import { goalLabels, type LearningGoal } from '../knowledge';
+import { journeyPlan } from '../journey-learning';
 import { useState } from 'react';
 import { ArrowRight, BookOpen, Check, Leaf, Sprout, Target } from 'lucide-react';
 import type { Profile } from '../learning';
 import { Brand } from '../components/Brand';
-import { World } from '../components/World';
+import { JourneyWorld } from '../components/JourneyPlayer';
 export function Onboarding({ onStart }: { onStart: (profile: Profile) => void }) {
   const [goal, setGoal] = useState<LearningGoal>('work');
   const [level, setLevel] = useState<Profile['level']>('basics');
   const [minutes, setMinutes] = useState<Profile['minutes']>(20);
+  const first = journeyPlan({}, goal, minutes);
+  const scene = first.journey.stages[first.stage];
   return (
     <div className="onboarding">
       <Brand />
@@ -24,7 +27,7 @@ export function Onboarding({ onStart }: { onStart: (profile: Profile) => void })
             <br />
             我们会为你安排一条清晰的路。
           </p>
-          <World scene="meeting" hero />
+          <JourneyWorld image={scene.image} place={scene.title} priority />
           <div className="onboard-promise">
             <Leaf size={19} />
             免费课程 · 无需注册 · 每天一点
@@ -33,7 +36,7 @@ export function Onboarding({ onStart }: { onStart: (profile: Profile) => void })
         <section className="onboard-form card">
           <p className="eyebrow">WELCOME ABOARD</p>
           <h2>先认识一下你。</h2>
-          <p className="muted">选择基础、目标和节奏，开始你的专属学习节奏。</p>
+          <p className="muted">选好基础、时间和目标，就能看到第一课。</p>
           <fieldset>
             <legend>01 · 你目前的英语基础</legend>
             <label className={`level-choice ${level === 'beginner' ? 'selected' : ''}`}>
@@ -102,7 +105,7 @@ export function Onboarding({ onStart }: { onStart: (profile: Profile) => void })
             </div>
           </fieldset>
           <label className="field-label">
-            学习目标
+            03 · 学习目标
             <select
               aria-label="新手学习目标"
               value={goal}
@@ -118,11 +121,19 @@ export function Onboarding({ onStart }: { onStart: (profile: Profile) => void })
           <div className="note">
             <Target size={18} />
             <p>
+              <strong>
+                今日情境 · {first.journey.title}「{scene.title}」
+              </strong>
+              <br />
+              先观察，再学词句，最后试着回应。
+              <br />
+              系统课起点 ·{' '}
               {level === 'beginner'
-                ? '从 Pre-A1「从一句 Hello 开始」学习问候，逐步走向生活交流。'
+                ? 'Pre-A1「从一句 Hello 开始」'
                 : level === 'advanced'
-                  ? '从 C1「美国职场会议交流 · C1 挑战」开始，训练论证、限定观点和隐含意义。选择不是能力认证。'
-                  : '从 B1–B2「美国职场会议交流」开始，练习观点、听力与自然表达。选择仅为学习起点参考，不是能力认证。'}
+                  ? 'C1「美国职场会议交流 · C1 挑战」'
+                  : 'B1–B2「美国职场会议交流」'}
+              。可从首页单独进入。
             </p>
           </div>
           <button

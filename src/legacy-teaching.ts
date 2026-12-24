@@ -287,6 +287,30 @@ export const adultSimple: Record<string, Simple> = {
     '描述观察到的问题，不断言法律责任。',
   ],
 };
+// These are things the speaker might say in this conversation, for a different purpose.
+// A choice should be rejected for changing the intended message, not for being ungrammatical.
+const alternatives: Record<string, [string, string]> = {
+  meeting: ['I am concerned about the cost.', 'I am comfortable with the timeline.'],
+  smalltalk: ['I am still getting used to the city.', 'I enjoyed the city I lived in before.'],
+  pitch: ['It sends task updates to separate tools.', 'It reminds you when tasks are due.'],
+  interview: ['I organize my own work independently.', 'I would like to join a larger team.'],
+  presentation: ['The data is ready for review.', 'The report still needs editing.'],
+  technical: [
+    'The queue delivers each task immediately.',
+    'The queue stores the results of each task.',
+  ],
+  negotiation: ['Could we change the payment terms?', 'Could we keep the scope as it is?'],
+  customer: [
+    'Could you describe your ideal process?',
+    'Could you share your budget for the project?',
+  ],
+  complaint: ['I am sorry about the price change.', 'I can check the delivery date.'],
+  culture: [
+    'Could you explain what you like about it?',
+    'Could we discuss this at the next meeting?',
+  ],
+  housing: ['The sink is blocked.', 'The shower is leaking.'],
+};
 export function adultOutput(id: string): JourneyStage['output'] {
   const [answer, zh, equivalents, why] = adultSimple[id] || adultSimple.meeting;
   return {
@@ -295,7 +319,7 @@ export function adultOutput(id: string): JourneyStage['output'] {
     answer,
     equivalents,
     why,
-    options: [answer, 'I would like a boarding pass.', 'The apples are ripe.'],
+    options: [answer, ...(alternatives[id] || alternatives.meeting)],
     reply: 'Thank you. Let us check the details together.',
     replyZh: '谢谢。我们一起核对细节。',
   };

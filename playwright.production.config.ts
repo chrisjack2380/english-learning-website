@@ -3,7 +3,8 @@ import base from './playwright.config';
 
 const baseURL = new URL(process.env.VITE_BASE_PATH || '/', 'http://127.0.0.1:4173').href;
 
-export default defineConfig(base, {
+export default defineConfig({
+  ...base,
   use: { ...base.use, baseURL },
   outputDir: 'test-results/production',
   reporter: [['list'], ['html', { outputFolder: 'playwright-report/production', open: 'never' }]],

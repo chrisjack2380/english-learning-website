@@ -1,14 +1,13 @@
 import { KnowledgeProvider } from './components/KnowledgeContext';
-const KnowledgePage = lazy(() =>
-  import('./pages/Knowledge').then((m) => ({ default: m.KnowledgePage })),
-);
-import { freshKnowledge, recordKnowledge } from './knowledge-learning';
+import { deferredPage } from './components/RetryBoundary';
+import { clearCommunicationDrafts } from './communication-draft';
+import { freshKnowledge, recordKnowledge, dueWordIds } from './knowledge-learning';
 import { TeachingProvider } from './components/TeachingContext';
 import { JourneyPlayer } from './components/JourneyPlayer';
 import { lifeJourneys } from './life-content';
 import { officeLab } from './office-lab';
 import { journeyPlan } from './journey-learning';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   BookOpen,
   ChevronRight,
@@ -21,7 +20,7 @@ import {
   TrendingUp,
   X,
 } from 'lucide-react';
-import { CommunicationPlayer, type OutputEvidence } from './components/CommunicationPlayer';
+import type { OutputEvidence } from './components/CommunicationPlayer';
 import { findCommunicationScene } from './advanced-content';
 import type { CommunicationScene } from './scene-schema';
 import { lessons, type SceneId } from './content';
@@ -33,10 +32,11 @@ import {
   finishLesson,
   finishScene,
   freshState,
+  loadProgress,
+  saveProgress,
   nextLesson,
   parseState,
   reviewSkill,
-  STORAGE_KEY,
   type LearningState,
 } from './learning';
 import type { Page } from './types';
@@ -47,7 +47,6 @@ import { Onboarding } from './pages/Onboarding';
 import { ReviewPanel } from './pages/Review';
 import { HomePage } from './pages/Home';
 import { PathPage } from './pages/Path';
-import { ExplorePage } from './pages/Explore';
 import { ProgressPage } from './pages/Progress';
 import { SettingsPage } from './pages/Settings';
 const navigation = [
@@ -58,33 +57,40 @@ const navigation = [
   { id: 'review', label: '温故知新', icon: RotateCcw },
   { id: 'progress', label: '学习记录', icon: TrendingUp },
 ] as const;
-function load() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    return { state: raw ? parseState(raw) : freshState(), issue: '' };
-  } catch {
-    return {
-      state: freshState(),
-      issue: '本地记录无法读取。原有数据未主动删除；可在设置中导入备份。当前记录暂从新开始。',
-    };
-  }
-}
+const KnowledgePage = deferredPage('知识与词库', async () => ({
+  default: (await import('./pages/Knowledge')).KnowledgePage,
+}));
+const ExplorePage = deferredPage('场景探索', async () => ({
+  default: (await import('./pages/Explore')).ExplorePage,
+}));
+const CommunicationPlayer = deferredPage('沟通练习', async () => ({
+  default: (await import('./components/CommunicationPlayer')).CommunicationPlayer,
+}));
 export default function App() {
-  const [initial] = useState(load);
+  const [initial] = useState(loadProgress);
+  const storage = useRef({ ...initial });
   const [state, setState] = useState<LearningState>(initial.state);
-  const [storageIssue, setStorageIssue] = useState(initial.issue);
+  const [storageIssue, setStorageIssue] = useState(
+    initial.protected
+      ? '本地记录无法读取。已暂停保存，原记录不会被临时学习覆盖。请先保留原始记录，再导入可用备份。'
+      : '',
+  );
   const [page, setPage] = useState<Page>('home');
   const [lessonId, setLessonId] = useState<string | null>(null);
   const [sceneId, setSceneId] = useState<SceneId | null>(null);
   const [journeyId, setJourneyId] = useState<string | null>(null);
-  function openJourney(id: string) {
+  const [initialStageId, setInitialStageId] = useState<string>();
+  const [focusTerm, setFocusTerm] = useState<string>();
+  function openJourney(id: string, stageId?: string) {
+    setInitialStageId(stageId);
     setLessonId(null);
     setSceneId(null);
     setJourneyId(id);
     setNotice('');
   }
   const [customScene, setCustomScene] = useState<CommunicationScene | undefined>();
-  function selectScene(id: SceneId) {
+  function selectScene(id: SceneId, term?: string) {
+    setFocusTerm(term);
     setJourneyId(null);
     setCustomScene(undefined);
     setSceneId(id);
@@ -98,11 +104,12 @@ export default function App() {
   const [showHelp, setShowHelp] = useState(false);
   const main = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (initial.issue && state === initial.state) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      setStorageIssue('');
-    } catch {
+    if (state === initial.state) return;
+    const result = saveProgress(state, storage.current);
+    if (result === 'saved') setStorageIssue('');
+    if (result === 'changed')
+      setStorageIssue('另一页面已更改本地记录。这里已暂停保存，请导出当前学习备份后刷新页面。');
+    if (result === 'unavailable') {
       setStorageIssue(
         '浏览器未能保存数据。当前会话仍可学习，请到设置中导出备份；刷新后可能丢失进度。',
       );
@@ -132,7 +139,7 @@ export default function App() {
       document.removeEventListener('visibilitychange', reset);
     };
   }, [learningActive]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
     main.current?.focus({ preventScroll: true });
     window.speechSynthesis?.cancel();
@@ -147,6 +154,8 @@ export default function App() {
   }
   const current = nextLesson(state);
   const due = dueLessons(state);
+  const wordDue = dueWordIds(state.knowledge);
+  const totalDue = due.length + wordDue.length;
   const lesson = lessons.find((l) => l.id === lessonId);
   function navigate(to: Page) {
     setJourneyId(null);
@@ -164,35 +173,34 @@ export default function App() {
     } else setNotice('先完成前面的必修课，再继续这一步。');
   }
   function startToday() {
-    const words = state.knowledge?.records || {};
-    if (
-      Object.values(words).some(
-        (r) => (r.understood || r.introducedAt) && r.due > 0 && r.due <= Date.now(),
-      )
-    )
-      navigate('review');
-    else
-      openJourney(
-        journeyPlan(
-          state.journeys || {},
-          state.knowledge?.goal || 'work',
-          state.profile?.minutes || 20,
-        ).journey.id,
-      );
+    if (dueWordIds(state.knowledge).length) return navigate('review');
+    const plan = journeyPlan(
+      state.journeys || {},
+      state.knowledge?.goal || 'work',
+      state.profile?.minutes || 20,
+    );
+    openJourney(plan.journey.id, plan.journey.stages[plan.stage].id);
   }
   function continueCourse() {
     if (due.length) navigate('review');
     else if (current) openLesson(current.id);
     else navigate('explore');
   }
-  function exportData() {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  function download(contents: string, filename: string, type: string) {
+    const blob = new Blob([contents], { type });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `little-by-little-${dayKey()}.json`;
+    a.download = filename;
     a.click();
     URL.revokeObjectURL(url);
+  }
+  function exportData() {
+    download(
+      JSON.stringify(state, null, 2),
+      `little-by-little-${dayKey()}.json`,
+      'application/json',
+    );
     setNotice('学习记录已导出。请妥善保管备份文件。');
   }
   async function importData(e: React.ChangeEvent<HTMLInputElement>) {
@@ -201,6 +209,16 @@ export default function App() {
     try {
       if (f.size > 2000000) throw new Error('备份文件过大');
       const imported = parseState(await f.text());
+      if (storage.current.protected) {
+        if (
+          !window.confirm('导入会替换本机原记录和临时学习进度。请先保存需要的记录。确认替换吗？')
+        ) {
+          e.target.value = '';
+          return;
+        }
+        storage.current = { ...loadProgress(), protected: false };
+      }
+      clearCommunicationDrafts();
       setState(imported);
       setNotice('备份已导入，学习进度已恢复。');
     } catch {
@@ -208,9 +226,40 @@ export default function App() {
     }
     e.target.value = '';
   }
+  const recovery = storageIssue && (
+    <div className="notice warning" role="alert">
+      <div>
+        <p>{storageIssue}</p>
+        {storage.current.protected && initial.protected && initial.raw !== null && (
+          <>
+            <p>原始文件未经校验，可能包含私人信息，仅供本机修复。请勿上传或分享。</p>
+            <button
+              className="button ghost"
+              onClick={() => download(initial.raw!, `local-recovery-${dayKey()}.txt`, 'text/plain')}
+            >
+              导出原始记录
+            </button>
+          </>
+        )}
+        {!state.profile && (
+          <label className="button ghost">
+            导入学习备份
+            <input
+              type="file"
+              accept="application/json,.json"
+              className="sr-only"
+              onChange={importData}
+            />
+          </label>
+        )}
+        {!state.profile && notice && <p>{notice}</p>}
+      </div>
+    </div>
+  );
   if (!state.profile)
     return (
       <>
+        {recovery}
         <Onboarding
           onStart={(profile) =>
             setState((s) => ({
@@ -220,11 +269,6 @@ export default function App() {
             }))
           }
         />
-        {storageIssue && (
-          <div className="storage-banner" role="alert">
-            {storageIssue}
-          </div>
-        )}
       </>
     );
   return (
@@ -255,7 +299,7 @@ export default function App() {
                 >
                   <n.icon size={20} />
                   <span>{n.label}</span>
-                  {n.id === 'review' && due.length > 0 && <b>{due.length}</b>}
+                  {n.id === 'review' && totalDue > 0 && <b>{totalDue}</b>}
                 </button>
               ))}
             </nav>
@@ -320,11 +364,7 @@ export default function App() {
                 <span className="avatar small-avatar">L</span>
               </div>
             </header>
-            {storageIssue && (
-              <div className="notice warning" role="alert">
-                {storageIssue}
-              </div>
-            )}
+            {recovery}
             {notice && (
               <div className="notice" role="status">
                 {notice}
@@ -351,12 +391,14 @@ export default function App() {
               {journeyId ? (
                 <JourneyPlayer
                   key={journeyId}
+                  initialStageId={initialStageId}
                   journey={[...lifeJourneys, officeLab].find((j) => j.id === journeyId)!}
                   office3d={journeyId === officeLab.id}
                   onExit={() => navigate('home')}
                 />
               ) : lesson?.track ? (
                 <CommunicationPlayer
+                  returnHome={() => navigate('home')}
                   key={lesson.id}
                   id={lesson.scene}
                   lesson={lesson}
@@ -379,6 +421,7 @@ export default function App() {
                 />
               ) : sceneId && findCommunicationScene(sceneId) ? (
                 <CommunicationPlayer
+                  returnHome={() => navigate('home')}
                   key={sceneId}
                   id={sceneId}
                   definition={customScene}
@@ -390,29 +433,23 @@ export default function App() {
                   onExit={() => navigate(customScene?.knowledgeIds ? 'knowledge' : 'explore')}
                   onFinish={(_correct, mistakes, outputs) => {
                     setState((s) => {
+                      const finished = finishScene(s, sceneId, mistakes);
+                      // Guided vocabulary already recorded each checked item. A
+                      // later listening or output result is not another word test.
+                      if (!customScene?.knowledgeIds || outputs.some((o) => o.guided))
+                        return finished;
                       let knowledge = s.knowledge || freshKnowledge();
-                      for (const id of customScene?.knowledgeIds || [])
+                      for (const id of customScene.knowledgeIds) {
                         knowledge = recordKnowledge(
                           knowledge,
                           id,
-                          outputs.some((o) => o.guided) ? 'recognize' : 'practice',
+                          'practice',
                           outputs.map((o) => o.text).join(' '),
                         );
-                      if (
-                        _correct !== 3 ||
-                        mistakes > 0 ||
-                        outputs.some((o) => o.revised && !o.guided)
-                      )
-                        for (const id of customScene?.knowledgeIds || [])
-                          knowledge = recordKnowledge(
-                            knowledge,
-                            id,
-                            outputs.some((o) => o.guided) ? 'miss' : 'again',
-                          );
-                      return {
-                        ...finishScene(s, sceneId, mistakes),
-                        ...(customScene?.knowledgeIds ? { knowledge } : {}),
-                      };
+                        if (_correct !== 3 || mistakes > 0 || outputs.some((o) => o.revised))
+                          knowledge = recordKnowledge(knowledge, id, 'again');
+                      }
+                      return { ...finished, knowledge };
                     });
                     saveOutputs(sceneId, outputs);
                   }}
@@ -421,6 +458,7 @@ export default function App() {
                 <ScenePlayer
                   key={sceneId}
                   id={sceneId}
+                  focusTerm={focusTerm}
                   onExit={() => navigate('explore')}
                   onFinish={(mistakes) => setState((s) => finishScene(s, sceneId, mistakes))}
                 />
@@ -438,14 +476,13 @@ export default function App() {
                     />
                   )}
                   {page === 'knowledge' && (
-                    <Suspense fallback={<p role="status">正在加载知识路线…</p>}>
-                      <KnowledgePage
-                        onOpen={openCustom}
-                        advanced={state.profile.level === 'advanced'}
-                        onJourney={openJourney}
-                        onBasic={selectScene}
-                      />
-                    </Suspense>
+                    <KnowledgePage
+                      returnHome={() => navigate('home')}
+                      onOpen={openCustom}
+                      advanced={state.profile?.level === 'advanced'}
+                      onJourney={openJourney}
+                      onBasic={selectScene}
+                    />
                   )}
                   {page === 'path' && (
                     <PathPage
@@ -461,6 +498,7 @@ export default function App() {
                   )}
                   {page === 'explore' && (
                     <ExplorePage
+                      returnHome={() => navigate('home')}
                       onCustom={openCustom}
                       state={state}
                       setSceneId={selectScene}
@@ -492,13 +530,17 @@ export default function App() {
                       onReset={() => {
                         if (
                           window.confirm(
-                            '确定清空本浏览器的学习记录吗？请先导出备份。此操作不会影响其他设备。',
+                            storage.current.protected
+                              ? '当前已暂停保存。确认清空本机原记录和临时学习进度？请先导出需要的记录。'
+                              : '确定清空本浏览器的学习记录吗？请先导出备份。此操作不会影响其他设备。',
                           )
                         ) {
                           setLessonId(null);
                           setSceneId(null);
                           setJourneyId(null);
                           setPage('home');
+                          storage.current = { ...loadProgress(), protected: false };
+                          clearCommunicationDrafts();
                           setState(freshState());
                         }
                       }}

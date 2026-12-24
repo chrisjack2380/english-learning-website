@@ -1,0 +1,41 @@
+.knowledge-unit h2 {
+  scroll-margin-top: 1.5rem;
+  overflow-wrap: anywhere;
+}
+.knowledge-quiz {
+  max-width: 46rem;
+  margin-inline: auto;
+}
+.knowledge-quiz .knowledge-option {
+  align-items: center;
+  cursor: pointer;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  line-height: 1.55;
+}
+.knowledge-quiz .knowledge-option:has(:checked) {
+  border-color: var(--green);
+  background: #f4f6ed;
+}
+.knowledge-quiz .knowledge-option.correct {
+  background: #e3efdc;
+  color: var(--green);
+}
+.knowledge-quiz .knowledge-option strong {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.knowledge-quiz .knowledge-option input {
+  flex: none;
+  accent-color: var(--green);
+}
+.knowledge-quiz .knowledge-check button + button {
+  margin-left: 1rem;
+}
+.knowledge-unit > .speech + .button {
+  margin-block: 0.9rem 0;
+}
+.knowledge-index .personal-word {
+  overflow-wrap: anywhere;
+}

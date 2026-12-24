@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Mic, Square, Volume2 } from 'lucide-react';
 import clips from '../audio-manifest.json';
 let activeAudio: HTMLAudioElement | null = null;
@@ -29,12 +29,14 @@ function speechConstructor() {
 export function Speak({
   text,
   compact = false,
+  label,
   auto = false,
   onBoundary,
   onPlaying,
 }: {
   text: string;
   compact?: boolean;
+  label?: string;
   auto?: boolean;
   onBoundary?: (index: number) => void;
   onPlaying?: (active: boolean) => void;
@@ -82,14 +84,15 @@ export function Speak({
       onPlaying?.(false);
     };
     a.onerror = () => {
+      if (audioRef.current !== a) return;
       setPlaying(false);
       onPlaying?.(false);
-      setStatus('音频加载失败，请阅读英文文本或稍后重试。');
+      setStatus('音频加载失败，可再点播放重试，或阅读原文。');
     };
     a.play().catch(() => {
       setPlaying(false);
       onPlaying?.(false);
-      setStatus('浏览器暂未允许音频播放，请再次点击或使用文本。');
+      if (!a.error) setStatus('浏览器暂未允许音频播放，请再次点击或使用文本。');
     });
   }
   function play() {
@@ -127,7 +130,19 @@ export function Speak({
     setStatus('准备播放');
   }
   useEffect(() => {
-    if (auto) play();
+    if (!auto) return;
+    play();
+    return () => {
+      const utterance = utteranceRef.current;
+      if (utterance && window.speechSynthesis) {
+        utterance.onerror = null;
+        window.speechSynthesis.cancel();
+      }
+      audioRef.current?.pause();
+      setPlaying(false);
+      onPlaying?.(false);
+      setStatus('');
+    };
   }, [text, auto, slow]);
   return (
     <div className={`speech ${compact ? 'compact' : ''}`}>
@@ -135,7 +150,7 @@ export function Speak({
         type="button"
         className="button ghost small"
         onClick={play}
-        aria-label={`播放英文 ${text}`}
+        aria-label={label ?? `播放英文 ${text}`}
       >
         <Volume2 size={17} />
         {compact ? '收听' : '播放英文'}
@@ -177,7 +192,20 @@ export function VoiceInput({ onText }: { onText: (text: string) => void }) {
   const [listening, setListening] = useState(false);
   const [status, setStatus] = useState('');
   const recognition = useRef<Recognition | null>(null);
-  useEffect(() => () => recognition.current?.abort(), []);
+  const latest = useRef(onText);
+  useLayoutEffect(() => {
+    latest.current = onText;
+  }, [onText]);
+  useLayoutEffect(
+    () => () => {
+      const r = recognition.current;
+      if (!r) return;
+      recognition.current = null;
+      r.onresult = r.onend = r.onerror = null;
+      r.abort();
+    },
+    [],
+  );
   function start() {
     const Constructor = speechConstructor();
     if (!Constructor) {
@@ -194,10 +222,12 @@ export function VoiceInput({ onText }: { onText: (text: string) => void }) {
     r.interimResults = false;
     r.continuous = false;
     r.onresult = (e) => {
-      onText(e.results[0][0].transcript);
+      if (recognition.current !== r) return;
+      latest.current(e.results[0][0].transcript);
       setStatus('识别结果已填入，可修改后提交。识别结果不代表发音评分。');
     };
     r.onerror = (e) => {
+      if (recognition.current !== r) return;
       setListening(false);
       setStatus(
         e.error === 'not-allowed'
@@ -207,7 +237,11 @@ export function VoiceInput({ onText }: { onText: (text: string) => void }) {
             : '语音识别暂不可用，请使用文字输入。',
       );
     };
-    r.onend = () => setListening(false);
+    r.onend = () => {
+      if (recognition.current !== r) return;
+      recognition.current = null;
+      setListening(false);
+    };
     setListening(true);
     setStatus('请允许浏览器使用麦克风，然后用英语回答。');
     try {

@@ -2,10 +2,52 @@ import type { CommunicationScene } from './scene-schema';
 import type { Scene } from './content';
 import type { LearningJourney, JourneyStage } from './journey-schema';
 import { lifeJourneys } from './life-content';
-import { lookupKnowledge } from './knowledge';
+import { knowledgeEntries, lookupKnowledge } from './knowledge';
 import { adultOutput, adultTranslations } from './legacy-teaching';
 import { beginnerVocabulary } from './beginner-teaching';
-export function communicationJourney(scene: CommunicationScene, id: string): LearningJourney {
+import { replyTranslations } from './translations';
+import basicExpressions from './basic-expressions.json' with { type: 'json' };
+
+function guidedResponse(scene: CommunicationScene, challenge: boolean): JourneyStage['output'] {
+  const simple = adultOutput(scene.id);
+  const [first, , later, final] = scene.turns;
+  if (scene.knowledgeIds?.length) {
+    const entry = knowledgeEntries.find((e) => e.id === scene.knowledgeIds![0]);
+    if (entry) {
+      return {
+        ...simple,
+        prompt: first.line,
+        zh: entry.translation,
+        intent: `用学过的表达传达这句话的意思，留意「${entry.zh}」的用法。`,
+        answer: entry.example,
+        options: [entry.example, later.sample, final.sample],
+        equivalents: [],
+        why: entry.contrast,
+      };
+    }
+  }
+  if (!challenge && !scene.customization && scene.source !== 'ai') return simple;
+  // All three utterances come from the same conversation. The later turns address
+  // different tasks. Do not substitute a natural expression for the answer to a different task.
+  const goal = first.task.replace(/至少\s*\d+\s*(?:个英文单词|词)。?$/, '');
+  return {
+    prompt: first.line,
+    zh: challenge ? `${goal}本轮重点是${first.advanced.label}。` : goal,
+    intent: challenge ? first.advanced.label : first.rubric.criteria[0].label,
+    answer: first.sample,
+    options: [first.sample, later.sample, final.sample],
+    equivalents: [],
+    why: challenge ? first.advanced.hint : first.rubric.criteria.map((c) => c.label).join('、'),
+    reply: first.followUp,
+    replyZh: replyTranslations[first.followUp] || '',
+  };
+}
+
+export function communicationJourney(
+  scene: CommunicationScene,
+  id: string,
+  challenge = id.endsWith('-c1') || scene.customization?.level === 'C1',
+): LearningJourney {
   const base = lifeJourneys.find(
     (j) =>
       j.id ===
@@ -18,7 +60,7 @@ export function communicationJourney(scene: CommunicationScene, id: string): Lea
   const stage = base.stages[scene.category === 'social' ? 4 : scene.category === 'daily' ? 0 : 2];
   // Start from reviewed vocabulary, replacing entries only when a full dictionary unit exists.
   const mapped = (scene.knowledgeIds || [])
-    .map((id) => id.replace(/-/g, ' '))
+    .map((id) => knowledgeEntries.find((e) => e.id === id)?.term || '')
     .concat(scene.vocabulary.map((v) => v.en))
     .map(lookupKnowledge)
     .filter((e) => !!e)
@@ -41,13 +83,13 @@ export function communicationJourney(scene: CommunicationScene, id: string): Lea
     id,
     title: scene.title,
     english: scene.english,
-    level: scene.levels.join(' / '),
+    level: challenge ? 'C1' : scene.levels.filter((level) => level !== 'C1').join(' / ') || 'B2',
     goal: scene.goal,
     stages: [
       {
         ...stage,
         id: 'guided',
-        title: '先理解，再应用',
+        title: challenge ? '先理解，再辨析回应' : '先理解，再应用',
         place: scene.location,
         image: scene.category === 'daily' ? 5 : scene.category === 'social' ? 3 : 7,
         role: scene.roles[0].name,
@@ -77,37 +119,13 @@ export function communicationJourney(scene: CommunicationScene, id: string): Lea
             why: w[2],
           };
         })(),
-        output: scene.knowledgeIds
-          ? {
-              ...adultOutput(scene.id),
-              prompt: 'What does this expression mean?',
-              zh: '用下面的例句理解这个词语；选择对应的真实表达。',
-              answer: words[0][3],
-              options: [words[0][3], 'The train is packed.', 'I need a shopping basket.'],
-              equivalents: [],
-              why: words[0][2],
-            }
-          : scene.customization || scene.source === 'ai'
-            ? {
-                ...adultOutput(scene.id),
-                prompt: scene.turns[0].line,
-                zh: scene.turns[0].task,
-                answer: scene.expressions[0].natural,
-                options: [
-                  scene.expressions[0].natural,
-                  'The apples are ripe.',
-                  'I need a boarding pass.',
-                ],
-                equivalents: [scene.expressions[0].basic],
-                why: scene.expressions[0].explanation,
-              }
-            : adultOutput(scene.id),
+        output: guidedResponse(scene, challenge),
         task: scene.goal,
       },
     ],
   };
 }
-export function basicJourney(scene: Scene, id: string): LearningJourney {
+export function basicJourney(scene: Scene, id: string, focusTerm?: string): LearningJourney {
   const base = lifeJourneys.find(
     (j) =>
       j.id ===
@@ -118,6 +136,10 @@ export function basicJourney(scene: Scene, id: string): LearningJourney {
   const line = words[0][3],
     at = line.toLowerCase().indexOf(words[0][0]);
   const first = scene.turns[0];
+  const focus = basicExpressions.find((e) => e.en === focusTerm);
+  const expressions = focus
+    ? [focus, ...scene.expressions.filter((e) => e.en !== focus.en)]
+    : scene.expressions;
   return {
     id,
     title: scene.title,
@@ -133,14 +155,14 @@ export function basicJourney(scene: Scene, id: string): LearningJourney {
         intro: first.line,
         introZh: first.zh,
         words,
-        expressions: scene.expressions
+        expressions: expressions
           .slice(0, 2)
           .map((e) => [e.en, e.zh, '先听懂意思，再跟读；简单表达可以完成真实沟通。']),
         listening: {
           line: first.line,
           zh: first.zh,
           question: '这句话的意思是什么？',
-          options: [first.zh, '询问航班延误', '说明医学检查结果'],
+          options: [...new Set(scene.turns.map((t) => t.zh))].slice(0, 3),
           answer: first.zh,
           why: first.feedback,
         },

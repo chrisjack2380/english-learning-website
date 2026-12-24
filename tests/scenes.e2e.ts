@@ -1,3 +1,4 @@
+import { evidenceDir } from './evidence';
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { generateScene } from '../src/scene-generator';
@@ -19,7 +20,7 @@ async function onboard(page: Page) {
   await page.getByRole('button', { name: '开启我的学习旅程' }).click();
 }
 async function screenshot(page: Page, name: string) {
-  const dir = process.env.SITE_URL ? 'output/online' : 'output/playwright';
+  const dir = evidenceDir;
   mkdirSync(dir, { recursive: true });
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.screenshot({
@@ -42,8 +43,6 @@ async function saveModel(page: Page, encrypted = false) {
   await expect(page.getByLabel('个人 API Key', { exact: true })).toHaveValue('');
 }
 async function reachOutput(page: Page, scene = generated, advanced = true) {
-  if (await page.getByRole('button', { name: '高级自由表达', exact: true }).count())
-    await page.getByRole('button', { name: '高级自由表达', exact: true }).click();
   await page.getByRole('button', { name: '开始听力任务' }).click();
   await page.getByRole('radio', { name: scene.listening.answer, exact: true }).check();
   await page.getByRole('button', { name: '检查答案' }).click();
@@ -202,6 +201,7 @@ test('owner model protocol drives optional scene, expression and role feedback; 
   ).toBeVisible();
   await page.getByRole('button', { name: '今日学习', exact: true }).click();
   await page.getByRole('button', { name: '继续系统沟通课' }).click();
+  await page.getByRole('button', { name: '高级自由表达', exact: true }).click();
   await reachOutput(page, communicationScenes[0], false);
   await page.getByLabel('你的自主英文回答').fill(communicationScenes[0].turns[0].sample);
   await page.getByRole('button', { name: '获取 AI 角色反馈' }).click();

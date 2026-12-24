@@ -2,6 +2,8 @@
 
 先核对 REQUIREMENTS 的输入先行当前基准与 [教学引擎](TEACHING-ENGINE.md)。新增生活过程在 life-content.ts 增加结构化数据，共用 JourneyPlayer；阶段、词语、表达、听力、填空和简单回应须保持连贯。新增知识先有含义、搭配、区别、理解题和应用任务，再进入场景。稳定 ID 关系到已有进度，标题可以改，ID 不随意变。
 
+扩展题目须保持同题刷新顺序稳定，使用 `option-order.ts` 的任务键，复用 guided 阶段时须带课程身份。生活词语在 `context-practice.ts` 配消歧线索和不含答案的首级提示，听力与回应需逐项核对目标和错误选项。增加知识单元时检查 `knowledgeRoute` 的场景、阶段与锁定状态。运行 answer-quality、course-order、knowledge-quality 和浏览器回归。不要在缺乏次日独立表达证据时批量复制换境试点。
+
 ## 数据驱动场景库
 
 src/scene-schema.ts 定义 CommunicationScene。原 meeting/smalltalk/pitch 在 advanced-content.ts 与 scene-metadata.ts；其余记录在 scene-catalog.ts。communicationScenes 合并为统一数据库。

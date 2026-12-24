@@ -6,19 +6,19 @@ export const outputScaffolds: Record<string, { intent: string; alternatives: [st
       [
         [
           'leave-home',
-          '你还没准备好，需要再争取一点时间。',
+          '伙伴已在门口，你还没收拾好包。请对方再等几分钟。',
           'I am ready to leave now.',
-          'I left earlier than usual today.',
+          'I can leave a few minutes early.',
         ],
         [
           'station',
           '你想确认去市中心的票价。',
-          'Which platform should I use?',
-          'Where is the nearest exit?',
+          'How long is the ride downtown?',
+          'Which platform is the train to downtown on?',
         ],
         [
           'train',
-          '你要在下一站下车，并告诉对方。',
+          '列车还有好几站才到终点。告诉对方你要在下一站下车。',
           'Yes, this is my stop.',
           'I am staying on until the final stop.',
         ],
@@ -58,7 +58,12 @@ export const outputScaffolds: Record<string, { intent: string; alternatives: [st
           'When will it be back in stock?',
           'Can I order the same item online?',
         ],
-        ['checkout', '你希望拿到收据，简短确认。', 'No, thank you.', 'Could you email it instead?'],
+        [
+          'checkout',
+          '你希望当场拿到纸质收据，简短确认。',
+          'No, thank you.',
+          'Could you email it instead?',
+        ],
         [
           'table',
           '本轮同行两个人，回答人数。',
@@ -165,7 +170,7 @@ export const outputScaffolds: Record<string, { intent: string; alternatives: [st
           'medical-history',
           '本轮虚构角色目前没有服药，回答这一事实。',
           'I take medication every morning.',
-          'I stopped taking it last month.',
+          'I take it twice a week.',
         ],
         [
           'clarification',

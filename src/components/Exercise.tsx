@@ -2,6 +2,7 @@ import { grammarIssues } from '../communication';
 import { useState } from 'react';
 import { Check, ArrowRight, Lightbulb } from 'lucide-react';
 import { matches, type Question } from '../content';
+import { exerciseOptions } from '../option-order';
 import { Speak, VoiceInput } from './Speech';
 import { LearningText } from './KnowledgeContext';
 
@@ -37,8 +38,15 @@ export function Exercise({
       <h2>{question.prompt}</h2>
       {question.listening && question.english && (
         <div className="listening-panel">
-          <Speak text={question.english} />
-          <button type="button" className="text-button" onClick={() => setShowText(!showText)}>
+          <Speak text={question.english} label={showText ? undefined : '播放英文听力'} />
+          <button
+            type="button"
+            className="text-button"
+            onClick={() => {
+              if (!showText && !feedback) setMissed(true);
+              setShowText(!showText);
+            }}
+          >
             {showText ? '隐藏英文' : '无声音？显示英文文本'}
           </button>
           {showText && (
@@ -46,7 +54,7 @@ export function Exercise({
               <LearningText text={question.english} />
             </p>
           )}
-          <small>先听再答；系统没有英文声音时，可用文本完成理解练习。</small>
+          <small>先听再答；查看原文后可继续，记录为借助文本完成。</small>
         </div>
       )}
       <form onSubmit={submit}>
@@ -58,7 +66,7 @@ export function Exercise({
         {question.options ? (
           <fieldset className="answer-options" disabled={feedback === 'correct'}>
             <legend className="sr-only">选择答案</legend>
-            {question.options.map((option, i) => (
+            {exerciseOptions(question).map((option, i) => (
               <label className={`answer-option ${answer === option ? 'chosen' : ''}`} key={option}>
                 <input
                   type="radio"
@@ -92,12 +100,14 @@ export function Exercise({
               disabled={feedback === 'correct'}
               onChange={(e) => {
                 setAnswer(e.target.value);
+                setConfirmed(false);
                 setFeedback(null);
               }}
             />
             <VoiceInput
               onText={(text) => {
                 setAnswer(text);
+                setConfirmed(false);
                 setFeedback(null);
               }}
             />

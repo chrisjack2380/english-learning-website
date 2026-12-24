@@ -29,7 +29,15 @@ export const providerInfo: Record<Provider, { label: string; model: string; endp
 };
 type Preferences = { models: ModelConfig[]; defaultId: string };
 type Sealed = { salt: string; iv: string; data: string };
-const secrets = new Map<string, string>();
+// Bind the in-memory authorization to the approved destination, including across tabs.
+const secrets = new Map<string, { binding: string; secret: string }>();
+const binding = (c: ModelConfig) => JSON.stringify([c.id, c.provider, c.model, c.endpoint]);
+function sessionFor(c: ModelConfig) {
+  const entry = secrets.get(c.id);
+  if (entry && entry.binding === binding(c)) return entry.secret;
+  secrets.delete(c.id);
+  return undefined;
+}
 export function validateConfig(config: ModelConfig) {
   if (
     !Object.hasOwn(providerInfo, config.provider) ||
@@ -111,10 +119,7 @@ async function derive(password: string, salt: Uint8Array) {
     ['encrypt', 'decrypt'],
   );
 }
-const aad = (config: ModelConfig) =>
-  new TextEncoder().encode(
-    JSON.stringify([config.id, config.provider, config.model, config.endpoint]),
-  );
+const aad = (config: ModelConfig) => new TextEncoder().encode(binding(config));
 function vault(): Record<string, Sealed> {
   try {
     const v = JSON.parse(localStorage.getItem(MODEL_VAULT_KEY) || '{}');
@@ -156,10 +161,11 @@ export async function saveModel(config: ModelConfig, secret: string, password?: 
     MODEL_PREFS_KEY,
     JSON.stringify({ models, defaultId: current.defaultId || config.id }),
   );
-  secrets.set(config.id, secret.trim());
+  secrets.set(config.id, { binding: binding(config), secret: secret.trim() });
 }
 export function hasSecret(id: string) {
-  return secrets.has(id);
+  const model = modelPreferences().models.find((m) => m.id === id);
+  return Boolean(model && sessionFor(model));
 }
 export function hasVault(id: string) {
   return Boolean(vault()[id]);
@@ -182,7 +188,7 @@ export async function unlockModel(config: ModelConfig, password: string) {
       key,
       bytes(record.data),
     );
-    secrets.set(config.id, new TextDecoder().decode(data));
+    secrets.set(config.id, { binding: binding(config), secret: new TextDecoder().decode(data) });
   } catch {
     throw new Error('无法解锁，请检查口令或重新配置。');
   }
@@ -210,6 +216,7 @@ export function lockModels() {
 export function activeModel() {
   const p = modelPreferences(),
     config = p.models.find((m) => m.id === p.defaultId);
-  if (!config || !secrets.has(config.id)) throw new Error('请先在学习设置中配置或解锁默认模型。');
-  return { config, secret: secrets.get(config.id)! };
+  const secret = config && sessionFor(config);
+  if (!config || !secret) throw new Error('请先在学习设置中配置或解锁默认模型。');
+  return { config, secret };
 }
