@@ -80,6 +80,53 @@ describe('input first, then retrieval', () => {
     const unknown = [...bookOfWords(texts)].filter((w) => !dictionaryEntry(w).meaning);
     expect(unknown).toEqual([]);
   });
+  it('covers everyday numbers, calendars, travel and English textbook terms offline', () => {
+    // A separate fixed reading sample. Do not count it as part of the built-in course.
+    const words = `
+      zero one two three four five six seven eight nine ten eleven
+      twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty twenty-one thirty forty
+      fifty sixty seventy eighty ninety hundred thousand million billion first second third
+      fourth fifth sixth seventh eighth ninth tenth eleventh twelfth thirteenth fourteenth fifteenth
+      sixteenth seventeenth eighteenth nineteenth twentieth thirtieth monday tuesday wednesday thursday friday saturday
+      sunday january february march april may june july august september october november
+      december spring summer fall autumn winter morning noon afternoon night evening midnight
+      minute minutes week weeks day days hour hours yesterday today tomorrow year
+      years unit page lesson vocabulary word list chapter train ferry plane bicycle
+      car bus station platform taxi cab transport leave leaves left arrive arrives
+      depart departs travel trip change changes number ticket trains buses ferries time
+      timetable schedule important late early seat entrance exit ready classroom textbook school
+      teacher student language pronunciation verb adverb noun adjective preposition pronoun subject grammar
+      past present tense future practice study learn ask reply mean meaning example
+      help please thanks sorry common usually happy fine homework lunch game home
+      kitchen read open close turn go put stop stay love want need
+      work walk stand sit enjoy like hate buy sell pay play show
+      start finish wait think catch write hear listen know do make say
+      tell answer see understand yes no not be is are am was
+      were been being have has had having does did done doing will
+      would could can must might should shall cannot i my me mine
+      myself our us we ours ourselves he his him himself she her
+      hers herself it its itself they them theirs their themselves you your
+      yours yourself yourselves this that these those here there why what who
+      where whom whose when how which whatever each either neither some others
+      instead already later tonight from next at before after around during into
+      off up down back front right
+    `
+      .trim()
+      .split(/\s+/);
+    expect(new Set(words).size).toBe(318);
+    expect(words.filter((w) => !/[\u3400-\u9fff]/u.test(dictionaryEntry(w).meaning ?? ''))).toEqual(
+      [],
+    );
+    expect(dictionaryEntry('ferries')).toMatchObject({
+      lemma: 'ferry',
+      meaning: expect.stringContaining('渡船'),
+    });
+    expect(dictionaryEntry('fifteen').meaning).toBe('十五');
+    expect(dictionaryEntry('fifty').meaning).toBe('五十');
+    expect(dictionaryEntry('May').meaning).toContain('五月');
+    expect(dictionaryEntry('leaves').meaning).toContain('叶');
+    expect(dictionaryEntry('means').meaning).toContain('手段');
+  });
   it('resolves a contiguous phrase at the click, keeps context separate and does not guess', () => {
     expect(dictionaryEntry('You’re').meaning).toContain('你');
     expect(dictionaryEntry('meetings').lemma).toBe('meeting');
