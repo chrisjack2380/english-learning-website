@@ -385,6 +385,37 @@ test('looks up exact word uses within the checked book and hides references befo
   await expect(page.locator('.practice-sheet')).not.toContainText('station');
 });
 
+test('directory search keeps the icon clear of the placeholder and typed query across widths', async ({
+  page,
+}) => {
+  await open(page);
+  await click(page, '用两页示例试学');
+  await click(page, '开始读取');
+  await click(page, '已核对本页');
+  await click(page, '已核对本页');
+  await click(page, '用校对稿生成课程');
+  const search = page.getByLabel('搜索全书原句');
+  const icon = body(page).locator('.book-search svg');
+  const clearance = async () => {
+    const bounds = await icon.boundingBox();
+    if (!bounds) throw Error('Missing search icon');
+    const start = await search.evaluate((input) => {
+      const style = getComputedStyle(input);
+      return input.getBoundingClientRect().left + input.clientLeft + parseFloat(style.paddingLeft);
+    });
+    return start - (bounds.x + bounds.width);
+  };
+  for (const width of [320, 360, 820, 1360]) {
+    await page.setViewportSize({ width, height: 850 });
+    await expect(search).toHaveValue('');
+    expect(await clearance(), 'empty field at ' + width).toBeGreaterThanOrEqual(6);
+    await search.fill('ticket');
+    await expect(body(page).locator('.study-row')).toHaveText([/ticket office/]);
+    expect(await clearance(), 'typed query at ' + width).toBeGreaterThanOrEqual(6);
+    await click(page, '清除搜索');
+  }
+});
+
 test('resume partially checked work only for identical input, search quotes, and choose a chapter', async ({
   page,
 }) => {

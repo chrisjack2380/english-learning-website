@@ -311,6 +311,15 @@ test('new station transfer recalls another goal without displaying the model in 
   await page.locator('#transfer-input').fill('Which platform should I use?');
   await click(page, '对照我的回应');
   await expect(page.locator('.transfer-feedback')).toContainText('Which platform do I need?');
+  // On a cold HTTPS visit the text can be ready before the station image.
+  const station = page.locator('.journey-player .journey-world img');
+  await expect(station).toBeVisible();
+  await expect
+    .poll(() => station.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0), {
+      timeout: 20000,
+    })
+    .toBe(true);
+  await expect(page.locator('.journey-player .image-loading-note')).toHaveCount(0);
   await shot(page, 'transfer');
 });
 

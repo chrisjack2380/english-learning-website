@@ -208,16 +208,18 @@
 .book-search label {
   position: relative;
   flex: 1 1 230px;
+  min-width: 0;
 }
 .book-search svg {
   position: absolute;
   left: 14px;
-  top: calc(50% - 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
   color: #5f7361;
 }
-.book-search input[type='search'] {
+.books .book-search label input[type='search'] {
   padding-left: 40px;
-  width: 100%;
 }
 .book-search select {
   flex: 0 1 330px;
