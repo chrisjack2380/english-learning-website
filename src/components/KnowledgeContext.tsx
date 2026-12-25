@@ -5,14 +5,17 @@ import { deferredPage } from './RetryBoundary';
 const Context = createContext<{
   state: KnowledgeState;
   update: (value: KnowledgeState) => void;
-  open: (text: string, context: string, zh?: string, offset?: number) => void;
+  open: (trigger: HTMLElement, text: string, context: string, zh?: string, offset?: number) => void;
 }>({ state: freshKnowledge(), update: () => {}, open: () => {} });
 export const useKnowledge = () => useContext(Context);
 
 export type WordSelection = { text: string; context: string; zh: string; offset?: number };
-const DictionaryEntry = deferredPage('词义', async () => ({
-  default: (await import('./DictionaryEntry')).DictionaryEntry,
-}));
+const DictionaryEntry = deferredPage(
+  '词义',
+  'components/DictionaryEntry',
+  () => import('./DictionaryEntry'),
+  'DictionaryEntry',
+);
 
 export function KnowledgeProvider({
   state,
@@ -41,10 +44,10 @@ export function KnowledgeProvider({
       value={{
         state,
         update,
-        open: (text, context, zh = '', offset) => {
-          if (!selected)
-            returnFocus.current =
-              document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        open: (trigger, text, context, zh = '', offset) => {
+          // Pointer clicks need not focus buttons in WebKit. Keep the exact
+          // invoker even when navigating to a phrase inside the dialog.
+          if (!selected) returnFocus.current = trigger;
           setSelected({ text: text.slice(0, 1500), context: context.slice(0, 1500), zh, offset });
         },
       }}
@@ -95,7 +98,13 @@ export function LearningText({ text, zh = '' }: { text: string; zh?: string }) {
           ev.currentTarget.contains(selection?.anchorNode ?? null) &&
           ev.currentTarget.contains(selection?.focusNode ?? null)
         )
-          open(chosen, text, zh);
+          open(
+            ev.currentTarget.querySelector<HTMLButtonElement>('.sentence-lookup') ||
+              ev.currentTarget,
+            chosen,
+            text,
+            zh,
+          );
       }}
     >
       {parts.map((part, i) =>
@@ -107,7 +116,7 @@ export function LearningText({ text, zh = '' }: { text: string; zh?: string }) {
             aria-label={`查词 ${part}`}
             onClick={(ev) => {
               if (ev.detail && window.getSelection()?.toString().trim()) return;
-              open(part, text, zh, positions[(i - 1) / 2]?.index);
+              open(ev.currentTarget, part, text, zh, positions[(i - 1) / 2]?.index);
             }}
           >
             {part}
@@ -120,7 +129,7 @@ export function LearningText({ text, zh = '' }: { text: string; zh?: string }) {
         className="sentence-lookup"
         type="button"
         aria-label={`查看整句 ${text}`}
-        onClick={() => open(text, text, zh)}
+        onClick={(ev) => open(ev.currentTarget, text, text, zh)}
       >
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true">
           <path d="M3 9L9 3M3 3h6v6" fill="none" stroke="currentColor" />

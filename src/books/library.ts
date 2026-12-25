@@ -41,7 +41,7 @@ export function parseCourse(data: unknown): Course {
   const c = data as Course;
   if (
     !c ||
-    (c.version !== 1 && c.version !== currentEdition) ||
+    (c.version !== 1 && c.version !== 2 && c.version !== currentEdition) ||
     typeof c.id !== 'string' ||
     !/^[a-z0-9-]{8,80}$/.test(c.id) ||
     typeof c.title !== 'string' ||

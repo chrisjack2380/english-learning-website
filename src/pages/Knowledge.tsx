@@ -186,7 +186,7 @@ export function KnowledgePage({
               <button
                 type="button"
                 className="text-button dictionary-search"
-                onClick={() => open(search.trim(), search.trim())}
+                onClick={(ev) => open(ev.currentTarget, search.trim(), search.trim())}
               >
                 查词典 · {search.trim()}
               </button>
@@ -230,7 +230,7 @@ export function KnowledgePage({
               <button
                 className="personal-word"
                 key={w.term}
-                onClick={() => open(w.term, w.context)}
+                onClick={(ev) => open(ev.currentTarget, w.term, w.context)}
               >
                 <strong>{w.term}</strong>
                 <small>{w.zh || '待补中文笔记'} · 我的摘词</small>

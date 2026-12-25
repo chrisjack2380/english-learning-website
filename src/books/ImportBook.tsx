@@ -650,6 +650,11 @@ export function ImportBook({
               {current.confidence !== undefined && current.confidence < 80 && !current.error && (
                 <p className="book-error">识别把握较低，请逐行对照原页。</p>
               )}
+              {current.kind === 'scan' && /[\u3400-\u9fff]/u.test(current.text) && (
+                <p className="small-text muted">
+                  请逐字核对中文。字间空格和形近字可能影响词义提示，即使识别置信度很高也会有误读。
+                </p>
+              )}
               <ProofWarnings text={current.text} editor={editor} />
               <textarea
                 ref={editor}

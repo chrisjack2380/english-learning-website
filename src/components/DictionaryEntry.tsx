@@ -42,22 +42,26 @@ export function DictionaryEntry({ selected }: { selected: WordSelection }) {
     setStatus('');
     setNote(saved?.zh || '');
     let active = true;
-    dictionary()
-      .then((d) => {
-        if (active) {
-          const lookup = (key: string) =>
-            Object.hasOwn(d, key) && Array.isArray(d[key]) ? d[key] : undefined;
-          setDefinitions(lookup(word) || lookup(lemma) || []);
-        }
-      })
-      .catch(() => {
-        if (active) setStatus('英文词典暂未加载，可继续阅读例句。');
-      });
+    // Course entries already include an English explanation. This WordNet
+    // subset has single-word keys only, so a whole sentence cannot match.
+    if (!entry && word && !/\s/.test(word)) {
+      dictionary()
+        .then((d) => {
+          if (active) {
+            const lookup = (key: string) =>
+              Object.hasOwn(d, key) && Array.isArray(d[key]) ? d[key] : undefined;
+            setDefinitions(lookup(word) || lookup(lemma) || []);
+          }
+        })
+        .catch(() => {
+          if (active) setStatus('英文词典暂未加载，可继续阅读例句。');
+        });
+    }
     return () => {
       active = false;
       controller.current?.abort();
     };
-  }, [selected, word, lemma]);
+  }, [selected, word, lemma, entry]);
   return (
     <>
       {' '}
@@ -72,7 +76,9 @@ export function DictionaryEntry({ selected }: { selected: WordSelection }) {
             <button
               type="button"
               className="text-button"
-              onClick={() => open(phrase.entry!.term, selected.context, selected.zh)}
+              onClick={(ev) =>
+                open(ev.currentTarget, phrase.entry!.term, selected.context, selected.zh)
+              }
             >
               查看搭配用法
             </button>

@@ -60,7 +60,11 @@ export function dialogueCue(text: string, line: Segment) {
   const who = /^\s*([A-Za-z]{1,20}(?: [A-Za-z]{1,20})?)\s*[:：]\s*$/;
   const role = text.slice(start, line.start).match(who)?.[1];
   if (!role || start === 0) return;
-  const before = text.slice(text.lastIndexOf('\n', start - 2) + 1, start - 1).trim();
+  // Some scans insert a blank line between speaker turns. Keep the
+  // preceding nonempty line intact and never cross intervening content.
+  let end = start;
+  while (end > 0 && /\s/u.test(text[end - 1])) end--;
+  const before = text.slice(text.lastIndexOf('\n', end - 1) + 1, end).trim();
   const other = before.match(/^([A-Za-z]{1,20}(?: [A-Za-z]{1,20})?)\s*[:：]\s*.+[?？]["’”]?$/)?.[1];
   if (!other || role.toLowerCase() === other.toLowerCase() || before.length > 320) return;
   return { role, question: before };
@@ -75,12 +79,14 @@ export function rowNote(text: string, line: Segment) {
   const end = text.indexOf('\n', line.end);
   const left = text.slice(start, line.start);
   const right = text.slice(line.end, end < 0 ? text.length : end);
-  const han = /[\u3400-\u9fff][\u3400-\u9fff，、；·]{0,45}/gu;
+  // Keep spaces introduced by OCR in the excerpt. Do not truncate an
+  // annotation after its first character or modify the original page.
+  const han = /[\u3400-\u9fff](?:[ \t　]*[\u3400-\u9fff，、；·]){0,45}/gu;
   // Ignore mixed rows with multiple paired terms rather than present the
   // wrong Chinese phrase as a cue for a neighboring word.
   const before = left.match(han),
     after = right.match(han);
-  if (before && after) return;
+  if ((before && after) || (before && before.length > 1) || (after && after.length > 1)) return;
   if (after && /[a-z]/i.test(right.slice(right.indexOf(after[0]) + after[0].length))) return;
   const middle = after ? right.slice(0, right.indexOf(after[0])) : left;
   if (

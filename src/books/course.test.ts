@@ -232,6 +232,37 @@ describe('proofreading and original-only lessons', () => {
       else expect(rowNote(t, item.line)).toBeUndefined();
     }
   });
+  it('keeps spaced Chinese cues verbatim and handles blank scan rows between dialogue turns', () => {
+    const scan = page(
+      'platform 站 台\n车 站 station\nbus 公共 汽车\nMia: Is this the right train?\n\nBen: Yes, it is.\nA: Are you sure?\n请看下一句。\nB: Yes.',
+    );
+    const items = studyItems([scan]);
+    expect(items.slice(0, 3).map((i) => rowNote(scan.text, i.line))).toEqual([
+      '站 台',
+      '车 站',
+      '公共 汽车',
+    ]);
+    const reply = items.find((i) => quote(scan.text, i.line) === 'Yes, it is.')!;
+    expect(dialogueCue(scan.text, reply.line)).toEqual({
+      role: 'Ben',
+      question: 'Mia: Is this the right train?',
+    });
+    expect(dialogueCue(scan.text, items.at(-1)!.line)).toBeUndefined();
+  });
+  it('retains the saved second-edition span when two glossary rows used to share one exercise', () => {
+    const scan = page('车 站 station\nbus 公共 汽车');
+    const old = studyItems([scan], 2);
+    expect(old.map((i) => quote(scan.text, i.line))).toEqual(['station\nbus']);
+    const legacy = {
+      ...makeBook([scan]),
+      version: 2 as const,
+      current: old[0].id,
+      records: { [old[0].id]: nextEvidence({ focus: 1 }, 'original', 10) },
+    };
+    expect(parseCourse(legacy)).toEqual(legacy);
+    expect(lines(scan)).toEqual(['station', 'bus']);
+    expect(() => parseCourse({ ...legacy, version: currentEdition })).toThrow();
+  });
   it('never reassigns saved progress when newer segmentation joins a broken abbreviation', () => {
     const raw = page('This is the U.S. office.\nOne more sentence.');
     const old = studyItems([raw], 1);
@@ -269,6 +300,29 @@ describe('proofreading and original-only lessons', () => {
     expect(peers('five', 'The train leaves at five.').sort()).toEqual(['eleven', 'six']);
     expect(peers('can', 'They can talk to me.')).toEqual(['will']);
     expect(peers('and', 'We will wait and write again.')).toEqual([]);
+  });
+  it('picks the most relevant distinct examples even if a glossary or unrelated use came first', () => {
+    const pages = [
+      page(
+        'Vocabulary\ntrain 火车\nbus 公共汽车\nferry 渡轮\nWe took a bus.\nI paid for the ferry.',
+      ),
+      page(
+        'The next station is near the same office.\nThe train leaves at five.\nThe bus leaves at six.\nThe ferry leaves at seven.\nThe bus leaves at eight.',
+        2,
+      ),
+    ];
+    const pool = bookPool(pages, studyItems(pages));
+    const peers = nearbyWords(pool, 'train', 'The train leaves at five.', 2);
+    expect(peers.map((p) => p.term).sort()).toEqual(['bus', 'ferry']);
+    expect(peers.every((p) => p.page === 2 && p.line.includes('leaves at'))).toBe(true);
+    expect(
+      nearbyWords(
+        pool.filter((e) => e.term === 'bus'),
+        'train',
+        'The train leaves at five.',
+        2,
+      ),
+    ).toHaveLength(1);
   });
   it('shows only verbatim same-word examples and bilingual notes from this book', () => {
     const pages = [
@@ -363,7 +417,7 @@ describe('proofreading and original-only lessons', () => {
     expect(imported).not.toHaveProperty('raw');
     expect(() => importBook({ course: c })).toThrow();
     for (const change of [
-      { version: 3 },
+      { version: 4 },
       { current: 'unknown' },
       { pages: [train, train] },
       { records: { missing: { focus: 1 } } },

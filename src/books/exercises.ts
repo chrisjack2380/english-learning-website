@@ -10,25 +10,28 @@ export type Neighbor = {
 };
 export function bookPool(pages: SourcePage[], items: StudyItem[]) {
   const byPage = new Map(pages.map((p) => [p.number, p.text]));
-  const vocabulary = new Map<string, Neighbor>();
-  // One source example per spelling, with case and provenance intact.
+  // Keep a few distinct contexts per spelling. An early glossary row
+  // must not hide the later examples that actually match the gap.
+  const vocabulary = new Map<string, Neighbor[]>();
   for (const item of items) {
     const line = quote(byPage.get(item.page)!, item.line);
-    const words = subjectWords(line);
-    for (const [i, span] of words.entries()) {
-      const term = quote(line, span);
+    const words = subjectWords(line).map((span) => quote(line, span));
+    for (const [i, term] of words.entries()) {
       const key = term.toLowerCase();
-      if (!vocabulary.has(key))
-        vocabulary.set(key, {
-          term,
-          page: item.page,
-          line,
-          before: i ? quote(line, words[i - 1]).toLowerCase() : undefined,
-          after: words[i + 1] ? quote(line, words[i + 1]).toLowerCase() : undefined,
-        });
+      const examples = vocabulary.get(key) || [];
+      const before = words[i - 1]?.toLowerCase();
+      const after = words[i + 1]?.toLowerCase();
+      if (examples.some((e) => e.before === before && e.after === after)) continue;
+      const entry = { term, page: item.page, line, before, after };
+      if (examples.length < 5) examples.push(entry);
+      else if (before && after) {
+        const incomplete = examples.findIndex((e) => !e.before || !e.after);
+        if (incomplete >= 0) examples[incomplete] = entry;
+      }
+      vocabulary.set(key, examples);
     }
   }
-  return [...vocabulary.values()];
+  return Array.from(vocabulary.values()).flat();
 }
 
 // Concordance lines are literal excerpts of accepted pages. A nearby
@@ -71,6 +74,8 @@ const grammarGroups = [
   /^(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million)$/,
   /^(?:i|you|he|she|they|we|it|him|them|us|me|her|its|his|our|their|your|my)$/,
   /^(?:a|an|the|this|that|these|those|some|any|each|every)$/,
+  /^(?:same|next|other|another|previous|last|first|final|second|third|fourth|fifth)$/,
+  /^(?:sunday|monday|tuesday|wednesday|thursday|friday|saturday)$/,
   /^(?:can|could|will|would|shall|should|must|may|might)$/,
   /^(?:am|is|are|was|were|be|been|being|do|does|did|has|have|had)$/,
   /^(?:at|by|for|from|in|into|of|on|to|over|under|with|before|after|without|through)$/,
@@ -126,6 +131,11 @@ export function nearbyWords(pool: Neighbor[], target: string, line: string, page
       Number(item.page === page) * 2 -
       Math.min(4, distance);
     if (!choices[1] || choices[1].rank < rank) {
+      const match = choices.findIndex((c) => c.word.term.toLowerCase() === word);
+      if (match !== -1) {
+        if (choices[match].rank >= rank) continue;
+        choices.splice(match, 1);
+      }
       choices.push({ rank, word: item });
       choices.sort((a, b) => b.rank - a.rank);
       choices.length = Math.min(2, choices.length);

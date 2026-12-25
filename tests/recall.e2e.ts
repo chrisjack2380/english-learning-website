@@ -49,6 +49,12 @@ test('review requires retrieval first, contrasts confusable verbs and rotates pe
   await expect(btn(page, '检查词语回忆')).toBeDisabled();
   await shot(page, 'blind');
   await click(page, '辨析易混项');
+  await expect(choices).toBeVisible();
+  await click(page, '需要一点提示');
+  await expect(choices).toHaveCount(0);
+  await expect(word).toContainText('w… u…');
+  await click(page, '辨析易混项');
+  await expect(word).not.toContainText('w… u…');
   const before = await choices.getByRole('button').allTextContents();
   expect([...before].sort()).toEqual(['get up', 'stay up', 'wake up']);
   await click(page, 'get up');
@@ -102,6 +108,10 @@ test('a full-sentence recall can start with one chunk before an assisted resubmi
   const frame = sentenceFrame(term)!;
   const missing = task.getByLabel('补出句中缺少的部分');
   await missing.fill(frame.missing);
+  await click(page, '辨析易混项');
+  await expect(missing).toBeHidden();
+  await click(page, '返回填写');
+  await expect(missing).toHaveValue(frame.missing);
   await missing.press('Enter');
   await expect(task.getByLabel('独立回忆词语')).toHaveValue(term);
   await click(page, '检查词语回忆');
@@ -156,7 +166,10 @@ test('word lookups explain everyday forms and phrases at the clicked location wh
   await expect(dialog).toContainText('这几个词连起来看');
   await expect(dialog).toContainText('办理入住或值机');
   await shot(page, 'phrase');
-  await click(page, '关闭词典');
+  await click(page, '查看搭配用法');
+  await expect(dialog.locator('h2')).toHaveText(/check in/i);
+  await page.keyboard.press('Escape');
+  await expect(snippet.getByRole('button', { name: '查词 check', exact: true })).toBeFocused();
   await snippet.getByRole('button', { name: '查词 What', exact: true }).click();
   await expect(dialog).toContainText('什么');
   await click(page, '关闭词典');
@@ -169,6 +182,7 @@ test('word lookups explain everyday forms and phrases at the clicked location wh
     await click(page, '查词典 · ' + key);
     await expect(dialog).toContainText(meaning);
     await click(page, '关闭词典');
+    await expect(btn(page, '查词典 · ' + key)).toBeFocused();
   }
   expect(JSON.stringify(await read(page))).not.toContain('Check before you');
 });
@@ -218,8 +232,14 @@ test('commute uses a sentence frame, preserves first evidence and offers a later
   await click(page, stage.listening.answer);
   await click(page, '检查听力');
   await expect(lesson.getByRole('group', { name: '填空词库' })).toHaveCount(0);
-  await click(page, '看首字母');
   await click(page, '辨析易混项');
+  await expect(lesson).not.toContainText('g… r…');
+  await shot(page, 'cloze-choice');
+  await click(page, '看首字母');
+  await expect(lesson.getByRole('group', { name: '填空词库' })).toHaveCount(0);
+  await expect(lesson).toContainText('g… r…');
+  await click(page, '辨析易混项');
+  await expect(lesson).not.toContainText('g… r…');
   await expect(lesson.getByRole('group', { name: '填空词库' }).getByRole('button')).toHaveCount(3);
   await click(page, stage.cloze.answer);
   await click(page, '检查填空');
@@ -327,6 +347,29 @@ test('an older personal note stays editable when a new dictionary entry matches,
   ]);
 });
 
+test('course entries and full sentences skip the supplemental English download until needed', async ({
+  page,
+}) => {
+  let downloads = 0;
+  page.on('request', (request) => {
+    if (request.url().endsWith('/dictionary/wordnet.json')) downloads++;
+  });
+  await seed(page, base);
+  await click(page, '知识与词库');
+  for (const [term, marker] of [
+    ['allocate', '场景含义与用法'],
+    ['An unlisted example', '按单词查看常用义'],
+    ['project', 'a planned undertaking'],
+    ['project', 'a planned undertaking'],
+  ]) {
+    await page.getByLabel('搜索知识').fill(term);
+    await click(page, '查词典 · ' + term);
+    await expect(page.getByRole('dialog')).toContainText(marker);
+    await click(page, '关闭词典');
+    expect(downloads).toBe(term === 'project' ? 1 : 0);
+  }
+});
+
 test('a failed lazy lookup can close safely, retry and return focus without sending a note', async ({
   page,
 }) => {
@@ -357,4 +400,12 @@ test('a failed lazy lookup can close safely, retry and return focus without send
   await click(page, '重试加载词义');
   await expect(page.getByRole('dialog')).toContainText('什么');
   expect(chunks.length).toBeGreaterThan(1);
+  expect(chunks.some((href) => new URL(href).searchParams.has('retry'))).toBe(true);
+  const after = chunks.length;
+  await click(page, '关闭词典');
+  await lookup.click();
+  await expect(page.getByRole('dialog')).toContainText('什么');
+  expect(chunks).toHaveLength(after);
+  await page.keyboard.press('Escape');
+  await expect(lookup).toBeFocused();
 });

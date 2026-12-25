@@ -27,9 +27,9 @@ export type Evidence = {
 };
 // The assignment IDs are offsets in a confirmed page. Pin segmentation to
 // the saved edition so changing a rule cannot silently reassign progress.
-export const currentEdition = 2;
+export const currentEdition = 3;
 export type Course = {
-  version: 1 | typeof currentEdition;
+  version: 1 | 2 | typeof currentEdition;
   id: string;
   title: string;
   pages: SourcePage[];
@@ -140,7 +140,7 @@ function quoteRanges(text: string, range: Segment, edition: Course['version']): 
       const lineEnd = part.indexOf('\n', i);
       const end = lineEnd < 0 ? part.length : lineEnd;
       const value = part.slice(i, end).trim();
-      if (edition === 2) {
+      if (edition >= 2) {
         const placeholder =
           /\[(?:name|place|number|date|time|verb|noun|adjective|answer|your [a-z]+)\]/i.test(value);
         const headword = !placeholder && dictionarySpan(value);
@@ -180,10 +180,15 @@ function quoteRanges(text: string, range: Segment, edition: Course['version']): 
         .slice(i + 1, i + 110)
         .split('\n')[0]
         .trim();
-      if (edition === 2 && insideAbbreviation(before, ' ' + after)) continue;
+      if (edition >= 2 && insideAbbreviation(before, ' ' + after)) continue;
       if (
         !before ||
         !after ||
+        // In mixed-order glossaries the Chinese can precede the headword.
+        // Keep "车 站 station" separate from the next "bus 公共汽车".
+        (edition >= 3 &&
+          (/[\u3400-\u9fff]/u.test(part.slice(part.lastIndexOf('\n', i - 1) + 1, i)) ||
+            (/^[a-z'’-]+$/i.test(before) && /^[a-z'’-]+\s*[\u3400-\u9fff]/i.test(after)))) ||
         isHeading(before) ||
         isHeading(after) ||
         speaker.test(after) ||
@@ -202,7 +207,7 @@ function quoteRanges(text: string, range: Segment, edition: Course['version']): 
       if (
         ch === '.' &&
         (/\d/.test(part[i + 1] || '') ||
-          (edition === 2 &&
+          (edition >= 2 &&
             insideAbbreviation(
               part.slice(Math.max(start, i - 64), i + 1).trimStart(),
               part.slice(i + 1, i + 45),

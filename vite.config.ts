@@ -9,8 +9,20 @@ export default defineConfig({
     {
       name: 'production-content-security-policy',
       apply: 'build',
-      transformIndexHtml() {
+      transformIndexHtml(_html, context) {
+        // Publish the exact lazy entry filenames for this build. Retrying a
+        // failed import must not mix a new deployment with the current page.
+        const entries = Object.values(context.bundle ?? {}).flatMap((chunk) =>
+          chunk.type === 'chunk' &&
+          chunk.isDynamicEntry &&
+          /^(Books|Knowledge|Explore|DictionaryEntry|CommunicationPlayer|OfficeWorld)$/.test(
+            chunk.name,
+          )
+            ? [{ tag: 'meta', attrs: { name: 'chunk-' + chunk.name, content: chunk.fileName } }]
+            : [],
+        );
         return [
+          ...entries,
           {
             tag: 'meta',
             attrs: {

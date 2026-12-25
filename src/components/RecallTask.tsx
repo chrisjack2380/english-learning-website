@@ -31,8 +31,9 @@ export function RecallTask({
   review?: boolean;
   place?: string;
 }) {
-  const [hint, setHint] = useState(false);
-  const [choices, setChoices] = useState(false);
+  const [help, setHelp] = useState<'hint' | 'choices'>();
+  const hint = help === 'hint';
+  const choices = help === 'choices';
   const [typed, setTyped] = useState('');
   const [picked, setPicked] = useState('');
   const [attempt] = useState(round);
@@ -109,7 +110,7 @@ export function RecallTask({
           aria-expanded={hint}
           onClick={() => {
             if (!hint) support();
-            setHint(!hint);
+            setHelp(hint ? undefined : 'hint');
           }}
         >
           <Lightbulb size={15} />
@@ -122,7 +123,7 @@ export function RecallTask({
             aria-expanded={choices}
             onClick={() => {
               if (!choices) support();
-              setChoices(!choices);
+              setHelp(choices ? undefined : 'choices');
             }}
           >
             {choices ? (
@@ -145,14 +146,16 @@ export function RecallTask({
           <p>{recall.hint}</p>
         </div>
       )}
-      {recall.whole && !choices && entry.term.trim().split(/\s+/).length >= 4 && (
-        <SentenceFrame
-          sample={entry.term}
-          draft={typed}
-          onSupport={support}
-          onUse={setTyped}
-          exact
-        />
+      {recall.whole && entry.term.trim().split(/\s+/).length >= 4 && (
+        <div hidden={choices}>
+          <SentenceFrame
+            sample={entry.term}
+            draft={typed}
+            onSupport={support}
+            onUse={setTyped}
+            exact
+          />
+        </div>
       )}
       <button type="submit" className="button primary" disabled={!answer.trim()}>
         {review ? '检查词语回忆' : '理解并继续'}

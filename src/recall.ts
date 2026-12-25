@@ -28,21 +28,20 @@ export function recallRound(record?: KnowledgeRecord) {
 
 // Rotate one peer at a time, keeping a prompt stable until the learner submits.
 // The neighbors are original contrast items, independent of a learner's history.
-export function contrastsFor(term: string, round = 0): Contrast[] {
+export function contrastsFor(term: string, round = 0, confusedWith?: number): Contrast[] {
   const pool = pairs.get(term.toLowerCase()) || [];
   if (!pool.length) return [];
+  if (confusedWith !== undefined && pool[confusedWith]) {
+    const rest = pool.filter((_, i) => i !== confusedWith);
+    return [pool[confusedWith], rest[round % rest.length]];
+  }
   return [pool[round % pool.length], pool[(round + 1) % pool.length]];
 }
 
 // A third column in the contrast bank supplies the actual wording for
 // inflected gaps. Dictionary quizzes still show the base entry.
 export function gapContrasts(term: string, round = 0, confusedWith?: number): Contrast[] {
-  const pool = pairs.get(term.toLowerCase());
-  let chosen = contrastsFor(term, round);
-  if (pool && confusedWith !== undefined && pool[confusedWith]) {
-    const rest = pool.filter((_, i) => i !== confusedWith);
-    chosen = [pool[confusedWith], rest[round % rest.length]];
-  }
+  const chosen = contrastsFor(term, round, confusedWith);
   return chosen.map((p) => ({ term: p.form || p.term, meaning: p.meaning }));
 }
 

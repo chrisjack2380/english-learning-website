@@ -8,7 +8,7 @@ import {
   useState,
   type ComponentProps,
 } from 'react';
-import { RetryBoundary } from './RetryBoundary';
+import { RetryBoundary, retryableImport } from './RetryBoundary';
 import { TransferPractice, transferFor } from './TransferPractice';
 import { optionOrder, questionKey } from '../option-order';
 
@@ -36,11 +36,12 @@ import { useTeaching } from './TeachingContext';
 import { Speak, VoiceInput } from './Speech';
 import { AutoDialogue } from './AutoDialogue';
 import type { OutputEvidence } from './CommunicationPlayer';
+const loadOffice = retryableImport('components/OfficeWorld', () => import('./OfficeWorld'));
 function LazyOffice({
   attempt,
   ...props
 }: ComponentProps<typeof import('./OfficeWorld').default> & { attempt: number }) {
-  const Scene = useMemo(() => lazy(() => import('./OfficeWorld')), [attempt]);
+  const Scene = useMemo(() => lazy(loadOffice), [attempt]);
   return (
     <Suspense fallback={<p role="status">正在准备三维办公室…</p>}>
       <Scene {...props} />
@@ -178,7 +179,10 @@ export function JourneyPlayer({
   });
   const [local, setLocal] = useState<Record<string, StageProgress>>(() => saved?.stages || {});
   const stage = journey.stages[index];
-  const clozePeers = contrastsFor(stage.cloze.answer);
+  const clozeUnit = lookupKnowledge(stage.cloze.answer);
+  const clozeRecord = clozeUnit && k.state.records[clozeUnit.id];
+  const clozeRound = recallRound(clozeRecord);
+  const clozePeers = contrastsFor(stage.cloze.answer, clozeRound, clozeRecord?.confusedWith);
   const p = stageAttempt(local[stage.id]);
   const orderKey = questionKey(journey.id, stage.id);
   const [selected, setSelected] = useState('');
@@ -187,7 +191,7 @@ export function JourneyPlayer({
   const [input, setInput] = useState(p.outputText || '');
   const [selfChecked, setSelfChecked] = useState(false);
   const [feedbackShown, setFeedbackShown] = useState(false);
-  const [clozeHelp, setClozeHelp] = useState(0);
+  const [clozeHelp, setClozeHelp] = useState<'initial' | 'choices'>();
   const [typed, setTyped] = useState(Boolean(p.outputText && p.phase === 5));
   const [audio, setAudio] = useState(readVoicePreference);
   const [outputHint, setOutputHint] = useState(0);
@@ -357,7 +361,7 @@ export function JourneyPlayer({
   }
   useLayoutEffect(() => {
     setSceneOpen(false);
-    setClozeHelp(0);
+    setClozeHelp(undefined);
     setRouteOpen(false);
     setSelected('');
     setOutputHint(0);
@@ -600,7 +604,9 @@ export function JourneyPlayer({
                   <p className="muted">{inspected.collocations.join(' · ')}</p>
                   <button
                     className="text-button"
-                    onClick={() => k.open(selected, inspected.example, inspected.translation)}
+                    onClick={(ev) =>
+                      k.open(ev.currentTarget, selected, inspected.example, inspected.translation)
+                    }
                   >
                     完整释义与个人词库
                   </button>
@@ -610,7 +616,7 @@ export function JourneyPlayer({
                   <p>从下面的原文与译文理解当前含义。</p>
                   <button
                     className="text-button"
-                    onClick={() => k.open(selected, stage.intro, stage.introZh)}
+                    onClick={(ev) => k.open(ev.currentTarget, selected, stage.intro, stage.introZh)}
                   >
                     查看上下文词典
                   </button>
@@ -657,10 +663,15 @@ export function JourneyPlayer({
                   <button
                     className="word-learning-card"
                     key={term}
-                    onClick={() => {
+                    onClick={(ev) => {
                       if (window.matchMedia('(max-width: 760px)').matches) {
                         const entry = contextualUnit(term);
-                        k.open(term, entry?.example || stage.intro, entry?.translation);
+                        k.open(
+                          ev.currentTarget,
+                          term,
+                          entry?.example || stage.intro,
+                          entry?.translation,
+                        );
                       } else discover(term);
                     }}
                   >
@@ -679,9 +690,9 @@ export function JourneyPlayer({
                   <Speak text={line} />
                   <button
                     className="text-button"
-                    onClick={() => {
+                    onClick={(ev) => {
                       discover(line);
-                      k.open(line, line, zh);
+                      k.open(ev.currentTarget, line, line, zh);
                     }}
                   >
                     查这句表达 / 加入词库
@@ -823,7 +834,7 @@ export function JourneyPlayer({
                   } else
                     wrong(
                       `${matchingContrast(input, clozePeers)}这道填空可用 ${stage.cloze.answer}。${stage.cloze.why}`,
-                      lookupKnowledge(stage.cloze.answer)?.id,
+                      clozeUnit?.id,
                       input,
                     );
                 }}
@@ -832,6 +843,10 @@ export function JourneyPlayer({
                   {stage.cloze.before}
                   <input
                     aria-label="情境填空"
+                    spellCheck="false"
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="off"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
                     maxLength={200}
@@ -839,36 +854,55 @@ export function JourneyPlayer({
                   {stage.cloze.after}
                 </p>
                 <div className="recall-tools">
-                  {clozeHelp < (clozePeers.length ? 2 : 1) && (
+                  <button
+                    type="button"
+                    className="text-button"
+                    aria-expanded={clozeHelp === 'initial'}
+                    onClick={() => {
+                      markCheck('vocabulary');
+                      setClozeHelp(clozeHelp === 'initial' ? undefined : 'initial');
+                    }}
+                  >
+                    {clozeHelp === 'initial' ? '收起首字母' : '看首字母'}
+                  </button>
+                  {clozePeers.length > 0 && (
                     <button
                       type="button"
                       className="text-button"
+                      aria-expanded={clozeHelp === 'choices'}
                       onClick={() => {
                         markCheck('vocabulary');
-                        setClozeHelp(clozeHelp + 1);
+                        setClozeHelp(clozeHelp === 'choices' ? undefined : 'choices');
                       }}
                     >
-                      {clozeHelp === 0 ? '看首字母' : '辨析易混项'}
+                      {clozeHelp === 'choices' ? '收起易混项' : '辨析易混项'}
                     </button>
                   )}
-                  {clozeHelp === 1 && <strong lang="en">{initials(stage.cloze.answer)}</strong>}
+                  {clozeHelp === 'initial' && (
+                    <strong lang="en">{initials(stage.cloze.answer)}</strong>
+                  )}
                 </div>
-                {clozeHelp === 2 && (
+                {clozeHelp === 'choices' && (
                   <div className="guided-options" role="group" aria-label="填空词库">
-                    {orderedChoices(stage.cloze.answer, clozePeers, 0, 'cloze').map((w) => (
-                      <button
-                        type="button"
-                        key={w}
-                        aria-pressed={input === w}
-                        onClick={() => setInput(w)}
-                      >
-                        {w}
-                      </button>
-                    ))}
+                    {orderedChoices(stage.cloze.answer, clozePeers, clozeRound, 'cloze').map(
+                      (w) => (
+                        <button
+                          type="button"
+                          key={w}
+                          aria-pressed={input === w}
+                          onClick={() => setInput(w)}
+                        >
+                          {w}
+                        </button>
+                      ),
+                    )}
                   </div>
                 )}
                 <p className="muted small-text">
-                  只核对本课搭配。{clozeHelp > 0 ? '本题已使用帮助。' : '可按需查看提示。'}
+                  只核对本课搭配。
+                  {p.firstChecks?.vocabulary === false
+                    ? '本段词汇已记录帮助或重试。'
+                    : '可按需查看提示。'}
                 </p>
                 <button className="button primary" disabled={!input.trim()}>
                   检查填空

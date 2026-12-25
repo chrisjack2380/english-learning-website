@@ -547,8 +547,10 @@ test('proofreading flags a possible omitted sentence, then offers word-list cues
   const raw = [
     'Unit 1 · My journey',
     'Vocabulary',
-    'platform /ˈplætfɔːm/ n. 站台',
+    'platform /ˈplætfɔːm/ n. 站 台',
     'train n. 火车',
+    'bus n. 公共汽车',
+    'ferry n. 渡轮',
     'Page 12',
     'The train leaves at five.',
     'The bus leaves at eleven.',
@@ -561,22 +563,22 @@ test('proofreading flags a possible omitted sentence, then offers word-list cues
   await click(page, '开始读取');
   await click(page, '已核对本页');
   await expect(body(page)).toContainText('1 页仍有疑似误读');
-  await expect(body(page)).toContainText('可练 5 处');
+  await expect(body(page)).toContainText('可练 7 处');
   await click(page, '复查第 1 页');
   await draft(page).fill(raw.replace('| live', 'I live'));
   await expect(button(page, '用校对稿生成课程')).toBeDisabled();
   await click(page, '已核对本页');
   await expect(body(page)).not.toContainText('仍有疑似误读');
-  await expect(body(page)).toContainText('可练 6 处');
+  await expect(body(page)).toContainText('可练 8 处');
   await click(page, '用校对稿生成课程');
-  await expect(page.locator('.study-row')).toHaveCount(6);
+  await expect(page.locator('.study-row')).toHaveCount(8);
   await expect(page.locator('.study-row').first()).not.toContainText('ˈplæt');
   await expect(page.locator('.study-row').last()).toContainText('I live next to the U.S. office.');
   await click(page, '开始第一句');
   await expect(body(page).locator('blockquote mark')).toHaveText('platform');
   await click(page, '读懂了，合上原文');
   const sheet = page.locator('.practice-sheet');
-  await expect(sheet).toContainText('同一行的原文 · 站台');
+  await expect(sheet).toContainText('同一行的原文 · 站 台');
   await expect(sheet).toContainText('刚才读到的是哪个词');
   await expect(page.locator('.book-steps')).not.toContainText('还原句子');
   await expect(sheet).not.toContainText('platform');
@@ -584,9 +586,9 @@ test('proofreading flags a possible omitted sentence, then offers word-list cues
   await page.getByLabel('书中缺少的词').fill('platform');
   await click(page, '核对原词');
   await click(page, '继续转述');
-  await expect(sheet).not.toContainText('站台');
+  await expect(sheet).not.toContainText(/站\s*台/);
   await click(page, '说好了，对照原文');
-  await expect(sheet).toContainText('同一行的原文 · 站台');
+  await expect(sheet).toContainText('同一行的原文 · 站 台');
   await click(page, '返回课程目录');
   await page.locator('.study-row').filter({ hasText: 'The train leaves at five.' }).click();
   await click(page, 'train');
@@ -649,5 +651,5 @@ test('an imported first-edition book keeps its original offsets and records; fre
   await expect(page.locator('.study-row').first()).toContainText('This is the U.S. office.');
   const fresh = page.waitForEvent('download');
   await click(page, '导出书本备份');
-  expect(JSON.parse(readFileSync(await (await fresh).path(), 'utf8')).course.version).toBe(2);
+  expect(JSON.parse(readFileSync(await (await fresh).path(), 'utf8')).course.version).toBe(3);
 });

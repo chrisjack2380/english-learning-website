@@ -140,6 +140,11 @@ test('the knowledge route can return or retry without losing the current session
   await page.getByRole('button', { name: '知识与词库', exact: true }).click();
   await expect(page.getByRole('button', { name: '返回学习空间', exact: true })).toBeVisible();
   expect(blocked).toBeGreaterThan(0);
+  const initial = blocked;
+  const retry = page.getByRole('button', { name: '重试加载知识与词库' });
+  await retry.click();
+  await expect(retry).toBeVisible();
+  expect(blocked).toBeGreaterThan(initial);
   offline = false;
   await page.getByRole('button', { name: '重试加载知识与词库' }).click();
   await expect(page.getByLabel('搜索知识')).toBeVisible();

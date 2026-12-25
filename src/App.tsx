@@ -59,18 +59,30 @@ const navigation = [
   { id: 'review', label: '温故知新', short: '复习', icon: RotateCcw },
   { id: 'progress', label: '学习记录', short: '记录', icon: TrendingUp },
 ] as const;
-const KnowledgePage = deferredPage('知识与词库', async () => ({
-  default: (await import('./pages/Knowledge')).KnowledgePage,
-}));
-const BooksPage = deferredPage('书本课程', async () => ({
-  default: (await import('./pages/Books')).BooksPage,
-}));
-const ExplorePage = deferredPage('场景探索', async () => ({
-  default: (await import('./pages/Explore')).ExplorePage,
-}));
-const CommunicationPlayer = deferredPage('沟通练习', async () => ({
-  default: (await import('./components/CommunicationPlayer')).CommunicationPlayer,
-}));
+const KnowledgePage = deferredPage(
+  '知识与词库',
+  'pages/Knowledge',
+  () => import('./pages/Knowledge'),
+  'KnowledgePage',
+);
+const BooksPage = deferredPage(
+  '书本课程',
+  'pages/Books',
+  () => import('./pages/Books'),
+  'BooksPage',
+);
+const ExplorePage = deferredPage(
+  '场景探索',
+  'pages/Explore',
+  () => import('./pages/Explore'),
+  'ExplorePage',
+);
+const CommunicationPlayer = deferredPage(
+  '沟通练习',
+  'components/CommunicationPlayer',
+  () => import('./components/CommunicationPlayer'),
+  'CommunicationPlayer',
+);
 export default function App() {
   const [initial] = useState(loadProgress);
   const storage = useRef({ ...initial });
