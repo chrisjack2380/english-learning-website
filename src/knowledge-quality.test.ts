@@ -1,14 +1,81 @@
 import { describe, expect, it } from 'vitest';
 import { knowledgeEntries, knowledgeRoute, lookupKnowledge, reviewAlternatives } from './knowledge';
 import { basicJourney, communicationJourney } from './journey-adapters';
-import { knowledgeToScene } from './knowledge-learning';
-import { scenes } from './content';
+import { knowledgeToScene } from './knowledge-application';
+import { scenes, matches } from './content';
+import { exerciseOptions } from './option-order';
+import { equivalentOutput } from './journey-learning';
+import clips from './audio-manifest.json';
 import { lifeJourneys } from './life-content';
 import { officeLab } from './office-lab';
 import { contextRecall, stageRecallTerms } from './context-practice';
 import { contrastsFor, orderedChoices } from './recall';
 
 describe('knowledge checks and entry points', () => {
+  it('uses specific inferences and keeps all three positions plausible at each level', () => {
+    const entries = knowledgeEntries.filter((e) => knowledgeRoute(e).kind === 'communication');
+    expect(entries.length).toBeGreaterThanOrEqual(78);
+    for (const field of ['analysisQuestion', 'c1Question'] as const) {
+      const questions = entries.map((e) => knowledgeToScene(e.id)[field]);
+      expect(new Set(questions.map((q) => q.prompt)).size).toBe(entries.length);
+      expect(new Set(questions.flatMap((q) => q.options.filter((o) => o !== q.answer))).size).toBe(
+        entries.length * 2,
+      );
+      const positions = [0, 0, 0];
+      let longest = 0;
+      for (const q of questions) {
+        expect(q.explanation.length).toBeGreaterThan(10);
+        expect(q.prompt).not.toContain(q.answer);
+        expect(new Set(q.options).size).toBe(3);
+        expect(q.options.filter((o) => matches(o, q))).toEqual([q.answer]);
+        positions[exerciseOptions(q).indexOf(q.answer)]++;
+        if (q.options.every((o) => o === q.answer || o.length < q.answer.length)) longest++;
+      }
+      expect(Math.min(...positions)).toBeGreaterThanOrEqual(entries.length * 0.22);
+      expect(Math.max(...positions)).toBeLessThanOrEqual(entries.length * 0.45);
+      expect(longest).toBeLessThan(entries.length * 0.4);
+    }
+  });
+  it('uses the example in guided responses, checks the distractors and has audio for every application dialogue', () => {
+    const recordings = clips as Record<string, string>;
+    const pairs = new Set<string>();
+    const entries = knowledgeEntries.filter((e) => knowledgeRoute(e).kind === 'communication');
+    for (const e of entries) {
+      const scene = knowledgeToScene(e.id);
+      expect(scene.analysisQuestion.prompt).not.toBe(scene.c1Question.prompt);
+      const stage = communicationJourney(scene, 'knowledge-' + e.id).stages[0];
+      expect(stage.output.answer).toBe(e.example);
+      const { before, answer, after, choices } = stage.cloze;
+      expect(before + answer + after, e.id).toBe(e.example);
+      expect(answer, e.id).not.toBe(e.example);
+      if (choices) {
+        expect(new Set([answer, ...choices]).size, e.id).toBe(3);
+        expect(choices.some((x) => equivalentOutput(x, answer, []))).toBe(false);
+      }
+      expect(stage.expressions[0].slice(0, 2)).toEqual([e.example, e.translation]);
+      const replies = stage.output.options;
+      expect(new Set(replies).size).toBe(3);
+      expect(replies.filter((t) => equivalentOutput(t, e.example, []))).toEqual([e.example]);
+      pairs.add(
+        replies
+          .filter((s) => s !== e.example)
+          .sort()
+          .join('|'),
+      );
+      for (const text of [
+        stage.output.prompt,
+        stage.output.answer,
+        stage.output.reply,
+        scene.listening.line,
+        ...stage.expressions.map((x) => x[0]),
+        ...scene.turns.flatMap((t) => [t.line, t.sample, t.followUp]),
+        ...scene.expressions.flatMap((x) => [x.basic, x.natural, x.fluent]),
+      ]) {
+        expect(recordings[text], e.id + ' ' + text).toBeTruthy();
+      }
+    }
+    expect(pairs.size).toBe(entries.length);
+  });
   it('spreads the correct meanings and recall words over all three slots without stock distractors', () => {
     const distribution = [0, 0, 0],
       review = [0, 0, 0];

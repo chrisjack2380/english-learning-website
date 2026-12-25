@@ -152,6 +152,7 @@ export function JourneyPlayer({
   onFinish,
   persist = true,
   onAdvanced,
+  hideTopicDuringPractice = false,
   office3d = false,
   initialStageId,
 }: {
@@ -162,6 +163,7 @@ export function JourneyPlayer({
   office3d?: boolean;
   persist?: boolean;
   onAdvanced?: () => void;
+  hideTopicDuringPractice?: boolean;
 }) {
   const t = useTeaching(),
     k = useKnowledge();
@@ -179,10 +181,12 @@ export function JourneyPlayer({
   });
   const [local, setLocal] = useState<Record<string, StageProgress>>(() => saved?.stages || {});
   const stage = journey.stages[index];
-  const clozeUnit = lookupKnowledge(stage.cloze.answer);
+  const clozeUnit = lookupKnowledge(stage.cloze.choices ? stage.words[0][0] : stage.cloze.answer);
   const clozeRecord = clozeUnit && k.state.records[clozeUnit.id];
   const clozeRound = recallRound(clozeRecord);
-  const clozePeers = contrastsFor(stage.cloze.answer, clozeRound, clozeRecord?.confusedWith);
+  const clozePeers =
+    stage.cloze.choices?.map((term) => ({ term, meaning: '' })) ??
+    contrastsFor(stage.cloze.answer, clozeRound, clozeRecord?.confusedWith);
   const p = stageAttempt(local[stage.id]);
   const orderKey = questionKey(journey.id, stage.id);
   const [selected, setSelected] = useState('');
@@ -488,8 +492,14 @@ export function JourneyPlayer({
       <div className="section-heading">
         <div>
           <p className="eyebrow">LIFE → LANGUAGE · {journey.level}</p>
-          <h1>{journey.title}</h1>
-          <p className="muted">{journey.goal}</p>
+          {hideTopicDuringPractice && testing ? (
+            <h1>知识应用练习</h1>
+          ) : (
+            <>
+              <h1>{journey.title}</h1>
+              <p className="muted">{journey.goal}</p>
+            </>
+          )}
         </div>
         <span className="tag">
           阶段 {index + 1} / {journey.stages.length}
@@ -833,7 +843,7 @@ export function JourneyPlayer({
                     setMessage('');
                   } else
                     wrong(
-                      `${matchingContrast(input, clozePeers)}这道填空可用 ${stage.cloze.answer}。${stage.cloze.why}`,
+                      `${stage.cloze.choices ? '' : matchingContrast(input, clozePeers)}这道填空可用 ${stage.cloze.answer}。${stage.cloze.why}`,
                       clozeUnit?.id,
                       input,
                     );
@@ -1083,8 +1093,7 @@ export function JourneyPlayer({
                         equivalentOutput(choice, stage.output.answer, stage.output.equivalents)
                       )
                         finishOutput(choice, typed ? 'reviewed' : 'supported');
-                      else
-                        wrong(`这个回答本身可能语法正确，但没有回应当前问题。${stage.output.why}`);
+                      else wrong(`这条选项和本题想传达的意思有差异。${stage.output.why}`);
                     }}
                   >
                     完成简单回应

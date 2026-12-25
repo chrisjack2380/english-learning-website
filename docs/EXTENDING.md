@@ -47,6 +47,12 @@ communication.ts 保留已知语法规则、审核整句示例、四种组合框
 
 运行 npm test、npm run format:check、VITE_BASE_PATH=/english-learning-website/ npm run test:production。真正走完新场景/生成输出、保存重载、下一课、错误/支架反馈及多端截图；生产 CSP、隐私配置与资源亦需验证。推送后用现有 Pages 工作流上线，再在真实 HTTPS 运行同一浏览器套件。阶段结束更新四份维护文档，不用静态截图代替学习闭环。
 
+### 为知识单元添加应用题
+
+直接进入交流的单元在 `src/knowledge-checks.json` 使用既有词条 ID。`understand` 根据原句辨析，`apply` 提供另一组明确事实，每题依次填题干、答案、两个同题干扰项和解释。三个选项须能从同一维度比较，避免用长度、绝对词或无关话题暗示答案。`replies` 写两句同情境、关键事实不同的回应，正确句取自原例句。长句或词形变化可用 `gap` 指定连续原文片段和两项易混填法。
+
+保持 `knowledge-application.ts` 由知识页引入。全量音频构建使用 `scripts/audio-content.ts` 作为入口，避免首页加载应用题库。运行 `knowledge-quality.test.ts` 和 `tests/knowledge.e2e.ts`，检查提示、旧草稿、录音和选择顺序，并人工复核只有一个答案符合题意。
+
 ## 情境回忆与三维环境
 
 `WordSeed`保留完整英文例句、中文辅助、搭配；三个关键词语在原例句中回忆，其他探索不授予掌握。表达选择的 `output.intent` 明确要表达的事实与目的，干扰表达来自同一互动、表达不同事实；半开放回答不按这些固定选项通关。固定生活流程的对比支架在output-scaffolds.ts，全部文本为原创。

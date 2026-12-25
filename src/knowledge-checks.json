@@ -1,0 +1,1547 @@
+{
+  "allocate": {
+    "understand": [
+      "项目组听到的是哪一种建议？",
+      "多分一些资源给项目做验证",
+      "为验证工作申请追加预算",
+      "等验证结束再调配项目人手",
+      "allocate 说明资源分给谁。should 提出建议，句中没有说要增加预算。"
+    ],
+    "apply": [
+      "经理同意从现有工时中调两天做验证。会议纪要该怎样写？",
+      "验证将占用两天现有工时",
+      "验证获准增加两天总工时",
+      "验证预计在两天内完成",
+      "这里明确的是工时的去向。总工时是否增加和交付要多久是两个不同的问题。"
+    ],
+    "replies": [
+      "We should allocate fewer resources to this project because the validation work is nearly complete.",
+      "We should allocate more resources to the next project once the validation work is complete."
+    ]
+  },
+  "assess": {
+    "understand": [
+      "研究者打算怎样处理手头的材料？",
+      "先判断已有证据的分量",
+      "先扩大这次调查的样本",
+      "先说明初步结论的适用范围",
+      "assess 的对象是已有的 evidence。样本有限是评估的原因，句中没有安排扩招。"
+    ],
+    "apply": [
+      "研究员统计了受访人数，还缺哪一步才能说评估过证据的说服力？",
+      "判断样本能否支持推论",
+      "列出各年龄段的受访人数",
+      "记录每次访谈的起止时间",
+      "分组和计时能补充描述。评估还需要判断这些材料支持什么结论。"
+    ],
+    "replies": [
+      "We need to collect more evidence before drawing a conclusion because the sample is limited.",
+      "We need to assess the evidence after presenting our conclusion because the sample is limited."
+    ]
+  },
+  "evidence": {
+    "understand": [
+      "材料对变化的描述有多确定？",
+      "可能已有改善，原因待查",
+      "已确认改善，原因待查",
+      "原因有了线索，改善待测",
+      "possible 修饰改善本身。后半句还特别保留了因果关系。"
+    ],
+    "apply": [
+      "上线一周后投诉减少，但同期用户也减少。哪种汇报保留了证据的边界？",
+      "投诉总量下降，人均变化待算",
+      "人均投诉减少，用户数也下降",
+      "用户数下降带来了投诉减少",
+      "已知的两个总量都下降。没有计算比例或控制其他因素，无法确定人均值和原因。"
+    ],
+    "replies": [
+      "The evidence suggests a possible improvement, and it establishes a causal relationship.",
+      "The evidence suggests a possible decline, but it does not establish a causal relationship."
+    ]
+  },
+  "constraint": {
+    "understand": [
+      "预算有限，团队建议在接更多工作前做什么？",
+      "把可选方案放在一起比较",
+      "把新增任务移到下个季度",
+      "把追加预算提交给负责人",
+      "compare the options 放在承诺之前，原句没有给出延期或增资决定。"
+    ],
+    "apply": [
+      "预算上限不变，两个方案都能按时交付，只有甲的成本在上限内。哪句话准确？",
+      "按当前报价，甲满足两项条件",
+      "按当前报价，乙需要更多时间",
+      "按当前报价，甲已经获得立项",
+      "成本约束可以筛出可行方案。它没有说明审批进度，也没有改变交期。"
+    ],
+    "replies": [
+      "Given the budget constraint, we should commit to additional work before comparing the options.",
+      "Given the staffing constraint, we should compare the options before committing to additional work."
+    ]
+  },
+  "sustainable": {
+    "understand": [
+      "团队衡量这个方案能否长期采用时看重什么？",
+      "当前需求和后续维护负担",
+      "当前投入和下季度的收益",
+      "后续维护和产品的环保指标",
+      "这里讨论的是今后能否负担维护成本。上下文没有给出环境指标。"
+    ],
+    "apply": [
+      "试用费很低，次年起维护要占全组一半时间。要判断能否持续，最该追问什么？",
+      "能留出多少长期维护工时",
+      "试用期间还剩多少免费名额",
+      "首年采购还能争取多少折扣",
+      "一次性优惠与持续的人力负担分属不同时间段。先核对以后的可用工时。"
+    ],
+    "replies": [
+      "We need a sustainable approach that reduces initial costs even if maintenance becomes more expensive.",
+      "We need a scalable approach that can handle more users without increasing our staffing costs."
+    ]
+  },
+  "mitigate": {
+    "understand": [
+      "试点对风险的作用说到了哪一步？",
+      "有机会降低部分风险",
+      "已经降低了主要风险",
+      "能把故障限制在试点内",
+      "may 表示可能，mitigate 表示减轻。句中没有提供试点结果或故障边界。"
+    ],
+    "apply": [
+      "测试发现，措施让平均中断时间减半，故障次数没变。怎样汇报？",
+      "故障影响有所减轻",
+      "故障发生频率降低",
+      "故障恢复成本减半",
+      "缩短中断说明影响减轻。次数与成本需要各自的数据。"
+    ],
+    "replies": [
+      "A limited pilot has eliminated the risk, although it took longer than we expected.",
+      "A limited pilot may reveal the risk, although it cannot reduce the likelihood of failure."
+    ]
+  },
+  "implement": {
+    "understand": [
+      "变更开始落地前，双方要先谈妥哪两件事？",
+      "由谁负责，何时复审",
+      "由谁负责，何时上线",
+      "如何验收，何时复审",
+      "ownership 对应责任归属，review date 指复审时间。上线日期和验收标准都没有给出。"
+    ],
+    "apply": [
+      "纪要写着变更昨天已实施，效果下周复审。今天怎样汇报进度？",
+      "变更已实施，效果待评估",
+      "变更已通过效果验收",
+      "变更将在复审后落地",
+      "实施和评估有不同的日期。昨天的实施记录只能证明已采取行动。"
+    ],
+    "replies": [
+      "After we implement the changes, we should confirm ownership and agree on a review date.",
+      "Before we implement the changes, we should confirm the price and agree on a launch date."
+    ]
+  },
+  "evaluate": {
+    "understand": [
+      "受控测试打算依据谁的标准？",
+      "双方一起商定的标准",
+      "客户内部沿用的标准",
+      "测试团队拟定的标准",
+      "agreed with the customer 强调双方已经就评价依据达成共识。"
+    ],
+    "apply": [
+      "甲在速度上领先，乙在稳定性上领先，客户没定权重。哪种结论合适？",
+      "单列两项结果，确认取舍",
+      "按速度优先算出综合排名",
+      "按两项等权计算综合排名",
+      "选择权重也属于评价标准。比较单项可以保留结果，综合排名需要先明确取舍。"
+    ],
+    "replies": [
+      "A controlled test would let us evaluate the fit against criteria set by our team alone.",
+      "A customer survey would let us evaluate the price against criteria agreed with the customer."
+    ]
+  },
+  "justify": {
+    "understand": [
+      "要为新增费用说明理由，最需要补哪类材料？",
+      "改动能解决现有问题的证据",
+      "改动所需工时的明细清单",
+      "其他团队增加预算的先例",
+      "报价明细说明要花多少钱。原句要证明的是这笔开支针对实际问题。"
+    ],
+    "apply": [
+      "客户问为什么值得多付费。哪项材料最直接支持这笔钱能减少重复录入？",
+      "同批订单改动前后的录入次数",
+      "新功能开发所用的实际工时",
+      "同类软件近一年的平均价格",
+      "比较相同订单的录入次数能直接检验预期收益。工时和市价解释的是成本或定价。"
+    ],
+    "replies": [
+      "To justify the additional cost, we need a detailed account of how long the work will take.",
+      "To justify the original estimate, we need evidence that the change addresses the actual problem."
+    ]
+  },
+  "infer": {
+    "understand": [
+      "看到两件事同时变化，原句提醒先做什么？",
+      "考虑还能怎样解释这种变化",
+      "估算一件事对另一件事的影响",
+      "确认是否可以缩短观察时间",
+      "infer 是根据线索作出推断。原句要求先考虑其他解释，避免直接推到因果。"
+    ],
+    "apply": [
+      "发言人只说“周五有点赶”，听众判断他想延期。谁进行了 infer 这个动作？",
+      "听众从措辞推断延期意向",
+      "发言人委婉暗示时间紧张",
+      "记录员逐字记下会议原话",
+      "infer 描述接收信息的人得出的判断。imply 常描述说话人含蓄传达的意思。"
+    ],
+    "replies": [
+      "We can infer causation from this association without considering other explanations for the pattern.",
+      "We cannot infer the size of the effect without knowing how long the study lasted."
+    ]
+  },
+  "coherent": {
+    "understand": [
+      "讲解者怎样把论证说连贯？",
+      "把主张、证据和局限联系起来",
+      "把结论、建议和行动顺序列好",
+      "把几份证据按来源分别介绍",
+      "原句强调主张怎样得到支持，以及局限会怎样影响它。"
+    ],
+    "apply": [
+      "报告逐条列出了调研结果，结尾突然建议涨价。为补足逻辑，最缺什么？",
+      "从调研结果到定价建议的推理",
+      "各组受访者的完整访谈次序",
+      "对定价建议更精炼的文字概括",
+      "连贯性取决于论点与证据能否衔接。重新排序或压缩句子未必补上这一步。"
+    ],
+    "replies": [
+      "A coherent explanation connects the claim to evidence but leaves out the main limitations.",
+      "A detailed explanation lists the evidence in order and leaves the conclusion to the reader."
+    ]
+  },
+  "significant": {
+    "understand": [
+      "这里的 significant 到底修饰什么？",
+      "结果在统计检验中的表现",
+      "结果在实际使用中的收益",
+      "结果在改动前后的差距大小",
+      "statistically 限定了 significant 的含义。效果大小和实际价值还需要单独判断。"
+    ],
+    "apply": [
+      "报告写着结果有统计显著性，平均只快了 0.1 秒。决定是否采用前要判断什么？",
+      "这段时间差对使用者有多大价值",
+      "能否把平均值视作每人的改善",
+      "能否把显著性换算为节省的成本",
+      "平均差异未必对应个人体验。需要结合使用频率、成本和可感知程度判断价值。"
+    ],
+    "replies": [
+      "A statistically significant result necessarily implies a large and practically useful effect.",
+      "A statistically significant result rules out a large or practically useful effect."
+    ]
+  },
+  "reliable": {
+    "understand": [
+      "说话人准备怎样处理进度表？",
+      "先补核信息，再确认安排",
+      "先确认安排，再核对估算",
+      "先确定日期，再补上细节",
+      "before 指明先后顺序。估算还缺资料，所以当前不能把时间写成定案。"
+    ],
+    "apply": [
+      "三次估计接近，但都沿用了同一份过期清单。怎样检查三次估计中共同的风险？",
+      "更新清单后重新核定工期",
+      "取三次估计中最接近平均值的一次",
+      "保留相同清单，再请一位同事估算",
+      "多次结果接近可能来自相同的资料偏差。先检查共同依赖的数据。"
+    ],
+    "replies": [
+      "We have a reliable estimate, so I will confirm the schedule before checking the missing details.",
+      "We need a reliable estimate before setting the price, so I will verify the missing details."
+    ]
+  },
+  "perspective": {
+    "understand": [
+      "发言人对小规模试点持什么态度？",
+      "个人认为可以用来检验假设",
+      "集体决定扩大试点范围",
+      "根据试点结果修正了原假设",
+      "from my perspective 表明个人视角。这里提出试点的用途，没有汇报试点结论。"
+    ],
+    "apply": [
+      "开发说流程能用，客服说用户难找入口。如何保留两个视角？",
+      "分开写能否运行和入口是否好找",
+      "把两条反馈归为系统运行不稳定",
+      "把两条反馈合为用户培训不足",
+      "功能可运行和用户容易找到入口是两个判断维度，可以同时成立。"
+    ],
+    "replies": [
+      "From my perspective, a smaller pilot gives us a way to avoid testing the assumptions.",
+      "From the customer's perspective, a larger pilot gives us a way to test the assumptions."
+    ]
+  },
+  "clarify": {
+    "understand": [
+      "给客户推荐方案之前，需要澄清什么？",
+      "各项要求的轻重顺序",
+      "各个方案的实施顺序",
+      "各组人员的审批顺序",
+      "which requirements matter most 问的是需求的重要程度。推荐方案还在下一步。"
+    ],
+    "apply": [
+      "客户说“要更快”，目前不清楚是首次响应还是全部完成。怎样追问最准确？",
+      "您指的是首次回复还是任务完成？",
+      "您希望把首次回复缩短到几分钟以内？",
+      "您希望把整个任务提前到哪一天完成？",
+      "先确认客户指的是哪个时间点。另外两种问法都提前选定了指标。"
+    ],
+    "replies": [
+      "Could you clarify which requirements matter most after we recommend a solution for your team?",
+      "Could you clarify which deadlines have changed before we recommend a solution for your team?"
+    ]
+  },
+  "negotiate": {
+    "understand": [
+      "关于范围和新报价，谈判到了哪一步？",
+      "范围可谈，新报价还需审批",
+      "范围已定，新报价还需审批",
+      "报价可谈，新范围还需审批",
+      "can negotiate 表示可以协商。subject to internal approval 限定的是修改后的价格。"
+    ],
+    "apply": [
+      "双方口头接受缩短培训，新报价仍需内部签字。会议记录该怎样写？",
+      "范围有口头共识，新价待签",
+      "新价有口头共识，范围待签",
+      "范围与新价均已完成签批",
+      "两项决定处在不同阶段。范围的口头共识没有自动完成价格审批。"
+    ],
+    "replies": [
+      "We can negotiate the scope, and the revised price has already received internal approval.",
+      "We can negotiate the price, but any revised scope remains subject to internal approval."
+    ]
+  },
+  "prioritize": {
+    "understand": [
+      "要扩大试点，原句建议如何排序？",
+      "先做安全检查，再扩大范围",
+      "先扩大范围，再补安全检查",
+      "扩围时同步增加检查次数",
+      "prioritize 和 before 一起说明任务先后。原句没有规定检查频率。"
+    ],
+    "apply": [
+      "本周复核排在第一，培训留在下周的待办清单。排期应该怎样写？",
+      "先安排复核，培训另排时间",
+      "保留培训时段，复核等下一轮",
+      "复核取代培训，删掉培训任务",
+      "排序调整只说明先做什么。清单上仍有培训这项工作。"
+    ],
+    "replies": [
+      "We should prioritize the safety checks after expanding the pilot to a wider group.",
+      "We should prioritize the training sessions before expanding the pilot to a wider group."
+    ]
+  },
+  "trade-off": {
+    "understand": [
+      "这项设计的收益和代价分别是什么？",
+      "更早收到回应，处理可能稍后完成",
+      "更早完成处理，用户稍后收到回应",
+      "更早接收任务，处理总时长也缩短",
+      "response 和 completion 是不同时间点。提前确认收到请求不代表任务完成得更早。"
+    ],
+    "apply": [
+      "新方案一秒内确认收件，但交付从五分钟变成八分钟。怎样比较两版？",
+      "分别比较确认延迟和最终交付时间",
+      "用确认收件的时间比较端到端耗时",
+      "用最终交付时间估算首次确认延迟",
+      "两项指标可能朝不同方向变化。单看其中一项会漏掉代价。"
+    ],
+    "replies": [
+      "The trade-off is faster completion at the cost of a slower initial response.",
+      "The benefit is faster response time along with more immediate completion."
+    ]
+  },
+  "follow-up": {
+    "understand": [
+      "明天说话人答应做什么？",
+      "联系承运方，再书面通报进展",
+      "收到承运方的书面送达承诺",
+      "确认送达时间，再通知发货方",
+      "说话人能控制的是主动联系和发出更新。对方何时回复仍未知。"
+    ],
+    "apply": [
+      "承诺周三跟进。周三承运方还没回复，怎样兑现承诺？",
+      "告知联系进展，注明仍在等回复",
+      "等拿到确定日期后再发第一条更新",
+      "按上次估算发出正式到达确认",
+      "跟进可以报告联络动作和仍在等待的事项，不需要虚构到达日期。"
+    ],
+    "replies": [
+      "I will follow up with the carrier next week and send you a written status update.",
+      "I will follow up with the carrier tomorrow and send you a confirmed delivery date."
+    ]
+  },
+  "subject-to-approval": {
+    "understand": [
+      "修订提案现在处于什么状态？",
+      "尚待批准的方案",
+      "已获批准的协议",
+      "等待执行的协议",
+      "subject to approval 保留审批条件。修订完成和协议生效是不同节点。"
+    ],
+    "apply": [
+      "采购同意送审，审批系统还没有结论。对外说明应采用哪个状态？",
+      "采购同意提交审批",
+      "采购批准修订方案",
+      "采购确认开始执行",
+      "同意送审只说明可以启动流程。决定是否批准仍由后续环节作出。"
+    ],
+    "replies": [
+      "The revised proposal has received approval, so we can describe it as a confirmed agreement.",
+      "The original proposal is subject to review, but the revised agreement has been confirmed."
+    ]
+  },
+  "provided-that": {
+    "understand": [
+      "同意延长试点有一项前提，是什么？",
+      "继续投入资源前先复核证据",
+      "复核证据之前先延长试点",
+      "新增资源到位后再复核证据",
+      "provided that 引出前提。before 又指明复核应早于进一步投入。"
+    ],
+    "apply": [
+      "已完成证据复核，原话只是说满足条件后可以考虑延期。现在怎样写？",
+      "已满足复核条件，可以讨论延期",
+      "已满足复核条件，延期已经获批",
+      "已满足复核条件，新增投入已定",
+      "条件满足后可以进入讨论。could 保留了决定空间，不能把可能性写成批准。"
+    ],
+    "replies": [
+      "We could extend the pilot, provided that we commit further resources before reviewing the evidence.",
+      "We could shorten the pilot, provided that we review the evidence before committing further resources."
+    ]
+  },
+  "whereas": {
+    "understand": [
+      "缩小范围和延长时间分别保住了什么？",
+      "前者保节点，后者保完整交付",
+      "前者保全部内容，后者保节点",
+      "前者保预算，后者保交付质量",
+      "whereas 并列对照两种选择，各自保留的目标不同。"
+    ],
+    "apply": [
+      "原文说甲方案省时，乙方案省钱。改写成“甲省时，因此乙省钱”有什么变化？",
+      "用因果连接了两项独立比较",
+      "把两个方案的评价指标互换",
+      "将两项预计收益写成实际收益",
+      "whereas 可以突出两者差别。改成因此会额外主张一方导致另一方。"
+    ],
+    "replies": [
+      "Reducing scope protects the full deliverable, whereas extending the schedule protects the milestone.",
+      "Reducing scope protects the budget, whereas extending the schedule reduces the final deliverable."
+    ]
+  },
+  "causal-relationship": {
+    "understand": [
+      "研究已经发现什么，还缺什么？",
+      "发现了关联，因果仍需证据",
+      "发现了原因，影响程度待测",
+      "发现了差异，关联仍待检验",
+      "association 是已有发现。后半句明确说明因果关系还需要证据。"
+    ],
+    "apply": [
+      "爱上课的学生成绩更高，也花更多时间自学。若要分析课程的独立影响，先处理哪一点？",
+      "比较时考虑两组自学时间的差异",
+      "改为统计成绩较高者的出勤次数",
+      "只增加高出勤组的观测人数",
+      "自学时间也可能影响成绩。扩大单组样本或颠倒统计方向都无法排除这种解释。"
+    ],
+    "replies": [
+      "The study shows a causal relationship, but further evidence is needed to estimate the effect.",
+      "The study shows no association, but further evidence is needed to rule out a causal relationship."
+    ]
+  },
+  "hypothesis": {
+    "understand": [
+      "团队对责任清晰和延期的关系提出了什么？",
+      "明确责任也许能减少延期",
+      "减少延期有助于明确责任",
+      "明确责任已经减少了延期",
+      "hypothesis 和 may 保留待检验的预测，注意先改变的是责任分配。"
+    ],
+    "apply": [
+      "试点准备检验“明确负责人能减轻延期”。哪种观测最对题？",
+      "比较分工明确前后同类任务的延期率",
+      "统计负责人名单中不同部门的人数",
+      "核对负责人收到任务通知的平均用时",
+      "预测中的结果是延期。前后比较可以提供线索，其他变化仍需核对。"
+    ],
+    "replies": [
+      "Our hypothesis is that shorter delays may clarify ownership, but we need to test it.",
+      "Our finding is that clearer ownership has reduced delays, and we have tested it."
+    ]
+  },
+  "synthesize": {
+    "understand": [
+      "整理两个来源时应怎样处理局限？",
+      "形成综合结论，各自说明限制",
+      "只取一致结论，合写共同限制",
+      "按来源分别抄录结论和限制",
+      "synthesize 要形成整体理解，同时让来源之间不同的限制仍然可见。"
+    ],
+    "apply": [
+      "访谈说上手容易，使用记录显示很多人中途退出。怎样写综合摘要？",
+      "并列两项发现，再核对样本差异",
+      "用访谈推断所有用户退出的主要原因",
+      "把退出比例换算成上手难度评分",
+      "两种证据关注的对象不同。保留差异才能进一步查明原因。"
+    ],
+    "replies": [
+      "We should summarize each source separately while leaving out their different limitations.",
+      "We should synthesize the findings from both sources while reporting only their shared limitations."
+    ]
+  },
+  "acknowledge": {
+    "understand": [
+      "说话人如何回应时间压力？",
+      "理解进度紧，风险还要核实",
+      "同意赶进度，风险以后再查",
+      "接受新期限，风险已能承担",
+      "acknowledge 接住对方的处境，后面仍坚持核实风险。"
+    ],
+    "apply": [
+      "同事说“我知道工期很紧”，随后要求再测一次。可以向经理汇报什么？",
+      "同事理解时间压力，提出补测",
+      "同事接受延期安排，提出补测",
+      "同事接受原定日期，同意放行",
+      "理解压力没有给出赞成哪个日期的证据。能确定的是对方提出了补测。"
+    ],
+    "replies": [
+      "I acknowledge the timing pressure, so we can skip the remaining risk checks.",
+      "I question the timing pressure, but we still need to validate the remaining risks."
+    ]
+  },
+  "hedging": {
+    "understand": [
+      "研究者用 may 和 although 想保留什么？",
+      "有趋势线索，结论仍有保留",
+      "已确定趋势，只有原因未明",
+      "尚无趋势线索，准备补充样本",
+      "may suggest 降低断言强度。although 后的小样本说明保留结论的原因。"
+    ],
+    "apply": [
+      "已核实有三次中断，原因尚待调查。报告在哪一处使用不确定语气最恰当？",
+      "三次中断已记录，可能与升级有关",
+      "可能发生三次中断，原因就是升级",
+      "可能发生过中断，也许与升级有关",
+      "把限定语放在尚未核实的原因上。已经证实的次数可以直接说明。"
+    ],
+    "replies": [
+      "The findings confirm a trend, although the limited sample leaves its cause unclear.",
+      "The findings rule out a trend, although the limited sample prevents a firm conclusion."
+    ],
+    "gap": ["may suggest", "clearly confirm", "rule out"]
+  },
+  "present-perfect-continuous": {
+    "understand": [
+      "这段五年的产品开发经历延续到什么时候？",
+      "说话时仍在做产品开发",
+      "说话前已结束产品开发",
+      "说话后还计划做五年开发",
+      "have been developing 强调持续过程，后面的 still 明确工作仍在继续。"
+    ],
+    "apply": [
+      "开发工作五年前开始，上月已转岗。现在介绍这段经历要改什么？",
+      "交代结束时间，改用过去时讲这段工作",
+      "沿用原时态，并继续强调目前仍在开发",
+      "改写为承担管理职责，保留五年时长",
+      "过去经历有明确终点。转岗也不能用来推断曾负有管理责任。"
+    ],
+    "replies": [
+      "I developed products for five years, but I stopped doing that work last month.",
+      "I have been managing a team for five years, and I am still doing that work."
+    ],
+    "gap": ["have been developing", "have been managing", "have been testing"]
+  },
+  "get-into": {
+    "understand": [
+      "说话人最近和徒步有什么关系？",
+      "下班后逐渐喜欢上徒步",
+      "下班后开始带队教徒步",
+      "下班后重新参加徒步比赛",
+      "getting into 描述逐渐产生兴趣。unwind 解释了喜欢它的原因。"
+    ],
+    "apply": [
+      "同事说最近开始喜欢攀岩。哪种接话最贴近他透露的信息？",
+      "问他最近怎么对攀岩有了兴趣",
+      "问他平时给初学者上几次课",
+      "问他上次参加攀岩比赛的成绩",
+      "兴趣刚萌生不包含执教或参赛经历。顺着兴趣问起因即可展开对话。"
+    ],
+    "replies": [
+      "I have been getting back into hiking lately because I used to enjoy it after work.",
+      "I have been getting into cycling lately because it helps me unwind after work."
+    ],
+    "gap": ["getting into", "getting back into", "getting better at"]
+  },
+  "find-my-feet": {
+    "understand": [
+      "邻里很友好，说话人自己的状态怎样？",
+      "仍在慢慢适应这里的生活",
+      "已经完全熟悉这里的环境",
+      "正准备离开这个社区生活",
+      "still finding my feet 说的是适应过程。受到欢迎和已经适应可以是两件事。"
+    ],
+    "apply": [
+      "新同事说自己还在适应，但特别喜欢团队。哪种理解合适？",
+      "认同团队氛围，工作仍需熟悉",
+      "已经掌握工作，正在适应团队",
+      "对团队有顾虑，准备申请离开",
+      "喜欢团队描述感受，还在适应描述熟悉程度。两者可以同时出现。"
+    ],
+    "replies": [
+      "I have found my feet here, but the neighborhood still feels unfamiliar.",
+      "I am still finding my way around, and the neighborhood has made me feel unwelcome."
+    ],
+    "gap": ["finding my feet", "finding my way", "getting back on my feet"]
+  },
+  "written-confirmation": {
+    "understand": [
+      "租客希望对方用文字确认什么？",
+      "确认检查安排，并说明是否另收费",
+      "确认维修完工，并列明已收费用",
+      "确认费用减免，并安排下一次检查",
+      "书面确认针对 inspection。whether 说明还不清楚是否收费。"
+    ],
+    "apply": [
+      "房东发来邮件说“周二可检查，收费情况待核实”。你手上已有哪项依据？",
+      "可检查的时间有书面记录",
+      "维修完成日期有书面记录",
+      "免收额外费用有书面记录",
+      "邮件只说明可检查的时间。是否收费未定，也没有约定修复日。"
+    ],
+    "replies": [
+      "Could you send a written estimate for the repair and confirm the additional charge?",
+      "Could you send written confirmation of the payment and clarify when the repair will begin?"
+    ]
+  },
+  "on-the-other-hand": {
+    "understand": [
+      "第二句给节省时间的预期补充了什么？",
+      "后续维护工作可能增加",
+      "后续维护时间可能缩短",
+      "现有维护成本已经增加",
+      "on the other hand 引入另一面。could 保留了可能性，谈的是工作量。"
+    ],
+    "apply": [
+      "新功能有望节省录入时间，但需要额外维护。哪一句适合用来引出另一面？",
+      "日后可能要投入更多维护工时",
+      "日后也许可以缩短录入流程",
+      "日后有机会减少重复录入",
+      "前一句已经谈到省时，再引出维护代价才能体现这个连接语的对照作用。"
+    ],
+    "replies": [
+      "The proposal may save time. On the other hand, it could increase the initial cost.",
+      "The proposal may take more time. On the other hand, it could reduce the maintenance workload."
+    ]
+  },
+  "phased-rollout": {
+    "understand": [
+      "团队在询问哪种发布方式？",
+      "分批向不同群体开放",
+      "先延后统一开放日期",
+      "先做一次内部功能演示",
+      "phased rollout 是让不同批次分阶段获得使用权限。原句仍在提出建议。"
+    ],
+    "apply": [
+      "按计划，周一已开放给一组，周五视反馈决定第二组。周一结束时怎样报告？",
+      "首批已开放，下批要看反馈",
+      "首批已开放，周五确定全量",
+      "周一完成演示，周五首次开放",
+      "第一组已有使用权。第二批的安排带有条件，不能在周一就写成全面发布已定。"
+    ],
+    "replies": ["Could we postpone the rollout?", "Could we launch for everyone at once?"],
+    "gap": ["a phased rollout", "a full rollout", "a single launch"]
+  },
+  "checkpoint": {
+    "understand": [
+      "同事建议在上线之前约好什么？",
+      "检查进度的节点",
+      "完成上线的日期",
+      "交付项目的标准",
+      "checkpoint 指一起查看进展的时点。它与交付日、交付标准各有用途。"
+    ],
+    "apply": [
+      "日程只写周三检查进度，周五计划上线。周三会议的直接目的是什么？",
+      "这次用来判断实际进度",
+      "今天要完成正式发布",
+      "今天要确认交付已验收",
+      "检查节点让团队有机会调整计划。仅凭这个节点推不出发布或验收已经完成。"
+    ],
+    "replies": [
+      "Let us agree on a checkpoint after launch.",
+      "Let us agree on a launch date before the review."
+    ]
+  },
+  "go-to": {
+    "understand": [
+      "朋友想知道你和哪家咖啡店的关系？",
+      "平时最常选哪一家",
+      "今天准备去哪一家",
+      "最近新开了哪一家",
+      "go-to 描述遇到某种需要时习惯选的地方，问题没有限定今天。"
+    ],
+    "apply": [
+      "对方说巷口那家是平时喝咖啡的首选。想继续聊它为何合适，该怎么问？",
+      "你常选它主要图哪一点？",
+      "你今天打算几点去那家？",
+      "你觉得那家刚开多久了？",
+      "第一句顺着经常选择的原因展开。其他两句转向当天计划或开店时间。"
+    ],
+    "replies": ["What is your nearest place for coffee?", "What is your favorite place for lunch?"]
+  },
+  "mingle": {
+    "understand": [
+      "说话人觉得在哪种情况下更容易和人聊起来？",
+      "在人少的小组里",
+      "在大型聚会上",
+      "在正式发言时",
+      "mingle 在这里是随意走动和交谈。small group 说明让说话人更自在的环境。"
+    ],
+    "apply": [
+      "聚会后同事说，比起大场面，更容易在小圈子里交谈。下次怎样安排符合偏好？",
+      "先安排三四人的交流",
+      "先安排面向全场的分享",
+      "先安排全体旁听的访谈",
+      "小范围互动符合他提到的条件。三种方式都有交流，但听众范围不同。"
+    ],
+    "replies": [
+      "I find it easier to mingle in a large group.",
+      "I find it easier to present in a small group."
+    ]
+  },
+  "workflow": {
+    "understand": [
+      "客户被问到的是方案和什么的关系？",
+      "现有工作的步骤与衔接",
+      "现有团队的人数与分工",
+      "目前项目的价格与周期",
+      "workflow 指任务怎样流转。这里要理解日常操作会如何接入。"
+    ],
+    "apply": [
+      "客户每天要先审核再归档。为了确认工具适配，演示应优先展示什么？",
+      "从审核通过到归档的流转",
+      "每个账号能查看的报表数量",
+      "购买后可以开通的账号总数",
+      "用客户现有顺序走一次流程，才能检验两个步骤如何衔接。"
+    ],
+    "replies": ["How would this change your workload?", "How would this fit your budget?"]
+  },
+  "limited-pilot": {
+    "understand": [
+      "提议先把方案用到多大范围？",
+      "选一小部分做试用",
+      "对全体人员做演示",
+      "先在全部项目上启用",
+      "limited pilot 是在受限范围里实际尝试。演示和正式推广是不同阶段。"
+    ],
+    "apply": [
+      "双方约定只让一个小组实际使用两周。结束时可以怎样概括覆盖范围？",
+      "记录该组两周内的使用情况",
+      "记录全部团队的正式推广结果",
+      "记录全公司两周的培训情况",
+      "范围由试点参与者和时间界定。这个小组的结果还不能代表整个公司。"
+    ],
+    "replies": ["We could start with a full rollout.", "We could start with a short demo."],
+    "gap": ["a limited pilot", "a full rollout", "a product demo"]
+  },
+  "commit": {
+    "understand": [
+      "同事说哪一步要在作出承诺前完成？",
+      "取得批准",
+      "发出承诺",
+      "开始履约",
+      "before 把批准放在承诺之前。句中没有说批准已经到手。"
+    ],
+    "apply": [
+      "主管允许你讨论人力安排，但还没批准投入。客户询问是否锁定人手，怎样回复？",
+      "可以商量人选，投入还要审批",
+      "可以锁定人选，开工还要审批",
+      "可以承诺人手，日期还要审批",
+      "讨论的权限只涵盖协商。锁定资源本身就超出了当前授权。"
+    ],
+    "replies": ["We need approval after we commit.", "We already have approval to commit."]
+  },
+  "coordinate": {
+    "understand": [
+      "说话人负责两支团队之间的哪项工作？",
+      "协调双方的评审安排",
+      "代替双方作出评审结论",
+      "检查两组的人员配置",
+      "coordinate 强调组织和衔接评审。发言人没有说明自己有决定权。"
+    ],
+    "apply": [
+      "一人安排两组评审时间并汇总意见，另一人最终签字。怎样介绍前者？",
+      "负责组织两组评审衔接",
+      "负责审批两组评审结论",
+      "负责选定两组项目成员",
+      "安排时间和汇总意见体现协调职责。最后签字的权限在另一人手里。"
+    ],
+    "replies": [
+      "I coordinate interviews across two teams.",
+      "I coordinate reviews within one team."
+    ]
+  },
+  "ownership": {
+    "understand": [
+      "团队希望把评审的哪一点说清楚？",
+      "谁对这次评审负责",
+      "谁能查看评审材料",
+      "谁能修改评审时间",
+      "这里的 ownership 落在责任归属上。能操作材料未必意味着承担最终责任。"
+    ],
+    "apply": [
+      "看板列出了三位评审参与者，负责人栏为空。要补齐哪条信息？",
+      "谁跟到最后并确认收尾",
+      "谁已收到这次评审邀请",
+      "谁可以访问相关文档",
+      "参与、访问和负责是三种关系。明确由谁推动到完成，才能补上责任归属。"
+    ],
+    "replies": [
+      "We need to clarify the purpose of the review.",
+      "We need to clarify the timing of the review."
+    ]
+  },
+  "in-hindsight": {
+    "understand": [
+      "说话人回顾过去，觉得自己应该怎样做？",
+      "当时更早开口询问",
+      "当时更晚给出答复",
+      "接下来提前安排评审",
+      "in hindsight 把评价放在事后。should have asked earlier 说的是过去本可做得更早。"
+    ],
+    "apply": [
+      "复盘写着“现在看，当时该早点求助”。能据此还原哪件事？",
+      "事后认为提问时点偏晚",
+      "事前已经预见全部困难",
+      "事后决定更换求助对象",
+      "复盘表达对过去时机的重新评价，不能把事后判断当作事前知识。"
+    ],
+    "replies": [
+      "In hindsight, I should have waited longer.",
+      "In hindsight, I should have replied earlier."
+    ]
+  },
+  "the-ask": {
+    "understand": [
+      "发言人希望听众作出哪项决定？",
+      "批准开展一次小规模试验",
+      "确认一次小规模试验结果",
+      "批准将试验推广至全部项目",
+      "the ask 指当前请求。approval to run 对应开始这次小规模试验。"
+    ],
+    "apply": [
+      "汇报包含六页数据，最后请经理批准试用。会议记录里的“待决定”该写什么？",
+      "是否授权启动试用",
+      "是否确认试用已达标",
+      "是否改为长期采购",
+      "数据是请求的背景。需要经理回应的事项是能否开始试用。"
+    ],
+    "replies": [
+      "The ask is funding for a full rollout.",
+      "The ask is approval to end a small trial."
+    ]
+  },
+  "queue": {
+    "understand": [
+      "工作进程空出来以前，任务在哪里？",
+      "留在队列里等待处理",
+      "留在进程里等待返回",
+      "转到结果区等待领取",
+      "queue holds tasks 描述暂存待办任务，工作进程有空后才有机会处理。"
+    ],
+    "apply": [
+      "监控显示十条任务还在队列里，暂时没有空闲进程。此时能确认什么？",
+      "十条任务正在等待处理",
+      "十条任务都在执行之中",
+      "十条任务已生成结果",
+      "排队说明任务等待被取走。开始执行和产出结果还需要后续状态。"
+    ],
+    "replies": [
+      "The queue holds results until a customer is available.",
+      "The queue drops tasks when no worker is available."
+    ]
+  },
+  "retry": {
+    "understand": [
+      "再次尝试同一操作可能产生什么结果？",
+      "多出一条内容相同的消息",
+      "替换掉原来那条消息",
+      "让原消息更早送达",
+      "retry 是再次尝试。may 提示可能出现副本，不代表每次都会重复。"
+    ],
+    "apply": [
+      "第一次发送后没有收到确认，又发了一次。整理记录时要注意什么？",
+      "两次发送可能都已送达",
+      "没有确认说明首次未送达",
+      "再次发送说明已有两份副本",
+      "缺少回执无法判断首次是否到达。因此第二次发送有重复风险，仍需核实。"
+    ],
+    "replies": ["A retry may generate a different message.", "A retry may delay the next message."]
+  },
+  "duplicate": {
+    "understand": [
+      "团队提出要识别哪类消息？",
+      "同一消息的多份副本",
+      "延迟送达的不同消息",
+      "尚未送达的待办消息",
+      "duplicate 指重复副本。detect 对应发现它们，还没有说明后续处置。"
+    ],
+    "apply": [
+      "日志里发现两条记录指向同一次发送。检查报告怎样写最严谨？",
+      "发现同一发送的重复记录",
+      "确认系统已删除了重复记录",
+      "确认发送动作有两次",
+      "记录重复可以由多个环节造成。发现重复、定位原因和完成清理是三个判断。"
+    ],
+    "replies": ["We need to detect delayed messages.", "We need to delete duplicate messages."]
+  },
+  "scope-of-service": {
+    "understand": [
+      "双方还要确认服务的哪个方面？",
+      "约定涵盖哪些工作",
+      "约定何时开始工作",
+      "约定按什么方式付款",
+      "scope 指服务包含的事项。起始日和付款方式要另行说明。"
+    ],
+    "apply": [
+      "报价列了线上培训两次，没有写现场辅导。客户问是否包含到场服务，怎样回复？",
+      "线上培训已列明，现场辅导待核实",
+      "线上培训已列明，现场辅导另收费",
+      "两次培训可按客户要求改为到场",
+      "未列出现场辅导时还需核对范围。不能从这份报价单独推出费用或替换方式。"
+    ],
+    "replies": ["We should confirm the cost of service.", "We should confirm the level of service."]
+  },
+  "concession": {
+    "understand": [
+      "谈判中，任何让步都需要什么？",
+      "先经过己方内部批准",
+      "先获得对方书面确认",
+      "先确定新的合同期限",
+      "internal approval 说明审批来自己方内部。对方提出条件不代表已经获批。"
+    ],
+    "apply": [
+      "销售获准免运费，客户又要求延长保修。现在能确认哪项让步？",
+      "免运费已批，保修要另报",
+      "免运费已批，保修可顺延",
+      "保修已获批，运费待商议",
+      "授权只覆盖免运费。这次的新请求需要单独确认。"
+    ],
+    "replies": ["Any concession needs customer approval.", "Any concession has internal approval."]
+  },
+  "pain-point": {
+    "understand": [
+      "提问者想听到流程中的哪类信息？",
+      "最让人困扰的环节",
+      "最常使用的功能",
+      "最想新增的工具",
+      "pain point 询问实际困难。先找问题，再考虑功能或工具。"
+    ],
+    "apply": [
+      "客户说“我们想加个提醒”。为了找出背后的痛点，最有用的问题是什么？",
+      "最近一次漏跟进发生在哪一步？",
+      "提醒要显示在手机还是电脑上？",
+      "提醒需要由谁来决定发送时间？",
+      "回到实际事件可以找出困难。渠道和发送时间属于设计选项。"
+    ],
+    "replies": [
+      "What is the main selling point of this process?",
+      "Where is the main decision point in this process?"
+    ]
+  },
+  "integration": {
+    "understand": [
+      "目前系统集成在哪个阶段？",
+      "还没有进行集成测试",
+      "集成测试出了问题",
+      "集成测试仍在进行",
+      "has not been tested yet 指尚未测试。没有通过或没有结束都不能准确交代这一状态。"
+    ],
+    "apply": [
+      "接口开发已经完成，双方系统还没联调。交接时怎样说明？",
+      "开发已完成，互通情况待测",
+      "双方已互通，正式验收待做",
+      "已发现不兼容，准备修改接口",
+      "接口完成只表示开发阶段结束。能否成功互通需要联调结果。"
+    ],
+    "replies": [
+      "The integration has already passed the test.",
+      "The integration is still being tested."
+    ]
+  },
+  "inconvenience": {
+    "understand": [
+      "说话人的这句道歉直接提到了什么？",
+      "给对方带来的不便",
+      "造成延误的具体原因",
+      "可以提供的补偿方式",
+      "apologize for 后面是道歉所针对的不便。没有说明原因和补偿。"
+    ],
+    "apply": [
+      "客服为使用不便道歉，随后说还会排查。哪一项可以写入处理记录？",
+      "已致歉，具体原因待查",
+      "已确认故障属于物流环节",
+      "已同意补偿客户的损失",
+      "道歉承认影响。排查仍在后面，不能替双方补上归因或补偿决定。"
+    ],
+    "replies": ["I apologize for the misunderstanding.", "I apologize for the delay."]
+  },
+  "escalate": {
+    "understand": [
+      "说话人承诺把问题交给谁进一步处理？",
+      "支持团队负责人",
+      "客户项目负责人",
+      "目前值班的同事",
+      "escalate this issue to 后面指明接手层级，这里是 support lead。"
+    ],
+    "apply": [
+      "工单已转交主管，主管还没回复。给客户的进度说明应写哪一句？",
+      "已升级处理，等待主管回复",
+      "主管已接手并确定解决办法",
+      "主管已核实问题并安排修复",
+      "完成转交可以确认。对方是否已经核实、选定办法还需要后续信息。"
+    ],
+    "replies": [
+      "I will explain this issue to the customer.",
+      "I have escalated this issue to the support lead."
+    ]
+  },
+  "status-update": {
+    "understand": [
+      "说话人说自己明天能做什么？",
+      "发一份当前进度说明",
+      "给出确认的到达日期",
+      "完成这次问题的处理",
+      "status update 可以说明哪些事仍无变化。原句只提到能在明天发消息。"
+    ],
+    "apply": [
+      "约好周四发进度，周四仍没拿到修复日期。哪项行动能兑现约定？",
+      "按时说明进展和未确认事项",
+      "拿到确定日期再首次联系客户",
+      "用初步估计发一份完工确认",
+      "按时更新不要求已有最终结论。估算仍要与确定日期分开。"
+    ],
+    "replies": [
+      "I can send an order confirmation tomorrow.",
+      "I can send a status update next week."
+    ]
+  },
+  "revisit": {
+    "understand": [
+      "对方希望怎样处理原先的假设？",
+      "拿出来重新讨论",
+      "按原方案继续执行",
+      "从报告中直接撤下",
+      "revisit 在此表示回头审视。提议讨论还没有表明保留或撤销。"
+    ],
+    "apply": [
+      "同事留言想再看看这个假设。会议议程用哪个标题贴切？",
+      "复核假设及支持材料",
+      "公布撤销假设的决定",
+      "落实原假设下的分工",
+      "请求重新审视给后续判断留有空间。撤销和执行都预设了结论。"
+    ],
+    "replies": ["Could we replace that assumption?", "Could we document that assumption?"]
+  },
+  "overlap": {
+    "understand": [
+      "跨时区的同事想找哪段时间？",
+      "双方都在上班的时段",
+      "双方轮流值班的时段",
+      "一方下班后的空闲时段",
+      "overlap 指两边时间重合的部分。这里限定在 working hours。"
+    ],
+    "apply": [
+      "按同一时区计算，甲上班 8 至 16 点，乙上班 14 至 22 点。哪段全在交集内？",
+      "14 点半至 15 点半",
+      "13 点半至 14 点半",
+      "15 点半至 16 点半",
+      "两段工作时间的交集为 14 至 16 点。会议起止都在其中才合适。"
+    ],
+    "replies": ["Can we extend our working hours?", "Can we find a gap between our shifts?"]
+  },
+  "additional-charge": {
+    "understand": [
+      "租客想让对方做什么？",
+      "说明多出来的费用",
+      "取消多出来的费用",
+      "推迟收取这笔费用",
+      "explain 询问的是费用的依据。提出疑问与请求减免、延期不同。"
+    ],
+    "apply": [
+      "对方问账单多出的 30 元是什么。哪种回复正面回应了提问？",
+      "说明对应服务及计费依据",
+      "说明接受哪几种支付方式",
+      "说明最晚可以在哪一天付款",
+      "客户问的是钱为什么多出来。付款渠道和日期处理的是别的问题。"
+    ],
+    "replies": [
+      "Could you remove this additional charge?",
+      "Could you explain this initial deposit?"
+    ]
+  },
+  "i-see-your-point-but-i-m-concerned-about-the-timeline": {
+    "understand": [
+      "说话人理解对方之后，具体保留了哪一点？",
+      "对项目时间表有顾虑",
+      "对项目投入有顾虑",
+      "对项目目标有顾虑",
+      "but 后面指出仍担心的事项。timeline 限定了这份顾虑的对象。"
+    ],
+    "apply": [
+      "会上有人说理解周五上线的理由，但对时间有顾虑。怎样记录立场？",
+      "认可对方理由，对排期仍有保留",
+      "接受周五上线，提出增加人手",
+      "反对上线目标，建议重定方向",
+      "理解理由与接受日期之间还有距离。原话没有给出替代方案。"
+    ],
+    "replies": [
+      "I see your point, but I'm concerned about the cost.",
+      "I see your point, and I'm comfortable with the timeline."
+    ],
+    "gap": [
+      "concerned about the timeline",
+      "concerned about the cost",
+      "concerned about the workload"
+    ]
+  },
+  "could-we-start-with-a-small-pilot": {
+    "understand": [
+      "对方建议从哪一步开始？",
+      "让小范围用户先试用",
+      "向所有用户正式发布",
+      "给少数人做功能演示",
+      "a small pilot 指实际试点。演示面向的人也可以很少，但不一定包含试用。"
+    ],
+    "apply": [
+      "小组问能否先试点，负责人答应下周讨论。此时可以怎样写？",
+      "试点提议排入下周议程",
+      "小规模试点下周启动",
+      "负责人批准了试点范围",
+      "同意讨论只确定了议程。是否批准和何时开始仍需要决定。"
+    ],
+    "replies": ["Could we start with a full rollout?", "Could we start with a short demo?"],
+    "gap": ["a small pilot", "a full rollout", "a short demo"]
+  },
+  "how-are-you-finding-the-city-so-far": {
+    "understand": [
+      "朋友问这座城市时，想听哪方面的回答？",
+      "住到现在的感受",
+      "找到这里的路线",
+      "搬来这里的日期",
+      "How are you finding… 在这个语境询问体验，so far 指截至现在。"
+    ],
+    "apply": [
+      "新邻居说“绿地很好，不过还在适应”。怎样顺着原问题自然追问？",
+      "哪一处让你觉得最容易适应？",
+      "你从哪条路找到了这个地址？",
+      "你昨天用什么地图查公园路线？",
+      "对方谈的是在城市生活的体验。继续追问适应情况会接住这个话题。"
+    ],
+    "replies": ["How did you find your way into the city?", "How long have you been in the city?"],
+    "gap": ["How are you finding", "How are you exploring", "What have you seen of"]
+  },
+  "i-ve-been-getting-into-hiking-lately": {
+    "understand": [
+      "朋友在说自己与徒步的哪种变化？",
+      "最近逐渐产生了兴趣",
+      "最近结束了徒步训练",
+      "最近一直在教人徒步",
+      "have been getting into 描述最近逐渐喜欢上的过程。没有说明熟练程度。"
+    ],
+    "apply": [
+      "有人说最近开始喜欢徒步。转述给同事时，哪一句保留了时间与程度？",
+      "这阵子对徒步越来越感兴趣",
+      "这些年一直把徒步当作首选",
+      "这阵子已能熟练带新手上路",
+      "lately 把时间限定在近期。兴趣增长没有交代长期偏好或带队能力。"
+    ],
+    "replies": [
+      "I've been getting back into hiking lately.",
+      "I've been getting better at hiking lately."
+    ],
+    "gap": ["getting into", "getting back into", "getting better at"]
+  },
+  "it-brings-your-task-updates-into-one-place": {
+    "understand": [
+      "工具会把什么集中到同一处？",
+      "各项任务的进展信息",
+      "各项任务的负责人",
+      "不同项目的付款记录",
+      "task updates 指任务的最新动态。原话介绍信息集中展示的功能。"
+    ],
+    "apply": [
+      "演示确认能把任务更新集中显示，还没测效率。对外介绍哪一句合适？",
+      "团队可以在一处查看进展",
+      "团队跟进耗时已经缩短",
+      "跨系统同步已在客户现场验证",
+      "展示出来的功能可以陈述。效率变化和外部系统适配需要各自验证。"
+    ],
+    "replies": [
+      "It brings your task deadlines into one place.",
+      "It sends your task updates to everyone."
+    ],
+    "gap": ["task updates", "task descriptions", "task deadlines"]
+  },
+  "you-can-start-with-one-project-and-see-how-it-fits-your-workflow": {
+    "understand": [
+      "对方被建议怎样了解工具是否合用？",
+      "先选一个项目试着用",
+      "先选一个团队全面切换",
+      "先按全部项目签订服务",
+      "one project 限定试用范围，see how it fits 说明要观察工作流程的适配。"
+    ],
+    "apply": [
+      "试过一个项目后，客户说在这个项目很好用。案例介绍可以写多大范围？",
+      "该项目试用反馈积极",
+      "同类项目都已确认适配",
+      "客户已决定推广至各部门",
+      "肯定反馈落在实际试过的项目。推广意愿和其他流程的表现尚未说明。"
+    ],
+    "replies": [
+      "You can start with one team and see how it fits your workflow.",
+      "You can start with one project and see how it affects your costs."
+    ],
+    "gap": ["one project", "one team", "two projects"]
+  },
+  "i-help-teams-clarify-responsibilities": {
+    "understand": [
+      "面试者描述了自己怎样帮助团队？",
+      "帮助说清各人的职责",
+      "代替各人完成主要任务",
+      "决定团队成员的绩效等级",
+      "clarify responsibilities 是帮助团队弄清分工。原句未说明任命或考核权限。"
+    ],
+    "apply": [
+      "候选人整理了分工表，最终分工由主管批准。哪句概括符合其贡献？",
+      "协助团队理清责任分配",
+      "独自决定团队职责划分",
+      "代表主管批准岗位调整",
+      "可以说明自己实际整理、协调的内容，批准权仍在主管。"
+    ],
+    "replies": ["I help teams transfer responsibilities.", "I help teams assign responsibilities."],
+    "gap": ["clarify", "share", "assign"]
+  },
+  "the-team-delivered-on-the-revised-schedule": {
+    "understand": [
+      "这句话把交付结果归给谁，依据哪份计划？",
+      "团队，调整后的计划",
+      "个人，调整后的计划",
+      "团队，最初的计划",
+      "主语是 the team，revised 表明计划已经修改过。"
+    ],
+    "apply": [
+      "原计划周一交付，后来双方改定周三，团队在周三完成。怎样写进履历？",
+      "团队按新计划完成交付",
+      "团队比最初的节点提前交付",
+      "我个人按最初期限完成交付",
+      "比较基准是调整后的周三。结果属于团队，个人贡献可另行说明。"
+    ],
+    "replies": [
+      "The team delivered on the original schedule.",
+      "The team fell behind the revised schedule."
+    ],
+    "gap": ["on the revised schedule", "on the original schedule", "ahead of the revised schedule"]
+  },
+  "data-cleanup-is-our-main-blocker": {
+    "understand": [
+      "汇报中哪一项正在妨碍进展？",
+      "清理数据的工作",
+      "收集数据的工作",
+      "展示数据的工作",
+      "cleanup 说明处理的是已有数据。main blocker 指当前最主要的障碍。"
+    ],
+    "apply": [
+      "数据清理是当前最大阻碍，另外两项测试也没完成。简报怎样写？",
+      "清理是主因，测试也未完",
+      "清理一结束就能如期交付",
+      "测试才是目前最主要的障碍",
+      "main 只排出了首要位置。剩余事项和它们对交期的影响还要评估。"
+    ],
+    "replies": ["Data collection is our main blocker.", "Data cleanup is our main deliverable."],
+    "gap": ["Data cleanup", "Data collection", "Data storage"]
+  },
+  "we-can-reduce-scope-or-extend-the-schedule": {
+    "understand": [
+      "发言人摆出了哪两个选择？",
+      "缩小范围或拉长周期",
+      "扩大范围或拉长周期",
+      "缩小范围或提前交付",
+      "reduce 改变范围，extend 改变周期。or 把二者列为可选方案。"
+    ],
+    "apply": [
+      "截止日必须保留。根据刚才的两种方案，下一步更该谈哪一点？",
+      "哪些内容可以放到后续阶段",
+      "交付节点可以顺延多长时间",
+      "是否同时扩大首批交付范围",
+      "截止日不变排除了延长周期。还可以讨论缩小本期交付范围。"
+    ],
+    "replies": [
+      "We can expand the scope or shorten the schedule.",
+      "We can reduce scope and extend the schedule."
+    ],
+    "gap": ["or extend the schedule", "and extend the schedule", "or bring the deadline forward"]
+  },
+  "the-queue-holds-tasks-until-a-worker-can-process-them": {
+    "understand": [
+      "队列会一直把待办任务保留到什么时候？",
+      "工作进程能够接手时",
+      "用户能够查看结果时",
+      "工作进程已经完成时",
+      "until 后面说的是可以着手处理的时刻。开始处理和完成处理是两个状态。"
+    ],
+    "apply": [
+      "请求已经入队，尚未分配工作进程。面向用户的状态提示写什么？",
+      "请求已接收，正在排队",
+      "任务正在执行，等待收尾",
+      "任务已完成，等待查看",
+      "入队确认系统收到了请求。没有进程接手前还不能标为执行中。"
+    ],
+    "replies": [
+      "The queue deletes tasks before a worker can process them.",
+      "The queue holds results until a user requests them."
+    ],
+    "gap": ["holds tasks", "deletes tasks", "sorts tasks"]
+  },
+  "this-can-shorten-the-time-users-wait-for-a-response": {
+    "understand": [
+      "这里可能缩短的是哪段等待？",
+      "发出请求到收到回应",
+      "提交任务到处理完毕",
+      "完成处理到归档结果",
+      "for a response 指等待响应。can 描述可能带来的变化。"
+    ],
+    "apply": [
+      "测到回执提前了两秒，没有记录任务完成时间。结果摘要应怎样写？",
+      "收到回执更快，完工耗时未知",
+      "任务完成更快，回执耗时未知",
+      "回执和完工时间均缩短两秒",
+      "只有一个时间点得到测量。回执变快无法单独说明最终完成时间的变化。"
+    ],
+    "replies": [
+      "This can shorten the time users spend entering data.",
+      "This can increase the time users wait for a response."
+    ],
+    "gap": ["shorten", "increase", "measure"]
+  },
+  "that-price-would-not-cover-the-current-training-scope": {
+    "understand": [
+      "对方说报价和目前的培训范围有什么关系？",
+      "该价不足以覆盖现有培训",
+      "该价足以覆盖现有培训",
+      "该价不足以覆盖新增培训",
+      "not 否定覆盖能力，current 指已有培训内容。新增内容未被讨论。"
+    ],
+    "apply": [
+      "客户希望按低价保留全部培训，销售说该价覆盖不了现有内容。哪句忠实记录了这轮交谈？",
+      "报价难以覆盖原内容",
+      "客户同意缩减培训内容",
+      "销售同意保持内容并降价",
+      "指出限制和谈妥替代方案是不同的沟通动作，后两种共识都还没有出现。"
+    ],
+    "replies": [
+      "That price would cover the current training scope.",
+      "That price would not cover the expanded training scope."
+    ],
+    "gap": ["would not cover", "would cover", "would exceed"]
+  },
+  "we-could-review-the-price-if-the-scope-changes": {
+    "understand": [
+      "什么情况下双方可以重新讨论价格？",
+      "服务范围改变时",
+      "客户支付定金后",
+      "培训课程完成后",
+      "if 引出的是范围变化。review 表示重看价格，没有指定调整幅度。"
+    ],
+    "apply": [
+      "服务范围确实缩小了，对方只表示可以重新谈价格。现在怎样回复采购？",
+      "具备重谈条件，金额仍未定",
+      "价格应按缩减比例同步下降",
+      "原先报价已由新价格取代",
+      "满足条件打开了讨论空间。调价方向、比例及是否成交仍要看后续协商。"
+    ],
+    "replies": [
+      "We could review the scope if the price changes.",
+      "We will reduce the price if the scope changes."
+    ],
+    "gap": ["could review", "will reduce", "will confirm"]
+  },
+  "could-you-walk-me-through-a-typical-handoff": {
+    "understand": [
+      "对方想让你怎样介绍工作交接？",
+      "按过程讲一次典型交接",
+      "按部门列所有负责人员",
+      "按日期列近期异常交接",
+      "walk me through 要求逐步说明过程，typical 指正常情况下的例子。"
+    ],
+    "apply": [
+      "客户讲到“我填表，之后由同事接手”。怎样追问能补足交接过程？",
+      "填好后，同事怎样得知该接手了？",
+      "填好后，这个表格能保存多久？",
+      "填好后，部门多久统计一次数量？",
+      "得知轮到自己是两个动作之间的关键一步。另两问转向存储和统计。"
+    ],
+    "replies": [
+      "Could you walk me through a typical meeting?",
+      "Could you handle a typical handoff for me?"
+    ],
+    "gap": ["walk me through", "take over", "reschedule"]
+  },
+  "a-shared-board-could-make-ownership-easier-to-see": {
+    "understand": [
+      "共享看板预计让团队更容易看清什么？",
+      "当前由谁负责",
+      "当前还需多久",
+      "当前还差多少预算",
+      "ownership 指责任归属。could 表示预期作用，效果需要观察。"
+    ],
+    "apply": [
+      "一个小组刚启用看板，暂未收集反馈。怎样介绍这个做法？",
+      "希望看板能让负责人更好找",
+      "看板已经缩短交接等待时间",
+      "看板已经消除任务归属争议",
+      "启用是已知事实，作用仍是预期。节省时间或消除争议要有观察依据。"
+    ],
+    "replies": [
+      "A shared board has made ownership easier to see.",
+      "A shared board could make deadlines easier to see."
+    ],
+    "gap": ["could make", "has made", "will make"]
+  },
+  "i-am-sorry-the-delay-disrupted-your-schedule": {
+    "understand": [
+      "这句道歉具体承认了哪种影响？",
+      "延误打乱了对方的安排",
+      "延误增加了对方的开支",
+      "延误改变了对方的订单",
+      "disrupted your schedule 把影响具体落在日程上。原话没有提到费用和订单变更。"
+    ],
+    "apply": [
+      "客户只说行程被打乱。转交给同事时怎样概括已经确认的影响？",
+      "客户反映日程变动，我已致歉",
+      "客户报告额外开支，我已致歉",
+      "客户接受新安排，问题已解决",
+      "保留客户自己说明的后果和自己的回应。还没有费用证据或解决确认。"
+    ],
+    "replies": [
+      "I am sorry the delay disrupted my schedule.",
+      "I am sorry the delay might disrupt your schedule."
+    ],
+    "gap": ["disrupted your schedule", "disrupted my schedule", "may disrupt your schedule"]
+  },
+  "we-have-not-received-a-confirmed-arrival-time-yet": {
+    "understand": [
+      "客服目前还没有拿到什么？",
+      "经过确认的到达时间",
+      "经过确认的发货地址",
+      "经过核实的延误原因",
+      "confirmed 限定的是 arrival time。yet 留下了之后收到确认的可能。"
+    ],
+    "apply": [
+      "系统有预计时间，承运方还没确认。怎样同时说明这两点？",
+      "平台已有预估，承运方仍待确认",
+      "承运方已确认，平台正更新预估",
+      "平台尚无预估，承运方已在送达途中",
+      "估算有来源也有不确定性。陈述时要保留由谁提供、是否已确认。"
+    ],
+    "replies": [
+      "We have just received a confirmed arrival time.",
+      "We have not received a confirmed departure time yet."
+    ],
+    "gap": ["arrival time", "departure time", "pickup address"]
+  },
+  "could-you-clarify-which-part-you-are-concerned-about": {
+    "understand": [
+      "说话人想先弄清对方的哪一点？",
+      "顾虑针对哪一部分",
+      "顾虑从哪天开始出现",
+      "由谁负责解决顾虑",
+      "which part 要定位顾虑的具体对象，尚未问出现的时间或处理人。"
+    ],
+    "apply": [
+      "同事说对方案有顾虑，你猜是预算。哪种接话最能检验你的猜测？",
+      "你更担心预算，还是别的环节？",
+      "预算最多还能往下调多少呢？",
+      "我先把预算重做一版，可以吗？",
+      "把预算作为待确认的猜想，同时允许对方指出其他问题。另两问预先认定了原因。"
+    ],
+    "replies": [
+      "Could you clarify which part you agree with?",
+      "Could you clarify why you are concerned?"
+    ],
+    "gap": [
+      "which part you are concerned about",
+      "which part you agree with",
+      "why you are concerned"
+    ]
+  },
+  "i-have-a-different-view-of-that-assumption": {
+    "understand": [
+      "发言人的不同看法是针对什么？",
+      "讨论中的那项假设",
+      "讨论中的那位同事",
+      "讨论中的整套方案",
+      "of that assumption 把分歧限定到一个具体前提。"
+    ],
+    "apply": [
+      "你不认同“用户会立刻适应”这个前提，但认可整体方向。会议记录怎样写？",
+      "认同方向，对适应速度有分歧",
+      "方向有分歧，适应时间已有共识",
+      "双方已同意推迟整个实施计划",
+      "分歧只涉及适应速度这一项前提。方案本身和执行日期是另外两个问题。"
+    ],
+    "replies": [
+      "I have the same view of that assumption.",
+      "I have a different view of that conclusion."
+    ],
+    "gap": ["a different view", "the same view", "a clearer picture"]
+  },
+  "the-sink-has-been-leaking-since-monday": {
+    "understand": [
+      "租客说漏水是什么时候开始的？",
+      "从周一持续到现在",
+      "只在周一当天发生",
+      "到周一已经停止",
+      "since Monday 给出起点。has been leaking 在报修语境里说明问题一直延续到现在。"
+    ],
+    "apply": [
+      "本周三报修时水槽仍在漏水，周一首次发现。工单怎样写能忠实反映观察？",
+      "周一发现漏水，周三仍在漏",
+      "周一确认管道破裂，周三未修",
+      "周一开始维修，周三仍在施工",
+      "观察能说明现象和时间。漏水原因以及维修是否开始都需要额外信息。"
+    ],
+    "replies": ["The sink stopped leaking on Monday.", "The sink has been leaking since Thursday."],
+    "gap": ["has been leaking since", "stopped leaking on", "last leaked on"]
+  },
+  "could-you-give-me-an-estimated-timeline-for-the-repair": {
+    "understand": [
+      "租客希望得到的是哪一种时间信息？",
+      "大致的维修时间安排",
+      "已经确定的维修日期",
+      "下一次缴费的截止日",
+      "estimated 留有估计空间，timeline for the repair 指维修计划。"
+    ],
+    "apply": [
+      "对方说“明天检查，检查后才能估维修时间”。今天能在日历里标什么？",
+      "明天检查，维修安排待估",
+      "明天维修，完工安排待估",
+      "明天完工，检查安排待定",
+      "先区分检查和实际维修，再区分预计时间与确定的约定。"
+    ],
+    "replies": [
+      "Could you give me an estimated cost for the repair?",
+      "Could you give me a confirmed date for the repair?"
+    ],
+    "gap": ["an estimated timeline", "a confirmed date", "an estimated cost"]
+  }
+}

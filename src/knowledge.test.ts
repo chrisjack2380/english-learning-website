@@ -4,9 +4,9 @@ import {
   freshKnowledge,
   recordKnowledge,
   knowledgePlan,
-  knowledgeToScene,
   parseKnowledge,
 } from './knowledge-learning';
+import { knowledgeToScene } from './knowledge-application';
 import { freshState, parseState } from './learning';
 import { communicationFeedback } from './feedback';
 import { readFileSync } from 'node:fs';

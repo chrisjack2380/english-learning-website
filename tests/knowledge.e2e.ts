@@ -2,9 +2,11 @@ import { evidenceDir } from './evidence';
 import { test, expect, type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { knowledgeEntries } from '../src/knowledge';
-import { knowledgeToScene } from '../src/knowledge-learning';
+import { knowledgeToScene } from '../src/knowledge-application';
 import { freshState, STORAGE_KEY } from '../src/learning';
 import { freshStage } from '../src/journey-learning';
+import { communicationJourney } from '../src/journey-adapters';
+import { communicationDraftKey } from '../src/communication-draft';
 import { lifeJourneys } from '../src/life-content';
 import { stageRecallTerms } from '../src/context-practice';
 async function onboard(page: Page, goal = 'business') {
@@ -89,6 +91,149 @@ test('knowledge meaning, dictionary, saved vocabulary, scenario output and next 
   await expect(page.getByRole('button', { name: /allocate.*已理解/ })).toBeVisible();
   expect(errors).toEqual([]);
 });
+async function openAppliedTerm(page: Page, term: string) {
+  await page.getByRole('button', { name: '知识与词库', exact: true }).click();
+  await page.getByLabel('搜索知识').fill(term);
+  await page.getByRole('navigation', { name: '知识单元' }).getByText(term, { exact: true }).click();
+  await page.getByRole('button', { name: `把 ${term} 用到场景里`, exact: true }).click();
+}
+
+test('applied word recall hides the heading and task, then compares one changed detail before independent speaking', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  const id = 'get-into';
+  const scene = knowledgeToScene(id);
+  const stage = communicationJourney(scene, 'knowledge-' + id).stages[0];
+  const progress = {
+    ...freshStage(),
+    learningVersion: 2,
+    phase: 2,
+    seen: stage.words.map((w) => w[0]),
+  };
+  const state = {
+    ...freshState(),
+    profile: { level: 'basics', minutes: 10, createdAt: Date.now() },
+    journeys: { ['knowledge-' + id]: { stage: 0, at: Date.now(), stages: { guided: progress } } },
+  };
+  await page.addInitScript(
+    ({ key, state }) => {
+      if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(state));
+    },
+    { key: STORAGE_KEY, state },
+  );
+  await page.goto('./');
+  await openAppliedTerm(page, 'get into');
+  const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
+  const input = page.getByLabel('情境回忆作答');
+  await expect(input).toBeVisible();
+  expect(await page.locator('body').innerText()).not.toMatch(/gett?ing into|get into/i);
+  await expect(page.getByText('当前场景的表达分析与完整情境')).toHaveCount(0);
+  for (const term of stageRecallTerms(stage)) {
+    await input.fill(term);
+    await input.press('Enter');
+  }
+  await click(stage.listening.answer);
+  await click('检查听力');
+  await expect(page.getByLabel('情境填空')).toHaveValue('');
+  await click('辨析易混项');
+  await click('getting back into');
+  await click('检查填空');
+  await expect(page.locator('.journey-lesson')).toContainText('这道填空可用 getting into');
+  await click('getting into');
+  await click('检查填空');
+  await page.getByLabel('我已尝试跟读').check();
+  await click('看选项回答');
+  await click(stage.output.options[1]);
+  await click('完成简单回应');
+  await expect(page.locator('.journey-lesson')).toContainText('意思有差异');
+  await click(stage.output.answer);
+  await click('完成简单回应');
+  await expect(page.locator('.journey-player.phase-6')).toBeVisible();
+  await page.reload();
+  await openAppliedTerm(page, 'get into');
+  await expect(page.locator('.journey-player.phase-6')).toBeVisible();
+  const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k)!), STORAGE_KEY);
+  expect(saved.journeys['knowledge-get-into'].stages.guided).toMatchObject({
+    outputMode: 'supported',
+    completed: true,
+    firstChecks: { output: false, vocabulary: false },
+  });
+  expect(saved.knowledge.records['get-into'].lapses).toBe(1);
+  expect(saved.knowledge.records.traffic?.lapses).toBeFalsy();
+});
+
+test('C1 distinguishes a conditional rollout and resumes the original scene dialogue after reload', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const scene = knowledgeToScene('phased-rollout', true);
+  await page.goto('./');
+  await page.getByRole('radio', { name: /挑战高级表达/ }).check();
+  const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
+  const pick = async (name: string) => {
+    await page.getByRole('radio', { name, exact: true }).check();
+    await click('检查答案');
+  };
+  await click('开启我的学习旅程');
+  await openAppliedTerm(page, 'phased rollout');
+  await click('高级自由表达');
+  await click('开始听力任务');
+  await pick(scene.listening.answer);
+  await click('继续');
+  await expect(page.locator('.exercise-card')).toContainText(scene.c1Question.prompt);
+  await expect(page.locator('.exercise-card')).not.toContainText(scene.analysisQuestion.prompt);
+  await expect(page.locator('.exercise-card')).not.toContainText(scene.c1Question.explanation);
+  await pick('首批已开放，周五确定全量');
+  await expect(page.locator('.exercise-card [role=status]')).toContainText(
+    scene.c1Question.explanation,
+  );
+  await pick(scene.c1Question.answer);
+  await click('继续');
+  await expect(page.locator('.scene-dialogue')).toContainText(scene.turns[0].line);
+  await page.getByLabel('你的自主英文回答').fill('A small rollout could help us check the risks.');
+  await page.reload();
+  await openAppliedTerm(page, 'phased rollout');
+  await click('继续第 1 轮沟通');
+  await expect(page.locator('.scene-dialogue')).toContainText(scene.turns[0].line);
+  await expect(page.getByLabel('你的自主英文回答')).toHaveValue(
+    'A small rollout could help us check the risks.',
+  );
+  await expect(page.locator('.scene-dialogue')).not.toContainText('上次未完成');
+});
+
+test('a saved generic knowledge dialogue keeps its former questions, level and draft without opting into AI', async ({
+  page,
+}) => {
+  await onboard(page);
+  const scene = knowledgeToScene('phased-rollout');
+  const key = communicationDraftKey(scene, undefined, false)!;
+  const oldDraft = {
+    answers: [{ text: 'I suggest a phased rollout.', revised: false }],
+    answer: 'Let us start with one group.',
+    score: 1,
+    mistakes: 0,
+    revised: false,
+  };
+  await page.evaluate(
+    ({ key, oldDraft }) => sessionStorage.setItem(key, JSON.stringify(oldDraft)),
+    { key, oldDraft },
+  );
+  const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await page.reload();
+    await openAppliedTerm(page, 'phased rollout');
+    await click('继续第 2 轮沟通');
+    await expect(page.getByLabel('你的自主英文回答')).toHaveValue(oldDraft.answer);
+    await expect(page.locator('.scene-dialogue')).toContainText(
+      'What do you mean by “phased rollout” in this context?',
+    );
+    await expect(page.locator('.scene-dialogue')).toContainText('继续上次未完成的对话');
+    await expect(page.getByLabel(/本场景提交回答后使用我的 AI/)).not.toBeChecked();
+  }
+  expect(await page.evaluate((k) => JSON.parse(sessionStorage.getItem(k)!), key)).toEqual(oldDraft);
+});
+
 test('self-test isolates the answer, records only the target and returns to the selected entry', async ({
   page,
 }) => {

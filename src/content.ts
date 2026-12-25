@@ -7,7 +7,7 @@ export { knowledgeEntries } from './knowledge';
 export { coreKnowledgeEntries } from './knowledge';
 export { lifeJourneys } from './life-content';
 export { adultOutput } from './legacy-teaching';
-export { knowledgeToScene } from './knowledge-learning';
+
 export type Question = {
   selfReview?: boolean;
   rubric?: TaskSpec;

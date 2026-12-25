@@ -14,7 +14,7 @@ await build({
   configFile: false,
   logLevel: 'silent',
   build: {
-    ssr: 'src/content.ts',
+    ssr: 'scripts/audio-content.ts',
     outDir: bundleTemp,
     rollupOptions: { output: { entryFileNames: 'content.mjs' } },
   },
@@ -42,7 +42,7 @@ const {
   coreKnowledgeEntries: typeof import('../src/knowledge').coreKnowledgeEntries;
   lifeJourneys: typeof import('../src/life-content').lifeJourneys;
   adultOutput: typeof import('../src/legacy-teaching').adultOutput;
-  knowledgeToScene: typeof import('../src/knowledge-learning').knowledgeToScene;
+  knowledgeToScene: typeof import('../src/knowledge-application').knowledgeToScene;
 };
 const phrases = new Set<string>();
 for (const e of knowledgeEntries) {

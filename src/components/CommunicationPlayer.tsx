@@ -18,6 +18,7 @@ import { AIRolePractice } from './AIRolePractice';
 import { JourneyPlayer } from './JourneyPlayer';
 import { communicationJourney } from '../journey-adapters';
 import { useTeaching } from './TeachingContext';
+import { stageAttempt } from '../journey-learning';
 import {
   communicationDraftKey,
   readCommunicationDraft,
@@ -52,6 +53,8 @@ export function CommunicationPlayer(props: PlayerProps) {
       : `scene-${scene.id}`;
   const guided = useTeaching().records[route]?.stages.guided;
   const hasCompleted = complete || Boolean(guided?.completed);
+  const phase = stageAttempt(guided).phase;
+  const testing = scene.knowledgeIds?.length && phase >= 2 && phase <= 5;
   const draftKey = communicationDraftKey(scene, course?.id, challenge);
   const [draft, setDraft] = useState(() => readCommunicationDraft(draftKey, scene.turns.length));
   const next = course
@@ -92,6 +95,7 @@ export function CommunicationPlayer(props: PlayerProps) {
           ...communicationJourney(scene, route, challenge),
           title: course?.title || (props.challenge ? `${scene.title} · C1 挑战` : scene.title),
         }}
+        hideTopicDuringPractice={Boolean(scene.knowledgeIds?.length)}
         persist={!props.definition || !!scene.knowledgeIds}
         onExit={props.onExit}
         onAdvanced={() => setAdvanced(true)}
@@ -103,7 +107,7 @@ export function CommunicationPlayer(props: PlayerProps) {
       {!draft && (hasCompleted || (guided?.phase ?? 0) >= 2) && (
         <section className="card" aria-label="自主沟通挑战">
           <h2>{challenge ? 'C1 · 试着回应追问' : '试着用自己的话说'}</h2>
-          <p>{challenge ? scene.turns[0].advanced.hint : scene.turns[0].task}</p>
+          {!testing && <p>{challenge ? scene.turns[0].advanced.hint : scene.turns[0].task}</p>}
           <p className="muted small-text">
             {hasCompleted ? '引导练习已完成。' : '可以先完成上面的引导练习。'}
             四轮沟通自愿参加，完成后单独记录你的回答和所用提示。
@@ -113,26 +117,28 @@ export function CommunicationPlayer(props: PlayerProps) {
           </button>
         </section>
       )}
-      <details className="card">
-        <summary>当前场景的表达分析与完整情境</summary>
-        <p>{scene.context}</p>
-        <p>{scene.nuance}</p>
-        {scene.expressions.map((e) => (
-          <article key={e.natural}>
-            <p>
-              <LearningText text={e.basic} />
-            </p>
-            <p>
-              <LearningText text={e.natural} />
-            </p>
-            <p>
-              <LearningText text={e.fluent} />
-            </p>
-            <p>{e.explanation}</p>
-            <p>{e.usage}</p>
-          </article>
-        ))}
-      </details>
+      {!testing && (
+        <details className="card">
+          <summary>当前场景的表达分析与完整情境</summary>
+          <p>{scene.context}</p>
+          <p>{scene.nuance}</p>
+          {scene.expressions.map((e) => (
+            <article key={e.natural}>
+              <p>
+                <LearningText text={e.basic} />
+              </p>
+              <p>
+                <LearningText text={e.natural} />
+              </p>
+              <p>
+                <LearningText text={e.fluent} />
+              </p>
+              <p>{e.explanation}</p>
+              <p>{e.usage}</p>
+            </article>
+          ))}
+        </details>
+      )}
       {hasCompleted && next && props.onNext && (
         <button className="button primary" onClick={() => props.onNext?.(next.id)}>
           继续：{next.title}
@@ -158,11 +164,14 @@ export function AdvancedCommunicationPlayer({
   onNext?: (id: string) => void;
   onFinish: (correct: number, mistakes: number, outputs: OutputEvidence[]) => void;
 }) {
-  const scene = definition || communicationScenes.find((s) => s.id === id)!;
+  const source = definition || communicationScenes.find((s) => s.id === id)!;
+  const advanced = lesson ? lesson.track === 'advanced' : challenge;
+  const draftKey = communicationDraftKey(source, lesson?.id, advanced);
+  const [draft] = useState(() => readCommunicationDraft(draftKey, source.turns.length));
+  // Preserve the original speaker prompts while finishing an older in-tab draft.
+  const earlier = draft && !draft.dialogue && source.previousTurns;
+  const scene = earlier ? { ...source, turns: earlier } : source;
   const course = lesson || createCommunicationLesson(scene, challenge);
-  const advanced = course.track === 'advanced';
-  const draftKey = communicationDraftKey(scene, lesson?.id, advanced);
-  const [draft] = useState(() => readCommunicationDraft(draftKey, scene.turns.length));
   const [saved, setSaved] = useState(true);
   const [phase, setPhase] = useState(draft ? 3 : 0);
   const [demo, setDemo] = useState(0);
@@ -192,6 +201,7 @@ export function AdvancedCommunicationPlayer({
     if (!draftKey || phase !== 3) return;
     setSaved(
       saveCommunicationDraft(draftKey, {
+        dialogue: source.previousTurns && !earlier ? 'scene' : undefined,
         answers: outputs,
         answer,
         revised,
@@ -199,7 +209,7 @@ export function AdvancedCommunicationPlayer({
         score,
       }),
     );
-  }, [draftKey, phase, outputs, answer, revised, mistakes, score]);
+  }, [draftKey, phase, outputs, answer, revised, mistakes, score, source.previousTurns, earlier]);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [phase, step]);
@@ -222,8 +232,14 @@ export function AdvancedCommunicationPlayer({
           <p className="eyebrow">
             {advanced ? 'C1 · NUANCE & REASONING' : 'B1–B2 · REAL COMMUNICATION'}
           </p>
-          <h1>{course.title}</h1>
-          <p className="muted">{scene.goal}</p>
+          {scene.knowledgeIds?.length && phase === 1 ? (
+            <h1>听力与意图</h1>
+          ) : (
+            <>
+              <h1>{course.title}</h1>
+              <p className="muted">{scene.goal}</p>
+            </>
+          )}
         </div>
         <span className="tag">{advanced ? 'C1 挑战' : 'Intermediate'}</span>
       </div>
@@ -399,6 +415,18 @@ export function AdvancedCommunicationPlayer({
             </div>
           </section>
           <div className="card exercise-card">
+            {scene.knowledgeIds?.length && (
+              <>
+                <p className="eyebrow">
+                  {advanced ? '换个情境 · 核对事实' : '回到原句 · 听懂细节'}
+                </p>
+                {!advanced && (
+                  <p className="english" lang="en">
+                    <LearningText text={scene.listening.line} />
+                  </p>
+                )}
+              </>
+            )}
             <Exercise
               question={course.questions[1]}
               onDone={(first) => {
@@ -412,6 +440,7 @@ export function AdvancedCommunicationPlayer({
       {phase === 3 && (
         <div className="communication-practice-grid">
           <section className="card scene-dialogue">
+            {earlier && <p className="note">继续上次未完成的对话，沿用当时的问题和草稿。</p>}
             <div className="row spread">
               <p className="eyebrow">
                 YOUR TURN · {step + 1} / {scene.turns.length}

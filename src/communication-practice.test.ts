@@ -12,7 +12,7 @@ import {
 import { basicJourney, communicationJourney } from './journey-adapters';
 import { equivalentOutput, freshStage } from './journey-learning';
 import { lookupKnowledge } from './knowledge';
-import { knowledgeToScene } from './knowledge-learning';
+import { knowledgeToScene } from './knowledge-application';
 import { freshState, parseState } from './learning';
 import { lifeJourneys } from './life-content';
 import { generateScene } from './scene-generator';
@@ -63,12 +63,17 @@ describe('graded, contextual guided practice', () => {
     }
   });
 
-  it('uses the source example and actual responses to the same scenario', () => {
+  it('uses the source example and contrasts the same action instead of later turns', () => {
     const scene = knowledgeToScene('allocate', false);
     const task = communicationJourney(scene, 'knowledge-allocate').stages[0].output;
     expect(task.answer).toBe(lookupKnowledge('allocate')?.example);
-    for (const option of task.options)
-      expect(scene.turns.map((turn) => turn.sample)).toContain(option);
+    expect(task.options).toEqual([task.answer, ...scene.responseAlternatives!]);
+    expect(task.options[1]).toContain('fewer resources');
+    expect(task.options[2]).toContain('the next project');
+    for (const option of task.options.slice(1)) {
+      expect(scene.turns.map((turn) => turn.sample)).not.toContain(option);
+      expect(equivalentOutput(option, task.answer, task.equivalents)).toBe(false);
+    }
   });
 
   it('uses contextual listening prompts and recognizes short variants without accepting reversed meanings', () => {

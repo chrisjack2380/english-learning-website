@@ -26,13 +26,13 @@ function guidedResponse(scene: CommunicationScene, challenge: boolean): JourneyS
     if (entry) {
       return {
         ...simple,
-        prompt: first.line,
+        prompt: 'What would you like to say in this situation?',
         zh: entry.translation,
         intent: `用学过的表达传达这句话的意思，留意「${entry.zh}」的用法。`,
         answer: entry.example,
-        options: [entry.example, later.sample, final.sample],
+        options: [entry.example, ...(scene.responseAlternatives ?? [later.sample, final.sample])],
         equivalents: [],
-        why: entry.contrast,
+        why: scene.responseAlternatives ? scene.analysisQuestion.explanation : entry.contrast,
       };
     }
   }
@@ -85,10 +85,12 @@ export function communicationJourney(
           e.collocations.join(';'),
         ] as JourneyStage['words'][number],
     );
-  const words = [...new Map([...mapped, ...stage.words].map((w) => [w[0], w])).values()].slice(
-    0,
-    6,
-  );
+  // Keep the first version of each word. A background example with the
+  // same spelling must not replace the lesson's actual quote and translation.
+  const candidates = [...mapped, ...stage.words];
+  const words = candidates
+    .filter(([term], i) => candidates.findIndex(([word]) => word === term) === i)
+    .slice(0, 6);
   return {
     id,
     title: scene.title,
@@ -106,9 +108,21 @@ export function communicationJourney(
         intro: scene.listening.line,
         introZh: `听力重点：${scene.listening.explanation}`,
         words,
-        expressions: scene.expressions
-          .slice(0, 2)
-          .map((e) => [e.natural, adultTranslations[e.natural] || e.usage, e.explanation]),
+        expressions: scene.knowledgeIds?.length
+          ? [
+              [scene.listening.line, words[0][4], scene.listening.explanation],
+              ...scene.expressions
+                .filter((e) => e.natural !== scene.listening.line)
+                .slice(0, 1)
+                .map((e): JourneyStage['expressions'][number] => [
+                  e.natural,
+                  adultTranslations[e.natural] || e.usage,
+                  e.explanation,
+                ]),
+            ]
+          : scene.expressions
+              .slice(0, 2)
+              .map((e) => [e.natural, adultTranslations[e.natural] || e.usage, e.explanation]),
         listening: {
           line: scene.listening.line,
           zh: `听力重点：${scene.listening.explanation}`,
@@ -118,6 +132,21 @@ export function communicationJourney(
           why: scene.listening.explanation,
         },
         cloze: (() => {
+          if (scene.exampleGap) {
+            const [answer, ...choices] = scene.exampleGap;
+            const { line } = scene.listening;
+            const at = line.indexOf(answer);
+            if (at < 0) throw Error('填空与原句不匹配');
+            return {
+              before: line.slice(0, at),
+              after: line.slice(at + answer.length),
+              answer,
+              choices,
+              alternatives: [],
+              zh: words[0][4],
+              why: scene.analysisQuestion.explanation,
+            };
+          }
           const w = words.find((w) => w[3].toLowerCase().includes(w[0].toLowerCase()))!;
           const at = w[3].toLowerCase().indexOf(w[0].toLowerCase());
           return {

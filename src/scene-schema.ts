@@ -62,6 +62,10 @@ export type SceneMetadata = {
 export type CommunicationScene = SceneCore &
   SceneMetadata & {
     knowledgeIds?: string[];
+    responseAlternatives?: string[];
+    exampleGap?: string[];
+    // Only used for continuing in-tab drafts from the earlier generic dialogue.
+    previousTurns?: CommunicationTurn[];
     source?: 'template' | 'ai';
     customization?: { request: string; level: 'B2' | 'C1'; product: string; facts: string };
   };

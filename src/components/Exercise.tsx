@@ -162,13 +162,18 @@ export function Exercise({
                   ? '已记录你的自评，可以继续巩固。'
                   : question.rubric
                     ? '已找到任务要素，请核对意思与语气。'
-                    : '表达正确，做得好！'
+                    : question.options
+                      ? '理解正确。'
+                      : '表达正确，做得好！'
                 : '再想一想，可以改正后继续。'}
             </strong>
             <p>{question.explanation}</p>
             {feedback === 'wrong' && (
               <p>
-                <Lightbulb size={15} /> 本课参考 <span lang="en">{question.sample}</span>
+                <Lightbulb size={15} /> 本课参考{' '}
+                <span lang={/[\u3400-\u9fff]/u.test(question.sample) ? 'zh-CN' : 'en'}>
+                  {question.sample}
+                </span>
               </p>
             )}
           </div>

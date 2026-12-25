@@ -4,7 +4,7 @@ import { lessons, matches, sceneForLesson, scenes } from './content';
 import { basicJourney, communicationJourney } from './journey-adapters';
 import type { LearningJourney } from './journey-schema';
 import { coreKnowledgeEntries } from './knowledge';
-import { knowledgeToScene } from './knowledge-learning';
+import { knowledgeToScene } from './knowledge-application';
 import { dialogueOptions, exerciseOptions, optionOrder, questionKey } from './option-order';
 
 function expectSpread(positions: number[]) {

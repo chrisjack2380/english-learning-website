@@ -8,12 +8,8 @@ import {
   relatedKnowledge,
   type LearningGoal,
 } from '../knowledge';
-import {
-  dueWordIds,
-  knowledgePlan,
-  knowledgeToScene,
-  recordKnowledge,
-} from '../knowledge-learning';
+import { dueWordIds, knowledgePlan, recordKnowledge } from '../knowledge-learning';
+import { knowledgeToScene } from '../knowledge-application';
 import { isStageUnlocked } from '../journey-learning';
 import { useTeaching } from '../components/TeachingContext';
 import { optionOrder } from '../option-order';

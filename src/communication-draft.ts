@@ -3,6 +3,7 @@ import type { CommunicationScene } from './scene-schema';
 // Session only. Never store custom prompts, model replies, evaluation or consent in a draft.
 const prefix = 'little-by-little:communication-draft:v1:';
 export type CommunicationDraft = {
+  dialogue?: 'scene';
   answers: { text: string; revised: boolean }[];
   answer: string;
   revised: boolean;
@@ -54,6 +55,7 @@ export function readCommunicationDraft(key: string | undefined, rounds: number) 
     )
       return;
     return {
+      ...(data.dialogue === 'scene' ? { dialogue: 'scene' as const } : {}),
       answers: data.answers.map(({ text, revised }) => ({ text, revised })),
       answer: data.answer,
       revised: data.revised,
@@ -71,6 +73,7 @@ export function saveCommunicationDraft(key: string, draft?: CommunicationDraft) 
       sessionStorage.setItem(
         key,
         JSON.stringify({
+          ...(draft.dialogue === 'scene' ? { dialogue: 'scene' } : {}),
           answers: draft.answers.map(({ text, revised }) => ({ text, revised })),
           answer: draft.answer,
           revised: draft.revised,

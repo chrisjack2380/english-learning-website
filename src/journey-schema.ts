@@ -31,6 +31,7 @@ export type JourneyStage = {
     after: string;
     answer: string;
     alternatives: string[];
+    choices?: string[];
     zh: string;
     why: string;
   };
