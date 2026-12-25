@@ -19,7 +19,7 @@ const signals = [
     '这是请求、推测还是要求？留意肯定程度。',
   ],
   [
-    /\b(?:\d{1,2}:\d{2}(?:\s*[ap]\.?m\.?)?|(?:at|by|from|before|after|since|around|until)\s+(?:(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?:\s+(?:fifteen|thirty|forty-five|o['’]clock))?|\d{1,2}(?:\s*[ap]\.?m\.?)?|noon|midnight)|(?:mon|tues|wednes|thurs|fri|satur|sun)day|yesterday|today|tomorrow|tonight|morning|afternoon|evening)\b/i,
+    /\b(?:\d{1,2}:\d{2}(?:\s*[ap]\.?m\.?)?|(?:at|by|from|before|after|since|around|until)\s+(?:(?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?:\s+(?:ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|(?:twenty|thirty|forty|fifty)(?:[ -](?:one|two|three|four|five|six|seven|eight|nine))?|o['’]clock))?|\d{1,2}(?:\s*[ap]\.?m\.?)?|noon|midnight)|(?:mon|tues|wednes|thurs|fri|satur|sun)day|yesterday|today|tomorrow|tonight|morning|afternoon|evening)\b/i,
     '时间',
     '事情在什么时候发生？留意时间前的介词。',
   ],

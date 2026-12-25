@@ -609,6 +609,71 @@ test('proofreading flags a possible omitted sentence, then offers word-list cues
   await expect(sheet).toContainText('已使用帮助或重试');
 });
 
+test('phone compares a changed time with a verified time, keeps an explicit choice, and omits an unrelated hint', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await open(page);
+  const firstTime = 'It will not leave at eight fifteen.';
+  const update = 'It will leave at eight fifty instead.';
+  await pasted(
+    page,
+    [
+      'Unit 3 A new announcement',
+      firstTime,
+      update,
+      'Please wait on platform four.',
+      'An overpass is nearby.',
+    ].join('\n'),
+    true,
+  );
+  const entry = page.locator('.study-row').filter({ hasText: update });
+  await entry.click();
+  const words = page.getByRole('group', { name: '选择回想词' });
+  await expect(words.getByRole('button', { name: 'fifty', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(body(page).locator('.reading-cues')).toContainText('at eight fifty');
+  await click(page, '读懂了，合上原文');
+  const sheet = page.locator('.practice-sheet');
+  await expect(sheet).not.toContainText(/fifty|fifteen/);
+  await click(page, '辨析书中词');
+  const choices = page.getByRole('group', { name: '书中词语选项' }).getByRole('button');
+  expect((await choices.allTextContents()).sort()).toEqual(['fifteen', 'fifty']);
+  await shot(page, 'time-choices');
+  await click(page, 'fifteen');
+  await click(page, '核对原词');
+  await expect(sheet).toContainText('另一句里');
+  await click(page, 'fifty');
+  await click(page, '核对原词');
+  await page.getByText('比较另外的词在书里怎样用').click();
+  await expect(sheet).toContainText(firstTime);
+  await expect(sheet).toContainText(update);
+  await shot(page, 'time-context');
+  await click(page, '返回课程目录');
+  await entry.click();
+  await click(page, 'instead');
+  await saved(page);
+  await page.reload();
+  await click(page, '书本课程');
+  await page.locator('.shelf-open').click();
+  await entry.click();
+  await expect(words.getByRole('button', { name: 'instead' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await click(page, '读懂了，合上原文');
+  await expect(sheet).toContainText('已使用帮助或重试');
+  await click(page, '返回课程目录');
+  await page.locator('.study-row').filter({ hasText: 'overpass' }).click();
+  await click(page, 'nearby');
+  await click(page, '读懂了，合上原文');
+  await expect(button(page, '辨析书中词')).toHaveCount(0);
+  await click(page, '看首字母');
+  await expect(sheet).toContainText('n…');
+});
+
 test('an imported first-edition book keeps its original offsets and records; fresh books use the new segmentation', async ({
   page,
 }) => {

@@ -1,5 +1,6 @@
-import { english, quote, subjectWords, type StudyItem, type SourcePage } from './course';
+import { english, focusWord, quote, subjectWords, type StudyItem, type SourcePage } from './course';
 import { optionOrder } from '../option-order';
+import { rowNote } from './guidance';
 
 export type Neighbor = {
   term: string;
@@ -7,7 +8,20 @@ export type Neighbor = {
   line: string;
   before?: string;
   after?: string;
+  label?: string;
+  note?: string;
 };
+// A single-word row can have a printed part of speech after its pronunciation.
+// Read the label only on this row. Never use a definition as a new option.
+function printedClass(text: string, end: number) {
+  const tag = text
+    .slice(end, end + 128)
+    .match(
+      /^[ \t]*(?:(?:\/[^/\n]{1,90}\/|\[[^\]\n]{1,90}\])[ \t]*)?\(?(n|v|vi|vt|adj|adv|prep|pron|conj|det|aux|interj|num)\./i,
+    )?.[1]
+    .toLowerCase();
+  return tag?.startsWith('v') ? 'v' : tag;
+}
 export function bookPool(pages: SourcePage[], items: StudyItem[]) {
   const byPage = new Map(pages.map((p) => [p.number, p.text]));
   // Keep a few distinct contexts per spelling. An early glossary row
@@ -21,11 +35,16 @@ export function bookPool(pages: SourcePage[], items: StudyItem[]) {
       const examples = vocabulary.get(key) || [];
       const before = words[i - 1]?.toLowerCase();
       const after = words[i + 1]?.toLowerCase();
-      if (examples.some((e) => e.before === before && e.after === after)) continue;
-      const entry = { term, page: item.page, line, before, after };
+      const label =
+        words.length === 1 ? printedClass(byPage.get(item.page)!, item.line.end) : undefined;
+      if (examples.some((e) => e.before === before && e.after === after && e.label === label))
+        continue;
+      const entry: Neighbor = { term, page: item.page, line, before, after, label };
+      if (words.length === 1) entry.note = rowNote(byPage.get(item.page)!, item.line);
       if (examples.length < 5) examples.push(entry);
       else if (before && after) {
-        const incomplete = examples.findIndex((e) => !e.before || !e.after);
+        // Keep dictionary entries. A full context can replace one from a sentence edge.
+        const incomplete = examples.findIndex((e) => !standalone(e) && (!e.before || !e.after));
         if (incomplete >= 0) examples[incomplete] = entry;
       }
       vocabulary.set(key, examples);
@@ -81,49 +100,141 @@ const grammarGroups = [
   /^(?:at|by|for|from|in|into|of|on|to|over|under|with|before|after|without|through)$/,
   /^(?:who|what|when|where|which|why|how)$/,
   /^(?:and|or|but|so|because|although|if|while|unless|until)$/,
-  /^(?:not|never|no|yes|again|also|just|still|too|very|quite|now|then|here|there|already|more|less|few|much|many)$/,
+  /^(?:not|never|no|yes|again|also|just|still|too|very|quite|now|then|here|there|already|more|less|few|much|many|only|please|instead|today|tomorrow|yesterday)$/,
 ];
 const groupOf = (word: string) => grammarGroups.findIndex((pattern) => pattern.test(word));
-// Only rank by likely role. These cues are deliberately not used for marking.
+// Use grammar clues only for ranking, never for marking. Without a shared
+// position, word class, or list of headwords, omit the comparison.
 const nounCue =
-  /^(?:the|an?|that|this|next|last|first|second|every|our|their|my|her|his|your|no|another|each|its|some|many|several|few|more|less|new|old|front|blue|small|big|large|by|on|in)$/;
+  /^(?:the|an?|that|this|next|last|first|second|every|our|their|my|her|his|your|no|another|each|its|some|many|several|few|more|less|new|old|front|blue|small|big|large|by|on|in|from|near|which|what|same|original)$/;
 const verbCue =
-  /^(?:to|please|should|will|can|would|could|must|you|they|we|i|he|she|not|might|may)$/;
-function likelyRole(before?: string, after?: string) {
-  if (before && nounCue.test(before)) return 'noun';
-  if (before && verbCue.test(before)) return 'verb';
-  if (after && /^(?:at|from|until|by|to|on|with|the|an?)$/.test(after)) return 'verb';
+  /^(?:to|please|should|will|can|would|could|must|you|they|we|i|he|she|it|not|might|may)$/;
+function likelyRole(word: string, before?: string, after?: string) {
+  if (
+    /^(?:new|old|original|different|important|small|big|large|quiet|long|short|front)$/.test(
+      word,
+    ) &&
+    after
+  )
+    return 'adj';
+  if (before && nounCue.test(before)) return 'n';
+  if (before && verbCue.test(before)) return 'v';
+  if (after && /^(?:at|from|until|by|to|on|with|the|an?)$/.test(after)) return 'v';
 }
+function standalone(w: Neighbor) {
+  return !w.before && !w.after;
+}
+function slot(before?: string, after?: string) {
+  return before && after ? before + '|' + after : '';
+}
+
+// Suggest a meaningful gap when the book repeats a frame with one change.
+// Reuse the saved choice on subsequent visits, even if a better slot exists.
+export function recommendedFocus(pool: Neighbor[], line: string) {
+  const spans = subjectWords(line);
+  const words = spans.map((span) => quote(line, span).toLowerCase());
+  if (words.length < 2) return focusWord(line);
+  const numbers = new Map<string, number>();
+  const slots = new Map<string, number>();
+  for (const [i, word] of words.entries()) {
+    if (!i) continue;
+    const group = groupOf(word);
+    if (group === 0) numbers.set(words[i - 1], i);
+    if (group < 0 && words[i + 1]) slots.set(slot(words[i - 1], words[i + 1]), i);
+  }
+  let paired: number | undefined, number: number | undefined;
+  for (const peer of pool) {
+    if (!peer.before) continue;
+    const pos = slots.get(slot(peer.before, peer.after));
+    const index = numbers.get(peer.before);
+    if (pos === undefined && index === undefined) continue;
+    const word = peer.term.toLowerCase();
+    if (words.includes(word)) continue;
+    const group = groupOf(word);
+    if (index !== undefined && group === 0) {
+      // Keep "eight" visible in "eight fifteen / eight fifty".
+      if (groupOf(peer.before) === 0) return spans[index];
+      if (!words[index + 1] || groupOf(words[index + 1]) !== 0) number ??= index;
+    }
+    if (pos !== undefined && group < 0) paired ??= pos;
+  }
+  const best = number !== undefined && groupOf(words[number - 1]) < 0 ? number : (paired ?? number);
+  return best === undefined ? focusWord(line) : spans[best];
+}
+
 export function nearbyWords(pool: Neighbor[], target: string, line: string, page: number) {
   const words = subjectWords(line).map((w) => quote(line, w).toLowerCase());
   const present = new Set(words);
   const key = target.toLowerCase();
   const at = words.indexOf(key);
   const group = groupOf(key);
-  const role = likelyRole(words[at - 1], words[at + 1]);
+  const single = words.length === 1;
+  const contexts = single ? pool.filter((w) => w.term.toLowerCase() === key) : [];
+  const label =
+    contexts.find((w) => w.page === page && w.label)?.label ?? contexts.find((w) => w.label)?.label;
+  const before = words[at - 1],
+    after = words[at + 1];
+  const role = likelyRole(key, before, after);
+  const matchingNumbers =
+    group === 0 &&
+    before &&
+    pool.some(
+      (item) =>
+        item.before === before &&
+        groupOf(item.term.toLowerCase()) === 0 &&
+        !present.has(item.term.toLowerCase()),
+    );
   const stem = key.slice(0, 2);
   const tail = key.slice(-2);
   const choices: { rank: number; word: Neighbor }[] = [];
   for (const item of pool) {
     const word = item.term.toLowerCase();
     if (present.has(word) || group !== groupOf(word) || (word.length < 2 && group < 0)) continue;
-    // Prefer a similar slot ("the train leaves" / "the bus leaves").
-    const sameBefore = !!item.before && item.before === words[at - 1];
-    const sameAfter = !!item.after && item.after === words[at + 1];
-    const distance = Math.abs(word.length - key.length);
-    const otherRole = likelyRole(item.before, item.after);
-    const sameRole = !!role && role === otherRole;
+    // "eight fifteen" needs another minute expression, not a platform number.
+    if (matchingNumbers && before !== item.before) continue;
     if (
-      group < 0 &&
-      !sameBefore &&
-      !sameAfter &&
-      !sameRole &&
-      (distance > 3 || (role && otherRole))
+      group === 0 &&
+      before &&
+      groupOf(before) === 0 &&
+      (!item.before || groupOf(item.before) !== 0)
     )
       continue;
+    const sameBefore = !!item.before && item.before === before;
+    const sameAfter = !!item.after && item.after === after;
+    const sameSlot =
+      single &&
+      !!item.before &&
+      !!item.after &&
+      contexts.some((w) => w.before === item.before && w.after === item.after);
+    const distance = Math.abs(word.length - key.length);
+    const otherRole = item.label || likelyRole(word, item.before, item.after);
+    const sameRole = !!role && role === otherRole;
+    if (single) {
+      if (!sameSlot && (!standalone(item) || (label && label !== item.label))) continue;
+    } else if (group < 0) {
+      if (role && otherRole && !sameRole) continue;
+      if (
+        !sameBefore &&
+        !sameAfter &&
+        !sameRole &&
+        !(role === 'n' && standalone(item) && !item.label)
+      )
+        continue;
+      if (role === 'v' && key.endsWith('s') !== word.endsWith('s')) continue;
+      if (
+        role === 'n' &&
+        !sameAfter &&
+        !sameBefore &&
+        key.endsWith('s') !== word.endsWith('s') &&
+        (/^(few|many|several)$/.test(before || '') ||
+          /^(few|many|several)$/.test(item.before || ''))
+      )
+        continue;
+    }
     const rank =
+      Number(sameSlot) * 28 +
       Number(sameRole) * 7 +
-      Number(sameBefore) * 9 +
+      Number(sameBefore) * 11 +
       Number(sameAfter) * 9 +
       Number(word.endsWith(tail)) * 4 +
       Number(word.startsWith(stem)) * 4 +

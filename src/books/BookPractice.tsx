@@ -4,7 +4,6 @@ import { optionOrder } from '../option-order';
 import { initials } from '../recall';
 import {
   chunksOf,
-  focusWord,
   gapText,
   nextEvidence,
   quote,
@@ -14,7 +13,14 @@ import {
   type SourcePage,
   type StudyItem,
 } from './course';
-import { firstDifference, nearbyWords, references, scrambled, type Neighbor } from './exercises';
+import {
+  firstDifference,
+  recommendedFocus,
+  nearbyWords,
+  references,
+  scrambled,
+  type Neighbor,
+} from './exercises';
 import { bookFrame, dialogueCue, readingCues, retellingChecks, rowNote } from './guidance';
 
 const labels = ['观察原文', '回想关键词', '还原句子', '试着转述', '本次记录'];
@@ -66,15 +72,14 @@ export function BookPractice({
   const heading = useRef<HTMLHeadingElement>(null);
   const line = quote(page.text, item.line);
   const spans = useMemo(() => subjectWords(line), [line]);
-  const requested = focusWord(line);
-  const [focus, setFocus] = useState(
-    () =>
-      record?.focus ??
-      Math.max(
-        0,
-        spans.findIndex((s) => s.start === requested.start),
-      ),
-  );
+  const [focus, setFocus] = useState(() => {
+    if (record) return record.focus;
+    const requested = recommendedFocus(pool, line);
+    return Math.max(
+      0,
+      spans.findIndex((s) => s.start === requested.start),
+    );
+  });
   const target = quote(line, spans[focus]);
   const cues = useMemo(() => readingCues(line), [line]);
   const turn = useMemo(() => dialogueCue(page.text, item.line), [page.text, item.line]);
@@ -123,7 +128,10 @@ export function BookPractice({
       const peer = peers.find((p) => sameQuote(typed, p.term));
       notify(
         peer
-          ? '这个词在第 ' + peer.page + ' 页的另一句里。请按刚读过的原句再试。'
+          ? '这个词在第 ' +
+              peer.page +
+              (peer.line === peer.term ? ' 页的另一条词目里。' : ' 页的另一句里。') +
+              '请按刚读过的原文再试。'
           : '和校对稿的写法不同。检查词尾、缩写或单复数，可以查看提示。',
       );
     }
@@ -508,8 +516,16 @@ export function BookPractice({
                 {peers.map((w) => (
                   <p key={w.term}>
                     第 {w.page} 页 · <strong lang="en">{w.term}</strong>
-                    <br />
-                    {w.line}
+                    {w.line === w.term ? (
+                      w.note ? (
+                        <> · {w.note}</>
+                      ) : null
+                    ) : (
+                      <>
+                        <br />
+                        <span lang="en">{w.line}</span>
+                      </>
+                    )}
                   </p>
                 ))}
               </details>

@@ -15,7 +15,14 @@ import {
   type Course,
   type SourcePage,
 } from './course';
-import { bookPool, firstDifference, nearbyWords, references, scrambled } from './exercises';
+import {
+  bookPool,
+  firstDifference,
+  recommendedFocus,
+  nearbyWords,
+  references,
+  scrambled,
+} from './exercises';
 import { bookFrame, dialogueCue, readingCues, retellingChecks, rowNote } from './guidance';
 import { importBook, parseCourse } from './library';
 import { suspicious } from './ProofWarnings';
@@ -323,6 +330,100 @@ describe('proofreading and original-only lessons', () => {
         2,
       ),
     ).toHaveLength(1);
+  });
+  it('prioritizes the changing detail and compares minutes with minutes and platforms with platforms', () => {
+    const lines = [
+      'The train leaves at five.',
+      'The bus leaves at six.',
+      'The ferry leaves at seven.',
+      'It leaves at eight fifteen.',
+      'It will leave at eight fifty instead.',
+      'Please wait on platform three.',
+      'Wait on platform four.',
+    ];
+    const p = page(lines.join('\n'));
+    const pool = bookPool([p], studyItems([p]));
+    expect(lines.map((line) => quote(line, recommendedFocus(pool, line)))).toEqual([
+      'train',
+      'bus',
+      'ferry',
+      'fifteen',
+      'fifty',
+      'three',
+      'four',
+    ]);
+    expect(readingCues(lines[4])[0].excerpt).toBe('at eight fifty');
+    expect(nearbyWords(pool, 'fifty', lines[4], 1).map((w) => w.term)).toEqual(['fifteen']);
+    expect(nearbyWords(pool, 'three', lines[5], 1).map((w) => w.term)).toEqual(['four']);
+    const lone = 'It leaves at eight fifteen.';
+    expect(quote(lone, recommendedFocus([], lone))).toBe('fifteen');
+  });
+  it('uses other glossary rows and sentence positions instead of arbitrary similar spellings', () => {
+    const p = page(
+      [
+        'Vocabulary',
+        'platform 站台',
+        'station 车站',
+        'ticket 车票',
+        'train 火车',
+        'bus 公共汽车',
+        'ferry 渡轮',
+        'The train leaves at five.',
+        'The bus leaves at six.',
+        'The ferry leaves at seven.',
+        'Please wait on platform four.',
+        'We need to buy a ticket.',
+        'You can still use the original ticket.',
+      ].join('\n'),
+    );
+    const pool = bookPool([p], studyItems([p]));
+    for (const target of ['platform', 'bus', 'train', 'ferry']) {
+      const choices = nearbyWords(pool, target, target, 1);
+      expect(choices).toHaveLength(2);
+      expect(
+        choices.every((x) =>
+          ['station', 'platform', 'ticket', 'train', 'bus', 'ferry'].includes(x.term),
+        ),
+      ).toBe(true);
+    }
+    expect(
+      nearbyWords(pool, 'bus', 'bus', 1)
+        .map((x) => x.term)
+        .sort(),
+    ).toEqual(['ferry', 'train']);
+    expect(
+      nearbyWords(pool, 'platform', 'Please wait on platform four.', 1).map((x) => x.term),
+    ).not.toContain('Please');
+    expect(
+      nearbyWords(pool, 'leaves', 'The ferry leaves at seven.', 1).map((x) => x.term),
+    ).not.toContain('platform');
+    expect(
+      nearbyWords(pool, 'buy', 'We need to buy a ticket.', 1).map((x) => x.term),
+    ).not.toContain('bus');
+    const isolated = page('Only this.\nPlease sit down.\nThe train leaves at noon.');
+    expect(
+      nearbyWords(
+        bookPool([isolated], studyItems([isolated])),
+        'train',
+        'The train leaves at noon.',
+        1,
+      ),
+    ).toEqual([]);
+  });
+  it('uses printed part-of-speech labels, including after pronunciation, when choosing peers', () => {
+    const p = page(
+      'Vocabulary\nticket /ˈtɪkɪt/ n. 车票\nvisit v. 参观\nstation n. 车站\nquiet adj. 安静的\nbuy vt. 买\ntrain n. 火车',
+    );
+    const pool = bookPool([p], studyItems([p]));
+    expect(
+      nearbyWords(pool, 'ticket', 'ticket', 1)
+        .map((x) => x.term)
+        .sort(),
+    ).toEqual(['station', 'train']);
+    const verbs = nearbyWords(pool, 'visit', 'visit', 1);
+    expect(verbs.map((x) => x.term)).toEqual(['buy']);
+    expect(verbs[0].note).toBe('买');
+    expect(nearbyWords(pool, 'quiet', 'quiet', 1)).toEqual([]);
   });
   it('shows only verbatim same-word examples and bilingual notes from this book', () => {
     const pages = [
