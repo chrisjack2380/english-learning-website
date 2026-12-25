@@ -123,16 +123,37 @@ test('applied word recall hides the heading and task, then compares one changed 
     { key: STORAGE_KEY, state },
   );
   await page.goto('./');
+  // Simulate immediate keyboard or assistive focus on the newly mounted field,
+  // before delayed step announcements can run. No pause or timed retry.
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      const field = document.querySelector<HTMLInputElement>('.recall-field input');
+      if (!field) return;
+      observer.disconnect();
+      field.focus({ preventScroll: true });
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
   await openAppliedTerm(page, 'get into');
   const click = (name: string) => page.getByRole('button', { name, exact: true }).click();
   const input = page.getByLabel('情境回忆作答');
   await expect(input).toBeVisible();
   expect(await page.locator('body').innerText()).not.toMatch(/gett?ing into|get into/i);
   await expect(page.getByText('当前场景的表达分析与完整情境')).toHaveCount(0);
-  for (const term of stageRecallTerms(stage)) {
+  await expect(input).toBeFocused();
+  const terms = stageRecallTerms(stage);
+  for (const [index, term] of terms.entries()) {
+    await expect(input).toHaveValue('');
     await input.fill(term);
+    await expect(input).toHaveValue(term);
     await input.press('Enter');
+    if (index < terms.length - 1) {
+      await expect(page.locator('.journey-lesson')).toContainText(
+        `情境回忆 ${index + 2} / ${terms.length}`,
+      );
+    }
   }
+  await expect(input).toHaveCount(0);
   await click(stage.listening.answer);
   await click('检查听力');
   await expect(page.getByLabel('情境填空')).toHaveValue('');

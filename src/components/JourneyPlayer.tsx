@@ -375,13 +375,16 @@ export function JourneyPlayer({
   }, [index, p.phase]);
   useEffect(() => {
     if (isTransfer) return;
-    const current = p.phase === 0 ? environment.current : lesson.current;
-    const heading = current?.querySelector('h2');
+    const target = p.phase === 0 ? environment.current : lesson.current;
+    // A resumed exercise can paint and receive focus before this effect runs.
+    // Preserve active input and let the browser keep the caret in view.
+    const active = document.activeElement;
+    if (active?.matches('input, textarea, select') && target?.contains(active)) return;
+    const heading = target?.querySelector('h2');
     if (heading) {
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
     }
-    const target = p.phase === 0 ? environment.current : lesson.current;
     if (target && window.matchMedia('(max-width: 760px)').matches && p.phase !== 0) {
       target.scrollIntoView({ block: 'start', behavior: 'instant' });
     } else if (p.phase === 0) {
