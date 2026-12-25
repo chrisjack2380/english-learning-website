@@ -299,6 +299,7 @@ test('backup export/import, goal changes, and invalid backup rejection', async (
     .setInputFiles({ name: 'bad.json', mimeType: 'application/json', buffer: Buffer.from('{bad') });
   await expect(page.getByText(/无法导入/)).toBeVisible();
   const backup = await page.evaluate(() => localStorage.getItem('little-by-little:v1')!);
+  page.once('dialog', (dialog) => dialog.accept());
   await page.locator('input[type=file]').setInputFiles({
     name: 'backup.json',
     mimeType: 'application/json',

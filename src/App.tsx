@@ -83,6 +83,7 @@ const CommunicationPlayer = deferredPage(
   () => import('./components/CommunicationPlayer'),
   'CommunicationPlayer',
 );
+const storageConflict = '另一页面已更改本地记录。这里已暂停保存，请导出当前学习备份后刷新页面。';
 export default function App() {
   const [initial] = useState(loadProgress);
   const storage = useRef({ ...initial });
@@ -122,17 +123,16 @@ export default function App() {
   const [showHelp, setShowHelp] = useState(false);
   const main = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (state === initial.state) return;
+    if (state === storage.current.state) return;
     const result = saveProgress(state, storage.current);
     if (result === 'saved') setStorageIssue('');
-    if (result === 'changed')
-      setStorageIssue('另一页面已更改本地记录。这里已暂停保存，请导出当前学习备份后刷新页面。');
+    if (result === 'changed') setStorageIssue(storageConflict);
     if (result === 'unavailable') {
       setStorageIssue(
         '浏览器未能保存数据。当前会话仍可学习，请到设置中导出备份；刷新后可能丢失进度。',
       );
     }
-  }, [state, initial]);
+  }, [state]);
   const learningActive = Boolean(
     (lessonId ||
       sceneId ||
@@ -230,44 +230,82 @@ export default function App() {
     );
     setNotice('学习记录已导出。请妥善保管备份文件。');
   }
-  async function importData(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    try {
-      if (f.size > 2000000) throw new Error('备份文件过大');
-      const imported = parseState(await f.text());
-      if (storage.current.protected) {
-        if (
-          !window.confirm('导入会替换本机原记录和临时学习进度。请先保存需要的记录。确认替换吗？')
-        ) {
-          e.target.value = '';
-          return;
-        }
-        storage.current = { ...loadProgress(), protected: false };
+  // Imports and resets must finish writing before replacing the visible
+  // session or discarding its temporary drafts. Always compare against the
+  // original snapshot, even when the learner has confirmed a replacement.
+  function replaceProgress(next: LearningState) {
+    const candidate = { ...storage.current, state: next, protected: false };
+    const result = saveProgress(next, candidate);
+    if (result !== 'saved') {
+      if (result === 'changed') {
+        storage.current.protected = true;
+        setStorageIssue(storageConflict);
       }
-      clearCommunicationDrafts();
-      setState(imported);
-      setNotice('备份已导入，学习进度已恢复。');
-    } catch {
-      setNotice('无法导入：文件不是有效的一步英语备份，现有数据未改变。');
+      setNotice(
+        result === 'changed'
+          ? '没有替换本机记录，当前学习内容和草稿已保留。'
+          : '未能写入本机记录。当前学习内容和草稿已保留，请检查浏览器存储空间和权限后重试。',
+      );
+      return false;
     }
-    e.target.value = '';
+    storage.current = candidate;
+    clearCommunicationDrafts();
+    setStorageIssue('');
+    setState(next);
+    return true;
+  }
+  async function importData(e: React.ChangeEvent<HTMLInputElement>) {
+    const input = e.currentTarget;
+    const file = input.files?.[0];
+    if (!file) return;
+    const original = storage.current.raw;
+    setNotice('');
+    try {
+      if (file.size > 24 * 1024 * 1024) {
+        setNotice('无法导入超过 24 MiB 的学习备份，现有数据未改变。');
+        return;
+      }
+      const raw = await file.text();
+      if (!input.isConnected || input.files?.[0] !== file) return;
+      const imported = parseState(raw);
+      if (storage.current.raw !== original) {
+        setNotice('读取备份期间学习记录有更新。请先导出当前进度，再选择要导入的文件。');
+        return;
+      }
+      if (
+        !window.confirm(
+          '导入会替换本机学习记录和临时学习进度，并清除临时对话草稿。请先导出需要的记录。确认替换吗？',
+        )
+      )
+        return;
+      if (replaceProgress(imported)) setNotice('备份已导入，学习进度已恢复。');
+    } catch {
+      if (input.isConnected && input.files?.[0] === file)
+        setNotice('无法导入。请选择可读取的一步英语学习备份，现有数据未改变。');
+    } finally {
+      if (input.files?.[0] === file) input.value = '';
+    }
   }
   const recovery = storageIssue && (
     <div className="notice warning" role="alert">
       <div>
         <p>{storageIssue}</p>
-        {storage.current.protected && initial.protected && initial.raw !== null && (
-          <>
-            <p>原始文件未经校验，可能包含私人信息，仅供本机修复。请勿上传或分享。</p>
-            <button
-              className="button ghost"
-              onClick={() => download(initial.raw!, `local-recovery-${dayKey()}.txt`, 'text/plain')}
-            >
-              导出原始记录
-            </button>
-          </>
-        )}
+        {storage.current.protected &&
+          initial.protected &&
+          initial.raw !== null &&
+          storage.current.raw === initial.raw && (
+            <>
+              <p>原始文件未经校验，可能包含私人信息，仅供本机修复。请勿上传或分享。</p>
+              <button
+                className="button ghost"
+                onClick={() =>
+                  download(initial.raw!, `local-recovery-${dayKey()}.txt`, 'text/plain')
+                }
+              >
+                导出原始记录
+              </button>
+            </>
+          )}
         {!state.profile && (
           <label className="button ghost">
             导入学习备份
@@ -586,13 +624,7 @@ export default function App() {
                               : '确定清空本浏览器的学习记录吗？请先导出备份。不会删除本机书架和个人模型配置。',
                           )
                         ) {
-                          setLessonId(null);
-                          setSceneId(null);
-                          setJourneyId(null);
-                          setPage('home');
-                          storage.current = { ...loadProgress(), protected: false };
-                          clearCommunicationDrafts();
-                          setState(freshState());
+                          if (replaceProgress(freshState())) navigate('home');
                         }
                       }}
                     />
