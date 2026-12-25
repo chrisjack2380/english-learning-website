@@ -9,6 +9,12 @@ export type StageAttempt = {
   outputText?: string;
   outputHinted?: boolean;
   outputDue?: number;
+  outputPractice?: {
+    hint: boolean;
+    text?: string;
+    result?: 'reviewed' | 'self' | 'supported' | 'retry';
+    at?: number;
+  };
   transfer?: { text: string; hint: number; checked: boolean };
   transferActive?: boolean;
   hinted?: string[];
@@ -56,7 +62,12 @@ export function patchStage(
 ): StageProgress {
   const attempt: StageAttempt = { ...stageAttempt(record), learningVersion: 2, ...patch, at: now };
   if (patch.completed) {
-    if (attempt.outputMode === 'self-checked') attempt.outputDue = patch.outputDue ?? now + 600000;
+    if (
+      attempt.outputMode === 'self-checked' ||
+      attempt.outputMode === 'supported' ||
+      attempt.outputHinted
+    )
+      attempt.outputDue = patch.outputDue ?? now + 600000;
     else delete attempt.outputDue;
   }
   if (!record?.replay) return attempt;
@@ -75,6 +86,58 @@ export function isStageUnlocked(
   return (
     !!journey.stages[index] && journey.stages.slice(0, index).every((s) => stages[s.id]?.completed)
   );
+}
+export function dueResponses(records: JourneyRecords = {}, now = Date.now()) {
+  return [...lifeJourneys, officeLab]
+    .flatMap((journey) =>
+      journey.stages.flatMap((stage, index) => {
+        const stages = records[journey.id]?.stages;
+        const saved = stages?.[stage.id];
+        if (!saved || !isStageUnlocked(journey, stages, index)) return [];
+        const attempt = stageAttempt(saved);
+        return attempt.completed && attempt.outputDue !== undefined && attempt.outputDue <= now
+          ? [{ journey, stage, attempt, due: attempt.outputDue }]
+          : [];
+      }),
+    )
+    .sort((a, b) => a.due - b.due);
+}
+export function practiceResponse(
+  records: JourneyRecords,
+  journeyId: string,
+  stageId: string,
+  action: 'hint' | 'reviewed' | 'self' | 'retry',
+  text = '',
+  now = Date.now(),
+  firstSelfCheck = false,
+): JourneyRecords {
+  const progress = records[journeyId];
+  const saved = progress?.stages[stageId];
+  if (!saved) return records;
+  const attempt = stageAttempt(saved);
+  if (!attempt.completed || attempt.outputDue === undefined || attempt.outputDue > now)
+    return records;
+  const hint =
+    action === 'hint' || (!!attempt.outputPractice?.hint && !(firstSelfCheck && action === 'self'));
+  const result =
+    action === 'hint' ? undefined : action === 'retry' ? 'retry' : hint ? 'supported' : action;
+  const next = patchStage(
+    saved,
+    action === 'hint'
+      ? {
+          outputPractice: { ...attempt.outputPractice, hint: true },
+        }
+      : {
+          outputDue:
+            result === 'reviewed' ? undefined : now + (result === 'self' ? 86400000 : 600000),
+          outputPractice: { hint: false, at: now, result, text: text.slice(0, 1500) },
+        },
+    now,
+  );
+  return {
+    ...records,
+    [journeyId]: { ...progress, stages: { ...progress.stages, [stageId]: next } },
+  };
 }
 export function parseJourneys(value: unknown, known: (id: string) => boolean): JourneyRecords {
   if (
@@ -145,6 +208,18 @@ export function parseJourneys(value: unknown, known: (id: string) => boolean): J
         (typeof p.outputText !== 'string' || p.outputText.length > 1500)
       )
         throw new Error('表达记录无效');
+      const practice = p.outputPractice;
+      if (
+        practice !== undefined &&
+        (!practice ||
+          typeof practice.hint !== 'boolean' ||
+          (practice.text !== undefined &&
+            (typeof practice.text !== 'string' || practice.text.length > 1500)) ||
+          (practice.result !== undefined &&
+            !['self', 'supported', 'reviewed', 'retry'].includes(practice.result)) ||
+          (practice.at !== undefined && !finite(practice.at)))
+      )
+        throw new Error('表达复习记录无效');
       if (
         (p.outputHinted !== undefined && typeof p.outputHinted !== 'boolean') ||
         (p.outputDue !== undefined && !finite(p.outputDue)) ||
@@ -192,6 +267,16 @@ export function parseJourneys(value: unknown, known: (id: string) => boolean): J
         ...(p.outputText !== undefined ? { outputText: p.outputText } : {}),
         ...(p.outputHinted !== undefined ? { outputHinted: p.outputHinted } : {}),
         ...(p.outputDue !== undefined ? { outputDue: p.outputDue } : {}),
+        ...(practice
+          ? {
+              outputPractice: {
+                hint: practice.hint,
+                text: practice.text,
+                result: practice.result,
+                at: practice.at,
+              },
+            }
+          : {}),
         ...(p.transferActive !== undefined ? { transferActive: p.transferActive } : {}),
         ...(p.transfer
           ? {

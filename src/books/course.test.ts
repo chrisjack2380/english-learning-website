@@ -1,0 +1,289 @@
+import { describe, it, expect } from 'vitest';
+import {
+  chunksOf,
+  correctPage,
+  focusWord,
+  gapText,
+  nextEvidence,
+  pendingSection,
+  quote,
+  sameQuote,
+  sectionsFor,
+  studyItems,
+  subjectWords,
+  type Course,
+  type SourcePage,
+} from './course';
+import { bookPool, firstDifference, nearbyWords, references, scrambled } from './exercises';
+import { bookFrame, dialogueCue, readingCues, retellingChecks } from './guidance';
+import { importBook, parseCourse } from './library';
+import { suspicious } from './ProofWarnings';
+import { validateProof } from './proof';
+import { layoutText, needsScan, pageRange, readyPages, textSource } from './source';
+const page = (text: string, number = 1): SourcePage => ({ number, text, kind: 'text' });
+const train = page(
+  'Unit 1 · A new day\nMia: When does the train leave?\nBen: It leaves at 6 p.m. today.\n火车今天下午六点开。\nA. Monday\nB. Friday\nAnswers: 1. B\nChoose the correct answer.\nI ____ at six.',
+);
+const next = page(
+  'I paid $4.50 today. Mr. Ford is here.\nPlease bring the\nblue bag.\nexit 出口\nplatform 站台',
+  3,
+);
+function makeBook(pages = [train, next]): Course {
+  const items = studyItems(pages);
+  return {
+    id: 'course-1',
+    version: 1,
+    title: 'Example',
+    pages,
+    updated: 1,
+    current: items[0].id,
+    records: Object.fromEntries(
+      items.map((i) => [i.id, nextEvidence({ focus: 0 }, 'original', 10)]),
+    ),
+  };
+}
+const lines = (p: SourcePage) => studyItems([p]).map((i) => quote(p.text, i.line));
+
+describe('proofreading and original-only lessons', () => {
+  it('restores only a validated draft for the same original and ordered page range', async () => {
+    const first = textSource('test', 'Hello.\n---\nGoodbye.');
+    const same = textSource('renamed', 'Hello.\n---\nGoodbye.');
+    const other = textSource('test', 'Hello.\n---\nGoodbye!');
+    const source = await first.identity();
+    expect(source).toBe(await same.identity());
+    expect(source).not.toBe(await other.identity());
+    const data = {
+      type: 'little-by-little-proof',
+      version: 1,
+      source,
+      pages: [
+        { ...train, state: 'accepted', image: 'ignored' },
+        { number: 2, kind: 'scan', text: '', state: 'waiting', angle: 90 },
+      ],
+      index: 1,
+      language: 'eng',
+      title: 'draft',
+      force: false,
+    };
+    expect(validateProof(data, source, 2).pages[0]).not.toHaveProperty('image');
+    expect(() => validateProof(data, 'wrong', 2)).toThrow('不属于');
+    for (const edit of [
+      { state: 'finished' },
+      { number: 7 },
+      { number: 2 },
+      { angle: 45 },
+      { text: '' },
+    ]) {
+      expect(() =>
+        validateProof(
+          { ...data, pages: [{ ...data.pages[0], ...edit }, data.pages[1]] },
+          source,
+          2,
+        ),
+      ).toThrow();
+    }
+  });
+  it('distinguishes text, image and mixed pages, preserving coordinates and hard breaks', async () => {
+    const cell = (str: string, x: number, y: number, width: number, hasEOL = false) => ({
+      str,
+      transform: [1, 0, 0, 1, x, y],
+      width,
+      height: 11,
+      hasEOL,
+    });
+    expect(
+      layoutText([
+        cell('Do', 0, 70, 12),
+        cell("n't", 12, 70, 9),
+        cell('stop.', 26, 70, 15),
+        cell('Wait.', 0, 55, 22, true),
+        cell('Here.', 0, 55, 8),
+      ]),
+    ).toBe("Don't stop.\nWait.\nHere.");
+    for (const t of [train.text, 'exit 出口', 'Go.', 'A new day']) expect(needsScan(t)).toBe(false);
+    for (const t of ['Unit 3', 'Page 18', 'Chapter IV']) expect(needsScan(t)).toBe(true);
+    const long = textSource('long', 'A'.repeat(2600) + '. ' + 'working '.repeat(150));
+    expect(await long.text(1)).toMatch(/\.$/);
+    for (const t of ['', '12', 'abc�def', '第十二章']) expect(needsScan(t)).toBe(true);
+    const plain = textSource('Example', 'Text one.\n---\r\nTwo.\fThree.');
+    expect(plain.count).toBe(3);
+    expect((await plain.text(2)).trim()).toBe('Two.');
+    expect(() => textSource('x', ' ')).toThrow();
+    expect(() => textSource('x', '\uFFFD')).toThrow();
+    expect(pageRange(3, 5, 6)).toEqual([3, 4, 5]);
+    for (const n of [
+      [0, 1],
+      [1, 0],
+      [1, 1001],
+      [1.5, 4],
+      [2, 3000],
+    ])
+      expect(pageRange(n[0], n[1], 2000)).toEqual([]);
+    for (const state of ['check', 'waiting'] as const)
+      expect(
+        readyPages([
+          { ...train, state },
+          { ...next, state: 'accepted' },
+        ]),
+      ).toEqual([]);
+    expect(
+      readyPages([
+        { ...train, state: 'excluded' },
+        { ...next, state: 'accepted' },
+      ]),
+    ).toEqual([next]);
+    expect(readyPages([{ ...train, text: '', state: 'accepted' }])).toEqual([]);
+    expect(readyPages([{ ...next, text: 'x'.repeat(40001), state: 'accepted' }])).toEqual([]);
+  });
+  it('keeps exact unambiguous English spans, not answers, speaker labels, instructions or placeholders', () => {
+    expect(lines(train)).toEqual(['When does the train leave?', 'It leaves at 6 p.m. today.']);
+    expect(lines(next)).toEqual([
+      'I paid $4.50 today.',
+      'Mr. Ford is here.',
+      'Please bring the\nblue bag.',
+      'exit',
+      'platform',
+    ]);
+    expect(
+      lines(
+        page(
+          'Mia：When can you come?\nBen：At eight fifteen.\n| like coffee.\nI can’t see the sign.',
+        ),
+      ),
+    ).toEqual(['When can you come?', 'At eight fifteen.', 'I can’t see the sign.']);
+    expect(
+      lines(
+        page(
+          '第一章\n请读这段话。\nAnswers: a. yes\nB) Thursday\n1. Choose the best answer.\nA. 10:15\nB. 10:50',
+        ),
+      ),
+    ).toEqual([]);
+    expect(lines(page('morning\nplatform\nstation'))).toEqual(['morning', 'platform', 'station']);
+    expect(suspicious('ab\n| need fr0m train.')).toEqual([
+      expect.objectContaining({ at: 3, value: '|' }),
+      expect.objectContaining({ at: 10, value: 'fr0m' }),
+    ]);
+    const pages = [
+      train,
+      next,
+      page(
+        'Unit 2\n' + Array.from({ length: 15 }, (_, n) => 'Here is example ' + n + '.').join(' '),
+        4,
+      ),
+    ];
+    const items = studyItems(pages);
+    expect(new Set(items.map((i) => i.id)).size).toBe(items.length);
+    expect(items.filter((i) => i.page === 3).every((i) => i.heading.startsWith('Unit 1'))).toBe(
+      true,
+    );
+    expect(items.filter((i) => i.page === 4)).toHaveLength(15);
+    for (const block of sectionsFor(pages)) {
+      const p = pages.find((p) => p.number === block.page)!;
+      expect(block.quotes.length).toBeLessThanOrEqual(4);
+      for (const s of block.quotes) expect(quote(p.text, block)).toContain(quote(p.text, s));
+    }
+  });
+  it('shows only verbatim same-word examples and bilingual notes from this book', () => {
+    const pages = [
+      page('Take the train.\nTraining is fun.'),
+      page('Train 火车\nA train leaves.\nA train leaves.\nTrains leave.', 5),
+    ];
+    const items = studyItems(pages);
+    const refs = references(pages, 'train', items[0]);
+    expect(refs.map((m) => m.before + m.word + m.after)).toEqual(['Train 火车', 'A train leaves.']);
+    expect(refs.every((r) => r.page === 5)).toBe(true);
+    expect(references(pages, 'train', items.find((i) => i.page === 5)!)[1].after).toContain('火车');
+    expect(references(pages, 'plane', items[0])).toEqual([]);
+  });
+  it('uses only verified words, hides repetitions and retains case, punctuation and numbers in the source', () => {
+    const line = 'Wait, wait by the train at 6:15.';
+    expect(gapText(line, subjectWords(line)[0])).toBe('______, ______ by the train at 6:15.');
+    expect(quote(line, focusWord(line))).toBe('train');
+    const pool = bookPool([train, next], studyItems([train, next]));
+    const peers = nearbyWords(pool, 'train', line, 1);
+    expect(peers).toHaveLength(2);
+    for (const p of peers) {
+      expect(p.line).toContain(p.term);
+      expect([train, next].find((i) => i.number === p.page)?.text).toContain(p.line);
+      expect(subjectWords(line).map((s) => quote(line, s).toLowerCase())).not.toContain(
+        p.term.toLowerCase(),
+      );
+    }
+    expect(nearbyWords([], 'train', line, 1)).toEqual([]);
+    expect(sameQuote("It isn't\n open!", 'It isn’t open.')).toBe(true);
+    for (const wrong of ['It is open.', "It isn't open now.", 'It isnt open.'])
+      expect(sameQuote(wrong, "It isn't open.")).toBe(false);
+    expect(sameQuote('Meet at 6:51.', 'Meet at 6:15.')).toBe(false);
+    expect(firstDifference('Meet at 6:51.', 'Meet at 6:15.')).toBe(4);
+    const chunks = chunksOf(line);
+    expect(chunks.join(' ')).toBe(line);
+    const shuffled = scrambled(chunks, 'sample');
+    expect(shuffled.map((i) => chunks[i])).not.toEqual(chunks);
+    expect([...shuffled].sort()).toEqual(chunks.map((_, i) => i));
+  });
+  it('coaches on literal cues and explicit dialogue turns without grading a paraphrase', () => {
+    const item = studyItems([train])[1];
+    expect(dialogueCue(train.text, item.line)).toEqual({
+      role: 'Ben',
+      question: 'Mia: When does the train leave?',
+    });
+    expect(dialogueCue(next.text, studyItems([next])[0].line)).toBeUndefined();
+    const line = 'We might not leave until 6:15.';
+    const clues = readingCues(line);
+    expect(clues.map((c) => c.label)).toEqual(['否定与范围', '条件与边界', '语气']);
+    for (const c of clues) expect(line).toContain(c.excerpt);
+    expect(readingCues('It leaves at eight fifteen.')[0].excerpt).toBe('at eight fifteen');
+    expect(bookFrame('We can leave now.', { start: 7, end: 12 })).toBe('We ___ leave ___.');
+    expect(bookFrame('Go!', { start: 0, end: 2 })).toBeUndefined();
+    expect(retellingChecks(line, 'We depart at 6:50.')).toHaveLength(2);
+    expect(retellingChecks(line, '')).toEqual([]);
+    expect(retellingChecks('It leaves at eight fifteen.', 'At eight fifty.')[0]).toContain('数字');
+    expect(retellingChecks('From 2 to 3.', 'From 3 to 2.')[0]).toContain('顺序');
+    expect(retellingChecks('Take two tickets.', 'Could I have TWO tickets?')).toEqual([]);
+    expect(retellingChecks('Not on Tuesday.', 'I can’t go then.')).toEqual([]);
+  });
+  it('protects progress, keeps a short review due, and only transfers unique identical quotations on correction', () => {
+    const helped = nextEvidence({ focus: 1, pending: true }, 'self', 5);
+    expect(helped).toMatchObject({ result: 'supported', interval: 0, retold: true, next: 600005 });
+    const early = nextEvidence(helped, 'original', 100);
+    expect(early).toMatchObject({ next: 600005, interval: 0 });
+    let e = early;
+    for (const interval of [1, 3, 7, 14, 14]) {
+      e = nextEvidence(e, 'original', e.next);
+      expect(e.interval).toBe(interval);
+    }
+    expect(nextEvidence(e, 'again', e.next).interval).toBe(0);
+    const raw = page('Hello. Today we leave. Yes. Yes.');
+    const c = makeBook([raw, next]);
+    const fixed = correctPage(c, 1, 'Goodbye. Today we leave. Yes.');
+    expect(Object.keys(fixed.records).length).toBe(lines(next).length + 1);
+    const all = studyItems(fixed.pages);
+    expect(fixed.records[all[1].id]).toEqual(c.records[studyItems(c.pages)[1].id]);
+    expect(pendingSection(fixed, all, 11).recommended).toBe(all[0]);
+    expect(pendingSection(fixed, all, 100000000).due).toHaveLength(lines(next).length + 1);
+    expect(() => correctPage(c, 1, '')).toThrow();
+    expect(() => correctPage(makeBook([train]), 1, '目录')).toThrow();
+  });
+  it('validates the isolated backup and discards unknown fields and orphaned progress', () => {
+    const c = makeBook();
+    const imported = importBook({
+      type: 'little-by-little-book',
+      course: { ...c, raw: 'ignored', pages: [{ ...train, image: 'ignored' }, next] },
+    });
+    expect(imported.id).not.toEqual(c.id);
+    expect(imported.pages).toEqual(c.pages);
+    expect(imported.records).toEqual(c.records);
+    expect(imported).not.toHaveProperty('raw');
+    expect(() => importBook({ course: c })).toThrow();
+    for (const change of [
+      { version: 2 },
+      { current: 'unknown' },
+      { pages: [train, train] },
+      { records: { missing: { focus: 1 } } },
+      { records: { [c.current]: { focus: 888 } } },
+      { records: { [c.current]: { focus: 0, interval: 5 } } },
+      { pages: [{ ...train, confidence: 140 }] },
+    ])
+      expect(() => parseCourse({ ...c, ...change })).toThrow();
+  });
+});

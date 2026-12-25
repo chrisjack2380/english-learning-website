@@ -155,10 +155,7 @@ test('C1 guided practice uses an actual meeting task and distinguishes four-turn
   await page.getByRole('button', { name: '开始情境回忆' }).click();
   await expect(page.getByRole('button', { name: '试试 C1 四轮挑战' })).toBeVisible();
   for (const term of stageRecallTerms(stage)) {
-    await page
-      .getByRole('group', { name: '情境回忆选项' })
-      .getByRole('button', { name: term, exact: true })
-      .click();
+    await page.getByLabel('情境回忆作答').fill(term);
     await page.getByRole('button', { name: '理解并继续' }).click();
   }
   await page

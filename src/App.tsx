@@ -6,10 +6,11 @@ import { TeachingProvider } from './components/TeachingContext';
 import { JourneyPlayer } from './components/JourneyPlayer';
 import { lifeJourneys } from './life-content';
 import { officeLab } from './office-lab';
-import { journeyPlan } from './journey-learning';
+import { journeyPlan, dueResponses } from './journey-learning';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   BookOpen,
+  LibraryBig,
   ChevronRight,
   CircleHelp,
   Compass,
@@ -50,15 +51,19 @@ import { PathPage } from './pages/Path';
 import { ProgressPage } from './pages/Progress';
 import { SettingsPage } from './pages/Settings';
 const navigation = [
-  { id: 'home', label: '今日学习', icon: Home },
-  { id: 'path', label: '学习路径', icon: BookOpen },
-  { id: 'knowledge', label: '知识与词库', icon: BookOpen },
-  { id: 'explore', label: '场景探索', icon: Compass },
-  { id: 'review', label: '温故知新', icon: RotateCcw },
-  { id: 'progress', label: '学习记录', icon: TrendingUp },
+  { id: 'home', label: '今日学习', short: '今日', icon: Home },
+  { id: 'path', label: '学习路径', short: '路径', icon: BookOpen },
+  { id: 'knowledge', label: '知识与词库', short: '词库', icon: BookOpen },
+  { id: 'books', label: '书本课程', short: '书本', icon: LibraryBig },
+  { id: 'explore', label: '场景探索', short: '场景', icon: Compass },
+  { id: 'review', label: '温故知新', short: '复习', icon: RotateCcw },
+  { id: 'progress', label: '学习记录', short: '记录', icon: TrendingUp },
 ] as const;
 const KnowledgePage = deferredPage('知识与词库', async () => ({
   default: (await import('./pages/Knowledge')).KnowledgePage,
+}));
+const BooksPage = deferredPage('书本课程', async () => ({
+  default: (await import('./pages/Books')).BooksPage,
 }));
 const ExplorePage = deferredPage('场景探索', async () => ({
   default: (await import('./pages/Explore')).ExplorePage,
@@ -76,6 +81,7 @@ export default function App() {
       : '',
   );
   const [page, setPage] = useState<Page>('home');
+  const [bookDraft, setBookDraft] = useState(false);
   const [lessonId, setLessonId] = useState<string | null>(null);
   const [sceneId, setSceneId] = useState<SceneId | null>(null);
   const [journeyId, setJourneyId] = useState<string | null>(null);
@@ -116,7 +122,12 @@ export default function App() {
     }
   }, [state, initial]);
   const learningActive = Boolean(
-    (lessonId || sceneId || journeyId || page === 'review' || page === 'knowledge') &&
+    (lessonId ||
+      sceneId ||
+      journeyId ||
+      page === 'review' ||
+      page === 'knowledge' ||
+      page === 'books') &&
     state.profile,
   );
   useEffect(() => {
@@ -155,9 +166,13 @@ export default function App() {
   const current = nextLesson(state);
   const due = dueLessons(state);
   const wordDue = dueWordIds(state.knowledge);
-  const totalDue = due.length + wordDue.length;
+  const totalDue = due.length + wordDue.length + dueResponses(state.journeys).length;
   const lesson = lessons.find((l) => l.id === lessonId);
   function navigate(to: Page) {
+    if (page === 'books' && to !== 'books') {
+      if (bookDraft && !window.confirm('当前书稿或进度尚未保存。确定离开书本课程吗？')) return;
+      setBookDraft(false);
+    }
     setJourneyId(null);
     setPage(to);
     setLessonId(null);
@@ -298,7 +313,10 @@ export default function App() {
                   onClick={() => navigate(n.id)}
                 >
                   <n.icon size={20} />
-                  <span>{n.label}</span>
+                  <span className="nav-label">{n.label}</span>
+                  <span className="nav-short" aria-hidden="true">
+                    {n.short}
+                  </span>
                   {n.id === 'review' && totalDue > 0 && <b>{totalDue}</b>}
                 </button>
               ))}
@@ -352,7 +370,11 @@ export default function App() {
               <div className="topbar-right">
                 <span className="local-label">
                   <span />
-                  {storageIssue ? '本地记录未能保存' : '本地记录已保存'}
+                  {storageIssue
+                    ? '本地记录未能保存'
+                    : page === 'books'
+                      ? '书本单独保存'
+                      : '本地记录已保存'}
                 </span>
                 <button
                   className="icon-button"
@@ -375,7 +397,7 @@ export default function App() {
                 <div>
                   <strong>一步英语如何帮助你？</strong>
                   <p>
-                    首页安排一个生活阶段：观察、学词、理解、听力、模仿和简单回应。高级自由表达可选。数据只保存在当前浏览器，可导出学习和词库备份；更换设备不会自动同步。语音不作为发音评分。
+                    先观察和学词，再听、模仿并回应。卡住时可以看提示、辨析易混项或用句框。学习记录保存在当前浏览器，换设备需导入备份。书本课程需要单独保存和备份。语音不作为发音评分。
                   </p>
                 </div>
                 <button
@@ -478,10 +500,20 @@ export default function App() {
                   {page === 'knowledge' && (
                     <KnowledgePage
                       returnHome={() => navigate('home')}
+                      onBooks={() => navigate('books')}
                       onOpen={openCustom}
                       advanced={state.profile?.level === 'advanced'}
                       onJourney={openJourney}
                       onBasic={selectScene}
+                    />
+                  )}
+                  {page === 'books' && (
+                    <BooksPage
+                      guard={setBookDraft}
+                      returnHome={() => {
+                        setBookDraft(false);
+                        setPage('home');
+                      }}
                     />
                   )}
                   {page === 'path' && (
@@ -514,7 +546,14 @@ export default function App() {
                   {page === 'review' && (
                     <ReviewPanel
                       state={state}
+                      onBooks={() => navigate('books')}
                       onExit={() => navigate('home')}
+                      onSupport={(id) =>
+                        setState((s) => ({
+                          ...s,
+                          skills: { ...s.skills, [id]: { ...s.skills[id], pendingSupport: true } },
+                        }))
+                      }
                       onReview={(id, correct) => setState((s) => reviewSkill(s, id, correct))}
                     />
                   )}
@@ -532,7 +571,7 @@ export default function App() {
                           window.confirm(
                             storage.current.protected
                               ? '当前已暂停保存。确认清空本机原记录和临时学习进度？请先导出需要的记录。'
-                              : '确定清空本浏览器的学习记录吗？请先导出备份。此操作不会影响其他设备。',
+                              : '确定清空本浏览器的学习记录吗？请先导出备份。不会删除本机书架和个人模型配置。',
                           )
                         ) {
                           setLessonId(null);

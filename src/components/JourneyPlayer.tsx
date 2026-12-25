@@ -12,7 +12,10 @@ import { RetryBoundary } from './RetryBoundary';
 import { TransferPractice, transferFor } from './TransferPractice';
 import { optionOrder, questionKey } from '../option-order';
 
-import { contextRecall, stageRecallTerms } from '../context-practice';
+import { RecallTask } from './RecallTask';
+import { SentenceFrame } from './SentenceFrame';
+import { contrastsFor, initials, matchingContrast, orderedChoices, recallRound } from '../recall';
+import { stageRecallTerms } from '../context-practice';
 import { stageViews } from '../stage-visuals';
 import { ArrowRight, ChevronLeft, Pause, Play, RotateCcw } from 'lucide-react';
 import type { LearningJourney } from '../journey-schema';
@@ -175,6 +178,7 @@ export function JourneyPlayer({
   });
   const [local, setLocal] = useState<Record<string, StageProgress>>(() => saved?.stages || {});
   const stage = journey.stages[index];
+  const clozePeers = contrastsFor(stage.cloze.answer);
   const p = stageAttempt(local[stage.id]);
   const orderKey = questionKey(journey.id, stage.id);
   const [selected, setSelected] = useState('');
@@ -183,7 +187,7 @@ export function JourneyPlayer({
   const [input, setInput] = useState(p.outputText || '');
   const [selfChecked, setSelfChecked] = useState(false);
   const [feedbackShown, setFeedbackShown] = useState(false);
-  const [hint, setHint] = useState(false);
+  const [clozeHelp, setClozeHelp] = useState(0);
   const [typed, setTyped] = useState(Boolean(p.outputText && p.phase === 5));
   const [audio, setAudio] = useState(readVoicePreference);
   const [outputHint, setOutputHint] = useState(0);
@@ -192,7 +196,8 @@ export function JourneyPlayer({
   const environment = useRef<HTMLElement>(null);
   const [sceneOpen, setSceneOpen] = useState(false);
   const [routeOpen, setRouteOpen] = useState(false);
-  const isTransfer = Boolean(transferFor(stage.id) && p.phase === 6 && p.transferActive);
+  const transfer = transferFor(stage);
+  const isTransfer = Boolean(transfer && p.phase === 6 && p.transferActive);
   const reviewedCount = stage.words.filter(([term]) => p.seen.includes(term)).length;
   const dialoguePart = p.phase === 6 ? 'reply' : 'intro';
   function toggleAudio() {
@@ -233,7 +238,7 @@ export function JourneyPlayer({
       source: 'original',
       question: {
         prompt: '这句表达的用途是什么？',
-        options: [zh, '询问水果价格', '取消整个出行计划'],
+        options: [zh, ...contrastsFor(term).map((peer) => peer.meaning)],
         answer: zh,
         why: expression?.[2] || word![4],
       },
@@ -241,12 +246,35 @@ export function JourneyPlayer({
   }
   const unit = contextualUnit(nextTerm || items[0]);
   const inspected = contextualUnit(selected);
-  const recall = unit
-    ? contextRecall(
-        unit,
-        stage.words.map((w) => w[0]),
-      )
-    : undefined;
+  const testing = p.phase >= 2 && p.phase <= 5;
+  const helped =
+    !!(nextTerm && p.hinted?.includes(nextTerm)) ||
+    !!(unit && k.state.records[unit.id]?.pendingHint);
+  function helpRecall() {
+    if (nextTerm && !p.hinted?.includes(nextTerm))
+      commit({ hinted: [...(p.hinted || []), nextTerm] });
+  }
+  function markCheck(kind: 'listening' | 'vocabulary') {
+    commit({
+      firstChecks: {
+        vocabulary: p.mistakes === 0,
+        listening: p.mistakes === 0,
+        output: p.mistakes === 0,
+        ...p.firstChecks,
+        [kind]: false,
+      },
+    });
+  }
+  function toggleReference() {
+    if (!sceneOpen) {
+      if (p.phase === 2) helpRecall();
+      if (p.phase === 3) markCheck('listening');
+      if (p.phase === 4) markCheck('vocabulary');
+      if (p.phase === 5) commit({ outputHinted: true });
+    }
+    setSceneOpen(!sceneOpen);
+    setSelected('');
+  }
   function commit(patch: Partial<StageProgress>, atIndex = index, restart = false) {
     const sid = journey.stages[atIndex].id;
     const next = {
@@ -263,7 +291,6 @@ export function JourneyPlayer({
     setMessage('');
     setInput('');
     setSelected('');
-    setHint(false);
     setSelfChecked(false);
     setFeedbackShown(false);
   }
@@ -276,7 +303,6 @@ export function JourneyPlayer({
     setSelected('');
     setMessage('');
     setChoice('');
-    setHint(false);
     setSelfChecked(false);
     setFeedbackShown(false);
     if (isTransfer && !p.transfer?.checked && nextIndex !== index) {
@@ -310,7 +336,7 @@ export function JourneyPlayer({
       if (e) k.update(recordKnowledge(k.state, e.id, 'discover'));
     }
   }
-  function wrong(text: string, id?: string) {
+  function wrong(text: string, id?: string, attempt = '') {
     const group = p.phase === 3 ? 'listening' : p.phase === 5 ? 'output' : 'vocabulary';
     commit({
       mistakes: p.mistakes + 1,
@@ -327,10 +353,11 @@ export function JourneyPlayer({
       },
     });
     setMessage(text);
-    if (id) k.update(recordKnowledge(k.state, id, 'miss'));
+    if (id) k.update(recordKnowledge(k.state, id, 'miss', attempt));
   }
   useLayoutEffect(() => {
     setSceneOpen(false);
+    setClozeHelp(0);
     setRouteOpen(false);
     setSelected('');
     setOutputHint(0);
@@ -359,8 +386,9 @@ export function JourneyPlayer({
       target.scrollIntoView({ block: 'start', behavior: 'instant' });
     }
   }, [index, p.phase, nextTerm, isTransfer]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     setSelected('');
+    setSceneOpen(false);
   }, [nextTerm]);
   function changeResponse(text: string) {
     const draft = text.slice(0, 1500);
@@ -500,21 +528,7 @@ export function JourneyPlayer({
         ))}
       </ol>
       <div className="journey-layout">
-        <aside
-          className="journey-environment"
-          ref={environment}
-          onClickCapture={(event) => {
-            if (p.phase !== 2 || !nextTerm || p.hinted?.includes(nextTerm)) return;
-            if (
-              (event.target as HTMLElement).closest('.word-token,.sentence-lookup') &&
-              (event.target as HTMLElement)
-                .closest('.learning-text')
-                ?.textContent?.toLowerCase()
-                .includes(nextTerm.toLowerCase())
-            )
-              commit({ hinted: [...(p.hinted || []), nextTerm] });
-          }}
-        >
+        <aside className="journey-environment" ref={environment}>
           {p.phase === 0 ? (
             <div className="observation-intro">
               <span className="eyebrow">{stage.title} · 观察与发现</span>
@@ -523,16 +537,21 @@ export function JourneyPlayer({
             </div>
           ) : (
             <button
-              className="text-button scene-toggle"
+              className={'text-button scene-toggle' + (testing ? ' reference-toggle' : '')}
               aria-expanded={sceneOpen}
               aria-controls="review-scene"
-              onClick={() => setSceneOpen(!sceneOpen)}
+              onClick={toggleReference}
             >
-              {sceneOpen ? '收起场景' : '回看场景与词卡'}
+              {sceneOpen ? '收起场景' : testing ? '回看场景与词卡（计为提示）' : '回看场景与词卡'}
             </button>
           )}
           <div className="scene-content" id="review-scene">
-            {office3d ? (
+            {testing && !sceneOpen ? (
+              <div className="practice-atmosphere">
+                <JourneyWorld image={stage.image} place={stage.title} priority />
+                <p className="small-text muted">标签已收起。先想想刚才的人物和动作。</p>
+              </div>
+            ) : office3d ? (
               <RetryBoundary
                 onExit={onExit}
                 label="三维办公室"
@@ -553,13 +572,13 @@ export function JourneyPlayer({
                 place={stage.place}
                 priority
                 stageId={stage.id}
-                viewOverride={isTransfer ? 1 : undefined}
+                viewOverride={isTransfer ? (stageViews[stage.id]?.[1] ? 1 : 0) : undefined}
               >
                 {!isTransfer && wordButtons}
               </JourneyWorld>
             )}
           </div>
-          {!isTransfer && p.phase !== 3 && (
+          {!isTransfer && p.phase !== 3 && (!testing || sceneOpen) && (
             <AutoDialogue
               key={`${stage.id}-${dialoguePart}`}
               text={p.phase === 6 ? stage.output.reply : stage.intro}
@@ -677,88 +696,59 @@ export function JourneyPlayer({
               </button>
             </>
           )}
-          {p.phase === 2 && unit && recall && nextTerm && (
+          {p.phase === 2 && unit && nextTerm && (
             <>
               <h2>让词语回到真实表达里。</h2>
               <p>
                 情境回忆 {items.filter((term) => p.recognized.includes(term)).length + 1} /{' '}
                 {items.length}
               </p>
-              <p>
-                {stage.place} · {recall.prompt}
-              </p>
-              {recall.clue && <p className="recall-clue">{recall.clue}</p>}
-              <p className="english" lang="en">
-                {recall.line}
-              </p>
-              <button
-                className="text-button"
-                aria-expanded={hint}
-                aria-controls="context-recall-hint"
-                onClick={() => {
-                  if (!hint && !p.hinted?.includes(nextTerm))
-                    commit({ hinted: [...(p.hinted || []), nextTerm] });
-                  setHint(!hint);
-                }}
-              >
-                {hint ? '收起提示' : '需要一点提示'}
-              </button>
-              {hint && (
-                <p className="note" id="context-recall-hint">
-                  {recall.hint}
-                </p>
-              )}
-              <div className="guided-options" role="group" aria-label="情境回忆选项">
-                {optionOrder(recall.options, unit.id).map((a) => (
-                  <button
-                    aria-pressed={choice === a}
-                    key={a}
-                    onClick={() => {
-                      setChoice(a);
-                      setMessage('');
-                    }}
-                  >
-                    {a}
-                  </button>
-                ))}
-              </div>
-              <button
-                className="button primary"
-                disabled={!choice}
-                onClick={() => {
-                  if (choice === recall.answer) {
-                    const usedHint = Boolean(hint || p.hinted?.includes(nextTerm));
-                    const recognized = [...new Set([...p.recognized, nextTerm])];
-                    commit({
-                      recognized,
-                      phase: items.every((term) => recognized.includes(term)) ? 3 : 2,
-                      ...(usedHint
-                        ? {
-                            firstChecks: {
-                              ...(p.firstChecks || {
-                                vocabulary: true,
-                                listening: true,
-                                output: true,
-                              }),
-                              vocabulary: false,
-                            },
-                          }
-                        : {}),
-                    });
-                    k.update(
-                      recordKnowledge(k.state, unit.id, usedHint ? 'assisted' : 'recognize'),
+              <RecallTask
+                key={unit.id}
+                entry={unit}
+                round={recallRound(k.state.records[unit.id])}
+                confusedWith={k.state.records[unit.id]?.confusedWith}
+                assisted={helped}
+                onSupport={helpRecall}
+                onCheck={({ correct, selected, detail, answer }) => {
+                  if (!correct) {
+                    wrong(
+                      detail +
+                        ' 再读一次情境，留意动作、对象和时间。这里只核对本课原词。需要时可以回看场景与词卡。',
+                      unit.id,
+                      answer,
                     );
-                    setChoice('');
-                    setMessage('');
-                    setHint(false);
-                  } else wrong(`再读一次完整情境：${unit.example}。${unit.translation}`, unit.id);
+                    return;
+                  }
+                  const usedHint = selected || helped;
+                  const recognized = [...new Set([...p.recognized, nextTerm])];
+                  commit({
+                    recognized,
+                    phase: items.every((term) => recognized.includes(term)) ? 3 : 2,
+                    ...(usedHint
+                      ? {
+                          firstChecks: {
+                            ...(p.firstChecks || {
+                              vocabulary: true,
+                              listening: true,
+                              output: true,
+                            }),
+                            vocabulary: false,
+                          },
+                        }
+                      : {}),
+                  });
+                  k.update(
+                    recordKnowledge(
+                      k.state,
+                      unit.id,
+                      selected ? 'select' : usedHint ? 'assisted' : 'recall',
+                    ),
+                  );
+                  setChoice('');
+                  setMessage('');
                 }}
-              >
-                理解并继续
-              </button>
-              <p className="muted small-text">
-                可随时查看提示。使用提示会安排短期巩固，不计为独立回忆；收起提示或刷新后仍保留记录。
-              </p>
+              />
             </>
           )}
           {p.phase === 2 && !nextTerm && (
@@ -821,7 +811,7 @@ export function JourneyPlayer({
           )}
           {p.phase === 4 && (
             <>
-              <h2>借助词库，把表达补完整。</h2>
+              <h2>把表达补完整。</h2>
               <p>{stage.cloze.zh}</p>
               <form
                 onSubmit={(e) => {
@@ -832,8 +822,9 @@ export function JourneyPlayer({
                     setMessage('');
                   } else
                     wrong(
-                      `这道填空可用 ${stage.cloze.answer}。${stage.cloze.why}`,
+                      `${matchingContrast(input, clozePeers)}这道填空可用 ${stage.cloze.answer}。${stage.cloze.why}`,
                       lookupKnowledge(stage.cloze.answer)?.id,
+                      input,
                     );
                 }}
               >
@@ -847,18 +838,38 @@ export function JourneyPlayer({
                   />
                   {stage.cloze.after}
                 </p>
-                <div className="row wrap">
-                  {optionOrder(
-                    [...new Set([stage.cloze.answer, ...stage.words.slice(0, 3).map((w) => w[0])])],
-                    orderKey,
-                    'cloze',
-                  ).map((w) => (
-                    <button type="button" className="tag" key={w} onClick={() => setInput(w)}>
-                      {w}
+                <div className="recall-tools">
+                  {clozeHelp < (clozePeers.length ? 2 : 1) && (
+                    <button
+                      type="button"
+                      className="text-button"
+                      onClick={() => {
+                        markCheck('vocabulary');
+                        setClozeHelp(clozeHelp + 1);
+                      }}
+                    >
+                      {clozeHelp === 0 ? '看首字母' : '辨析易混项'}
                     </button>
-                  ))}
+                  )}
+                  {clozeHelp === 1 && <strong lang="en">{initials(stage.cloze.answer)}</strong>}
                 </div>
-                <p className="muted small-text">词库可点击填入；这是受控填空，不是自由表达评分。</p>
+                {clozeHelp === 2 && (
+                  <div className="guided-options" role="group" aria-label="填空词库">
+                    {orderedChoices(stage.cloze.answer, clozePeers, 0, 'cloze').map((w) => (
+                      <button
+                        type="button"
+                        key={w}
+                        aria-pressed={input === w}
+                        onClick={() => setInput(w)}
+                      >
+                        {w}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <p className="muted small-text">
+                  只核对本课搭配。{clozeHelp > 0 ? '本题已使用帮助。' : '可按需查看提示。'}
+                </p>
                 <button className="button primary" disabled={!input.trim()}>
                   检查填空
                 </button>
@@ -868,205 +879,246 @@ export function JourneyPlayer({
           {p.phase === 5 && (
             <>
               <h2>先模仿，再表达自己的意思。</h2>
-              <p className="english">
-                <LearningText text={stage.expressions[0][0]} zh={stage.expressions[0][1]} />
-              </p>
-              <Speak text={stage.expressions[0][0]} />
-              <p>听一遍，试着跟读。是否跟读由你确认，不代表发音已合格。</p>
+              {!p.imitated && (
+                <>
+                  <p className="english">
+                    <LearningText text={stage.expressions[0][0]} zh={stage.expressions[0][1]} />
+                  </p>
+                  <Speak text={stage.expressions[0][0]} />
+                  <p>听一遍，试着跟读。是否跟读由你确认，不代表发音已合格。</p>
+                </>
+              )}
               <label className="check-field">
                 <input
                   type="checkbox"
                   checked={p.imitated}
-                  onChange={(e) => commit({ imitated: e.target.checked })}
+                  onChange={(e) =>
+                    commit({
+                      imitated: e.target.checked,
+                      ...(!e.target.checked ? { outputHinted: true } : {}),
+                    })
+                  }
                 />
                 我已尝试跟读
               </label>
-              <h3>
-                <LearningText text={stage.output.prompt} zh={stage.output.zh} />
-              </h3>
-              <p>{stage.output.zh}</p>
-              <p className="small-text muted">先想一句。需要帮助时可以查看选项或逐步提示。</p>
-              <button
-                className="text-button"
-                onClick={() => {
-                  setTyped(!typed);
-                  setOptionsOpen(typed);
-                  if (typed && !p.outputHinted) commit({ outputHinted: true });
-                  setInput(p.outputText || '');
-                  setSelfChecked(false);
-                  setFeedbackShown(false);
-                  setChoice('');
-                  setMessage('');
-                }}
-              >
-                {typed ? '使用有支架的选择回答' : '可选：自己输入 / 用语音试一试'}
-              </button>
-              {typed ? (
+              {(p.imitated || p.outputHinted || p.outputText) && (
                 <>
-                  <label>
-                    我的简单回应
-                    <textarea
-                      aria-label="我的简单回应"
-                      value={input}
-                      onChange={(e) => changeResponse(e.target.value)}
-                      maxLength={1500}
-                    />
-                  </label>
-                  <VoiceInput onText={changeResponse} />
+                  <h3>
+                    <LearningText text={stage.output.prompt} zh={stage.output.zh} />
+                  </h3>
+                  <p>{stage.output.zh}</p>
+                  <p className="small-text muted">
+                    试试说一句。想不出整句，可以先补一小段，再改成自己的说法。
+                  </p>
+                  <SentenceFrame
+                    key={stage.id}
+                    sample={stage.output.answer}
+                    draft={p.outputText || ''}
+                    onSupport={() => commit({ outputHinted: true })}
+                    onUse={(line) => {
+                      setTyped(true);
+                      setOptionsOpen(false);
+                      changeResponse(line);
+                      setMessage('');
+                    }}
+                  />
                   <button
-                    className="button ghost"
-                    disabled={!input.trim()}
+                    className="text-button"
                     onClick={() => {
-                      setFeedbackShown(true);
-                      if (equivalentOutput(input, stage.output.answer, stage.output.equivalents)) {
-                        setMessage('意思正确，这个简单表达可以完成当前任务。');
-                        setChoice(input);
-                      } else {
-                        if (!p.outputHinted) commit({ outputHinted: true });
-                        setMessage(
-                          '本地例句尚未覆盖这种说法，不据此判错。请对照沟通目标和例句，核对后可以保留自己的表达。',
-                        );
-                      }
+                      setTyped(!typed);
+                      setOptionsOpen(typed);
+                      if (typed && !p.outputHinted) commit({ outputHinted: true });
+                      setInput(p.outputText || '');
+                      setSelfChecked(false);
+                      setFeedbackShown(false);
+                      setChoice('');
+                      setMessage('');
                     }}
                   >
-                    查看表达反馈
+                    {typed ? '使用有支架的选择回答' : '可选：自己输入 / 用语音试一试'}
                   </button>
-                  <div className="answer-hints">
-                    {!feedbackShown && (
-                      <button
-                        className="text-button"
-                        disabled={outputHint >= 3}
-                        onClick={revealOutputHint}
-                      >
-                        {['给我一点提示', '看看句首', '查看完整示范', '已查看示范'][outputHint]}
-                      </button>
-                    )}
-                    {outputHint > 0 && !feedbackShown && (
-                      <p className="note">
-                        {outputHint === 1
-                          ? stage.output.intent || stage.output.zh
-                          : outputHint === 2
-                            ? stage.output.answer.split(' ').slice(0, 2).join(' ') + '…'
-                            : stage.output.answer}
-                      </p>
-                    )}
-                    {feedbackShown && (
-                      <div className="answer-note">
-                        <strong>一种自然说法</strong>
-                        <p lang="en">{stage.output.answer}</p>
-                        {stage.output.why}
-                      </div>
-                    )}
-                  </div>
-                  {feedbackShown &&
-                    !equivalentOutput(input, stage.output.answer, stage.output.equivalents) && (
-                      <label className="check-field">
-                        <input
-                          type="checkbox"
-                          checked={selfChecked}
-                          onChange={(e) => setSelfChecked(e.target.checked)}
+                  {typed ? (
+                    <>
+                      <label>
+                        我的简单回应
+                        <textarea
+                          aria-label="我的简单回应"
+                          value={input}
+                          onChange={(e) => changeResponse(e.target.value)}
+                          maxLength={1500}
                         />
-                        我已核对：回应符合沟通目标，没有添加未知事实
                       </label>
-                    )}
-                  <p className="small-text muted">
-                    自主核对可以继续学习，记录为自评；不自动认证意思、自然度或语境。可修改自己的表达再看反馈。
-                  </p>
-                </>
-              ) : !optionsOpen ? (
-                <button
-                  className="button ghost response-options"
-                  onClick={() => {
-                    setOptionsOpen(true);
-                    commit({ outputHinted: true });
-                  }}
-                >
-                  看选项回答
-                </button>
-              ) : (
-                <div className="guided-options" role="group" aria-label="简单回应选项">
-                  {optionOrder(stage.output.options, orderKey, 'reply').map((a) => (
+                      <VoiceInput onText={changeResponse} />
+                      <button
+                        className="button ghost"
+                        disabled={!input.trim()}
+                        onClick={() => {
+                          setFeedbackShown(true);
+                          if (
+                            equivalentOutput(input, stage.output.answer, stage.output.equivalents)
+                          ) {
+                            setMessage('意思正确，这个简单表达可以完成当前任务。');
+                            setChoice(input);
+                          } else {
+                            if (!p.outputHinted) commit({ outputHinted: true });
+                            setMessage(
+                              '本地例句尚未覆盖这种说法，不据此判错。请对照沟通目标和例句，核对后可以保留自己的表达。',
+                            );
+                          }
+                        }}
+                      >
+                        查看表达反馈
+                      </button>
+                      <div className="answer-hints">
+                        {!feedbackShown && (
+                          <button
+                            className="text-button"
+                            disabled={outputHint >= 3}
+                            onClick={revealOutputHint}
+                          >
+                            {['给我一点提示', '看看句首', '查看完整示范', '已查看示范'][outputHint]}
+                          </button>
+                        )}
+                        {outputHint > 0 && !feedbackShown && (
+                          <p className="note">
+                            {outputHint === 1
+                              ? stage.output.intent || stage.output.zh
+                              : outputHint === 2
+                                ? stage.output.answer.split(' ').slice(0, 2).join(' ') + '…'
+                                : stage.output.answer}
+                          </p>
+                        )}
+                        {feedbackShown && (
+                          <div className="answer-note">
+                            <strong>一种自然说法</strong>
+                            <p lang="en">{stage.output.answer}</p>
+                            {stage.output.why}
+                          </div>
+                        )}
+                      </div>
+                      {feedbackShown &&
+                        !equivalentOutput(input, stage.output.answer, stage.output.equivalents) && (
+                          <label className="check-field">
+                            <input
+                              type="checkbox"
+                              checked={selfChecked}
+                              onChange={(e) => setSelfChecked(e.target.checked)}
+                            />
+                            我已核对：回应符合沟通目标，没有添加未知事实
+                          </label>
+                        )}
+                      <p className="small-text muted">
+                        自主核对可以继续学习，记录为自评；不自动认证意思、自然度或语境。可修改自己的表达再看反馈。
+                      </p>
+                    </>
+                  ) : !optionsOpen ? (
                     <button
-                      aria-pressed={choice === a}
-                      key={a}
+                      className="button ghost response-options"
                       onClick={() => {
-                        setChoice(a);
-                        setMessage('');
+                        setOptionsOpen(true);
+                        commit({ outputHinted: true });
                       }}
                     >
-                      <span lang="en">{a}</span>
+                      看选项回答
                     </button>
-                  ))}
-                </div>
+                  ) : (
+                    <div className="guided-options" role="group" aria-label="简单回应选项">
+                      {optionOrder(stage.output.options, orderKey, 'reply').map((a) => (
+                        <button
+                          aria-pressed={choice === a}
+                          key={a}
+                          onClick={() => {
+                            setChoice(a);
+                            setMessage('');
+                          }}
+                        >
+                          <span lang="en">{a}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  <button
+                    className="button primary"
+                    disabled={
+                      !p.imitated ||
+                      !(typed ? input.trim() && feedbackShown && (choice || selfChecked) : choice)
+                    }
+                    onClick={() => {
+                      if (typed && selfChecked) finishOutput(input, 'self-checked');
+                      else if (
+                        equivalentOutput(choice, stage.output.answer, stage.output.equivalents)
+                      )
+                        finishOutput(choice, typed ? 'reviewed' : 'supported');
+                      else
+                        wrong(`这个回答本身可能语法正确，但没有回应当前问题。${stage.output.why}`);
+                    }}
+                  >
+                    完成简单回应
+                  </button>
+                  <p className="small-text muted">
+                    无需麦克风也可完整学习。自主复杂表达在高级模式中训练。
+                  </p>
+                </>
               )}
-              <button
-                className="button primary"
-                disabled={
-                  !p.imitated ||
-                  !(typed ? input.trim() && feedbackShown && (choice || selfChecked) : choice)
-                }
-                onClick={() => {
-                  if (typed && selfChecked) finishOutput(input, 'self-checked');
-                  else if (equivalentOutput(choice, stage.output.answer, stage.output.equivalents))
-                    finishOutput(choice, typed ? 'reviewed' : 'supported');
-                  else wrong(`这个回答本身可能语法正确，但没有回应当前问题。${stage.output.why}`);
-                }}
-              >
-                完成简单回应
-              </button>
-              <p className="small-text muted">
-                无需麦克风也可完整学习。自主复杂表达在高级模式中训练。
-              </p>
             </>
           )}
           {p.phase === 6 && (
             <>
-              <h2>这一小段，已经学进生活。</h2>
-              <p>
-                完成 {items.filter((term) => p.recognized.includes(term)).length}{' '}
-                个关键词语的情境回忆、听力理解、填空和回应。其他看过的词语尚未授予掌握。
-              </p>
-              <p className="note">
-                {p.mistakes > 0 && `${p.mistakes} 次调整已记录。`}
-                {p.hinted?.length
-                  ? '借助过提示的词语将安排短期巩固。'
-                  : '可在「温故知新」查看到期词语。'}{' '}
-                辨认、跟读与自主表达是不同能力；本段不作为流利度或发音认证。
-              </p>
-              <p className="note">
-                我的回应 ·
-                {p.outputMode === 'self-checked'
-                  ? '自主核对，尚未自动验证语义'
-                  : p.outputMode === 'reviewed'
-                    ? p.outputHinted
-                      ? '借助提示后完成表达'
-                      : '审核同义表达'
-                    : '借助表达选择'}
-                {p.outputText && (
-                  <span className="response-saved" lang="en">
-                    {p.outputText}
-                  </span>
-                )}
-              </p>
-              {p.outputMode === 'self-checked' && (
-                <p>
-                  {!persist
-                    ? '本次自评只在当前练习中显示。'
-                    : onFinish
-                      ? '已记录自主核对结果，可回到本练习查看。'
-                      : '已保留原句，10 分钟后可在首页找到「再练一句」。'}
-                  自评不会记为词语遗忘。
-                </p>
+              {!isTransfer && (
+                <>
+                  <h2>这一小段，已经学进生活。</h2>
+                  <p>
+                    完成 {items.filter((term) => p.recognized.includes(term)).length}{' '}
+                    个关键词语的情境回忆、听力理解、填空和回应。其他看过的词语尚未授予掌握。
+                  </p>
+                  <p className="note">
+                    {p.mistakes > 0 && `${p.mistakes} 次调整已记录。`}
+                    {p.hinted?.length
+                      ? '借助过提示的词语将安排短期巩固。'
+                      : '可在「温故知新」查看到期词语。'}{' '}
+                    辨认、跟读与自主表达是不同能力；本段不作为流利度或发音认证。
+                  </p>
+                  <p className="note">
+                    我的回应 ·
+                    {p.outputMode === 'self-checked'
+                      ? '自主核对，尚未自动验证语义'
+                      : p.outputMode === 'reviewed'
+                        ? p.outputHinted
+                          ? '借助提示后完成表达'
+                          : '审核同义表达'
+                        : '借助表达选择'}
+                    {p.outputText && (
+                      <span className="response-saved" lang="en">
+                        {p.outputText}
+                      </span>
+                    )}
+                  </p>
+                  {p.outputMode !== 'self-checked' && p.outputDue && transfer && (
+                    <p>在「温故知新」中可以单独重练这句回应，首次借助后约 10 分钟再练。</p>
+                  )}
+                  {p.outputMode === 'self-checked' && (
+                    <p>
+                      {!persist
+                        ? '本次自评只在当前练习中显示。'
+                        : onFinish
+                          ? '已记录自主核对结果，可回到本练习查看。'
+                          : '已保留原句，10 分钟后可在首页找到「再练一句」。'}
+                      自评不会记为词语遗忘。
+                    </p>
+                  )}
+                </>
               )}
-              {transferFor(stage.id) && (
-                <TransferPractice stageId={stage.id} progress={p} save={commit} />
+              {transfer && <TransferPractice task={transfer} progress={p} save={commit} />}
+              {(!isTransfer || p.transfer?.checked) && (
+                <>
+                  <h3>带走两句表达</h3>
+                  {stage.expressions.map(([en, zh]) => (
+                    <p key={en}>
+                      <LearningText text={en} zh={zh} />
+                    </p>
+                  ))}
+                </>
               )}
-              <h3>带走两句表达</h3>
-              {stage.expressions.map(([en, zh]) => (
-                <p key={en}>
-                  <LearningText text={en} zh={zh} />
-                </p>
-              ))}
               {index < journey.stages.length - 1 ? (
                 <button className="button primary" onClick={() => selectStage(index + 1)}>
                   继续：{journey.stages[index + 1].title}
@@ -1085,7 +1137,6 @@ export function JourneyPlayer({
                   setChoice('');
                   setInput('');
                   setTyped(false);
-                  setHint(false);
                   setSelfChecked(false);
                   setFeedbackShown(false);
                 }}

@@ -6,6 +6,7 @@ import { communicationScenes } from './advanced-content';
 import { beginnerVocabulary } from './beginner-teaching';
 import basicExpressions from './basic-expressions.json' with { type: 'json' };
 import { optionOrder } from './option-order';
+import { contrastsFor } from './recall';
 export type LearningGoal = 'ielts' | 'toefl' | 'business' | 'work' | 'daily';
 export const goalLabels: Record<LearningGoal, string> = {
   ielts: 'IELTS',
@@ -764,78 +765,8 @@ const units = [
   ).values(),
 ].map((e) => coreUnits.find((c) => c.id === e.id) || e);
 
-// A definition, a request and a complete reply call for different kinds of choices.
-// Keep topic and speech form together, then vary the two neighbours for each question.
-function groupKey(entry: Unit, scope: string) {
-  return scope + (entry.example === entry.term ? ':sentence' : ':term');
-}
-const peers = new Map<string, Unit[]>();
-function scopes(e: Unit) {
-  const topic = e.level === 'A1' ? 'beginners' : e.domain;
-  const groups = [e.scene, topic];
-  if (e.stageId) groups.unshift(e.stageId + ':stage');
-  return groups.map((scope) => groupKey(e, scope));
-}
-for (const e of units) {
-  for (const group of scopes(e)) {
-    if (!peers.has(group)) peers.set(group, []);
-    peers.get(group)!.push(e);
-  }
-}
-const contrasts: Record<string, [string, string]> = {
-  allocate: ['prioritize', 'negotiate'],
-  assess: ['justify', 'synthesize'],
-  evidence: ['hypothesis', 'causal-relationship'],
-  constraint: ['trade-off', 'concession'],
-  sustainable: ['reliable', 'significant'],
-  mitigate: ['assess', 'acknowledge'],
-  implement: ['evaluate', 'justify'],
-  evaluate: ['implement', 'prioritize'],
-  justify: ['clarify', 'acknowledge'],
-  infer: ['assess', 'synthesize'],
-  coherent: ['significant', 'reliable'],
-  significant: ['coherent', 'sustainable'],
-  reliable: ['significant', 'coherent'],
-  perspective: ['hypothesis', 'assumption'],
-  clarify: ['negotiate', 'justify'],
-  negotiate: ['clarify', 'commit'],
-  prioritize: ['allocate', 'implement'],
-  'trade-off': ['constraint', 'concession'],
-  'follow-up': ['escalate', 'revisit'],
-  'subject-to-approval': ['provided-that', 'on-the-other-hand'],
-  'provided-that': ['whereas', 'subject-to-approval'],
-  whereas: ['provided-that', 'in-hindsight'],
-  'causal-relationship': ['hypothesis', 'evidence'],
-  hypothesis: ['evidence', 'constraint'],
-  synthesize: ['infer', 'justify'],
-  acknowledge: ['justify', 'prioritize'],
-  hedging: ['present-perfect-continuous', 'causal-relationship'],
-  'present-perfect-continuous': ['hedging', 'in-hindsight'],
-  'get-into': ['find-my-feet', 'mingle'],
-  'find-my-feet': ['get-into', 'follow-up'],
-  'written-confirmation': ['additional-charge', 'status-update'],
-  'on-the-other-hand': ['provided-that', 'in-hindsight'],
-};
-const unitsById = new Map(units.map((entry) => [entry.id, entry]));
-function distractors(e: Unit): Unit[] {
-  const pair = contrasts[e.id];
-  if (pair) return pair.map((id) => unitsById.get(id)!);
-  const others = new Map<string, Unit>();
-  for (const group of scopes(e)) {
-    const pool = peers.get(group)!;
-    const index = pool.indexOf(e);
-    for (let i = 1; i < pool.length; i++) {
-      const offset = i % 2 ? (i + 1) / 2 : -i / 2;
-      const item = pool[(index + offset + pool.length) % pool.length];
-      if (item.zh !== e.zh) others.set(item.id, item);
-      if (others.size === 2) return [...others.values()];
-    }
-  }
-  return [...others.values()];
-}
-const comparisons = new Map(units.map((e) => [e.id, distractors(e)]));
 export function reviewAlternatives(e: KnowledgeEntry): string[] {
-  return (comparisons.get(e.id) || []).map((alternative) => alternative.term);
+  return contrastsFor(e.term).map((item) => item.term);
 }
 export const knowledgeEntries: KnowledgeEntry[] = units.map((e) => ({
   ...e,
@@ -843,7 +774,7 @@ export const knowledgeEntries: KnowledgeEntry[] = units.map((e) => ({
     ...e.question,
     answer: e.zh,
     options: optionOrder(
-      [e.zh, ...comparisons.get(e.id)!.map((other) => other.zh)],
+      [e.zh, ...contrastsFor(e.term).map((other) => other.meaning)],
       e.id,
       'definition',
     ),

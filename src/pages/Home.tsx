@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react';
-import { officeLab } from '../office-lab';
 import { ArrowRight, BookOpen, Clock3, RotateCcw, Sprout } from 'lucide-react';
 import { useKnowledge } from '../components/KnowledgeContext';
 import { knowledgeEntries, goalLabels } from '../knowledge';
 import { dueWordIds } from '../knowledge-learning';
-import { lifeJourneys } from '../life-content';
-import { isStageUnlocked, journeyPlan, stageAttempt } from '../journey-learning';
+import { isStageUnlocked, journeyPlan, dueResponses } from '../journey-learning';
 import { dayKey, nextLesson, trackLessons, dueLessons, type LearningState } from '../learning';
 import type { Page } from '../types';
 import type { SceneId } from '../content';
@@ -50,15 +48,7 @@ export function HomePage({
       window.removeEventListener('focus', refresh);
     };
   }, []);
-  const responseReviews = [...lifeJourneys, officeLab].flatMap((j) =>
-    j.stages.flatMap((s, index) => {
-      const stages = state.journeys?.[j.id]?.stages ?? {};
-      const dueAt = stageAttempt(stages[s.id]).outputDue;
-      return dueAt && dueAt <= Date.now() && isStageUnlocked(j, stages, index)
-        ? [{ journey: j, stage: s }]
-        : [];
-    }),
-  );
+  const responseReviews = dueResponses(state.journeys);
   const next = nextLesson(state);
   const courseDue = dueLessons(state);
   const path = trackLessons(state);
@@ -178,18 +168,18 @@ export function HomePage({
             分钟；可按自己的节奏调整。退出后从已保存步骤继续。
           </p>
           <div className="task-list">
-            {responseReviews.map(({ journey, stage }) => (
+            {responseReviews.slice(0, 1).map(({ journey, stage }) => (
               <button
                 className="task-row"
                 key={journey.id + '/' + stage.id}
-                onClick={() => onJourney(journey.id, stage.id)}
+                onClick={() => navigate('review')}
               >
                 <span className="task-marker review-marker">
                   <RotateCcw size={18} />
                 </span>
                 <span>
                   <strong>再练一句 · {stage.title}</strong>
-                  <small>查看自评回应，可选择重练本段</small>
+                  <small>{responseReviews.length} 句到期 · 先独立表达，再对照原句</small>
                 </span>
               </button>
             ))}

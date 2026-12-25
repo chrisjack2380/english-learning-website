@@ -1,16 +1,72 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, Check, RotateCcw } from 'lucide-react';
 import { lessons } from '../content';
 import { trackLessons, dueLessons, type LearningState } from '../learning';
 import { Exercise } from '../components/Exercise';
 import { WordReview } from '../components/WordReview';
+import { ResponseReview } from '../components/ResponseReview';
+function BookReminder({ onBooks }: { onBooks: () => void }) {
+  const [count, setCount] = useState<number>();
+  useEffect(() => {
+    let active = true,
+      reading = false;
+    async function refresh() {
+      if (!active || reading || document.hidden) return;
+      reading = true;
+      try {
+        const { bookshelf } = await import('../books/library');
+        const entries = await bookshelf();
+        const now = Date.now();
+        if (active)
+          setCount(
+            entries.length
+              ? entries.reduce(
+                  (sum, b) =>
+                    sum + Object.values(b.records).filter((r) => r.next && r.next <= now).length,
+                  0,
+                )
+              : undefined,
+          );
+      } catch {
+        if (active) setCount(undefined);
+      } finally {
+        reading = false;
+      }
+    }
+    void refresh();
+    const timer = window.setInterval(refresh, 30000);
+    window.addEventListener('focus', refresh);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener('focus', refresh);
+    };
+  }, []);
+  if (count === undefined) return null;
+  return (
+    <section className="card row spread wrap book-reminder">
+      <div>
+        <h2>书本复习</h2>
+        <p>{count ? count + ' 处原文到期，回到书里再练一次。' : '书架里暂时没有到期的原句。'}</p>
+      </div>
+      <button className="button ghost" onClick={onBooks}>
+        前往本机书架
+        <ArrowRight size={16} />
+      </button>
+    </section>
+  );
+}
 export function ReviewPanel({
   state,
   onReview,
+  onBooks,
+  onSupport,
   onExit,
 }: {
   state: LearningState;
   onReview: (id: string, correct: boolean) => void;
+  onBooks: () => void;
+  onSupport: (id: string) => void;
   onExit: () => void;
 }) {
   const [queue, setQueue] = useState(() => dueLessons(state).map((l) => l.id));
@@ -30,7 +86,9 @@ export function ReviewPanel({
           <RotateCcw size={26} />
         </span>
       </div>
+      <ResponseReview />
       <WordReview />
+      <BookReminder onBooks={onBooks} />
       <h2>系统课程复习</h2>
       {current ? (
         <div className="card exercise-card">
@@ -40,6 +98,8 @@ export function ReviewPanel({
           <Exercise
             key={current.id}
             question={current.review}
+            supported={state.skills[current.id]?.pendingSupport}
+            onSupport={() => onSupport(current.id)}
             review
             onDone={(correct) => {
               onReview(current.id, correct);
@@ -56,7 +116,7 @@ export function ReviewPanel({
           <h2>{results.length ? '本轮复习完成' : '今天没有到期的课程'}</h2>
           <p>
             {results.length
-              ? `${results.filter(Boolean).length} / ${results.length} 个知识点首次回忆正确。${results.some((x) => !x) ? '答错的知识已安排 10 分钟内再练。' : early ? '未到期的课程保留原复习日期。' : '正确知识的复习间隔已延长。'}`
+              ? `${results.filter(Boolean).length} / ${results.length} 个知识点首次回忆正确。${results.some((x) => !x) ? '借助或重试的知识已安排 10 分钟内再练。' : early ? '未到期的课程保留原复习日期。' : '正确知识的复习间隔已延长。'}`
               : '学完课程后会自动安排复习，你也可以提前巩固。'}
           </p>
           <p className="note">

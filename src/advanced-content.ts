@@ -522,12 +522,18 @@ export const higherScenes: Scene[] = communicationScenes.map((s) => ({
     { en: e.natural, zh: e.usage },
     { en: e.fluent, zh: e.explanation },
   ]),
-  turns: s.turns.map((t) => ({
+  turns: s.turns.map((t, index) => ({
     speaker: t.role,
     line: t.line,
     zh: t.zh,
     task: t.task,
-    options: [t.sample, 'I am a purple airplane.'],
+    options: [
+      t.sample,
+      ...s.turns
+        .filter((_, i) => i !== index)
+        .slice(0, 2)
+        .map((other) => other.sample),
+    ],
     correct: t.sample,
     sample: t.sample,
     accept: escapePattern(t.sample),

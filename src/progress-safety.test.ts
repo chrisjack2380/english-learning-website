@@ -5,6 +5,8 @@ import {
   isStageUnlocked,
   journeyPlan,
   patchStage,
+  practiceResponse,
+  dueResponses,
   restartStage,
   stageAttempt,
   type StageProgress,
@@ -53,6 +55,49 @@ function restore(stages: Record<string, StageProgress>, stage = 0) {
 }
 
 describe('stage history, replay and optional transfer', () => {
+  it('targets a previously supported response separately without overwriting the original lesson', () => {
+    const stage = patchStage(undefined, { ...complete(), outputMode: 'supported' }, now);
+    const records = { commute: { stage: 0, at: now, stages: { [first.id]: stage } } };
+    const at = now + 600000;
+    expect(dueResponses(records, at - 1)).toHaveLength(0);
+    expect(dueResponses(records, at)).toHaveLength(1);
+    const hinted = practiceResponse(records, 'commute', first.id, 'hint', '', at);
+    const restored = parseState(JSON.stringify({ ...freshState(), journeys: hinted })).journeys!;
+    expect(restored.commute.stages[first.id].outputPractice?.hint).toBe(true);
+    const assisted = practiceResponse(
+      restored,
+      'commute',
+      first.id,
+      'reviewed',
+      'I need a few more minutes.',
+      at,
+    );
+    const result = assisted.commute.stages[first.id];
+    expect(result.outputPractice).toMatchObject({ result: 'supported', hint: false });
+    expect(result.outputDue).toBe(at + 600000);
+    expect(result.outputText).toBe(stage.outputText);
+    expect(result.completed).toBe(true);
+    const self = practiceResponse(
+      assisted,
+      'commute',
+      first.id,
+      'self',
+      'Just a few minutes more, please.',
+      result.outputDue,
+    );
+    expect(self.commute.stages[first.id].outputDue).toBe(result.outputDue! + 86400000);
+    const done = practiceResponse(
+      self,
+      'commute',
+      first.id,
+      'reviewed',
+      'I need a few more minutes.',
+      result.outputDue! + 86400000,
+    );
+    expect(dueResponses(done, at + 90000000)).toHaveLength(0);
+    expect(done.commute.stages[first.id].outputMode).toBe('supported');
+    expect(done.commute.stages[first.id].outputPractice?.result).toBe('reviewed');
+  });
   it('replays with a clean draft while keeping the original prerequisites and evidence', () => {
     const original = complete();
     const replay = restartStage(original);
@@ -126,7 +171,7 @@ describe('stage history, replay and optional transfer', () => {
     expect(original.outputDue).toBe(now + 600000);
     const replay = restartStage(original);
     expect(replay.outputDue).toBe(now + 600000);
-    const done = patchStage(replay, complete(), now + 600000);
+    const done = patchStage(replay, { ...complete(), outputHinted: false }, now + 600000);
     expect(done.outputMode).toBe('self-checked');
     expect(stageAttempt(done).outputMode).toBe('reviewed');
     expect(done.outputDue).toBeUndefined();

@@ -199,7 +199,7 @@ test('a word-review hint survives reload and never counts as an independent answ
   await page.reload();
   await page.getByRole('button', { name: /^温故知新/ }).click();
   await expect(review).toContainText('用过提示');
-  await review.getByRole('button', { name: 'allocate', exact: true }).click();
+  await review.getByLabel('独立回忆词语').fill('allocate');
   await review.getByRole('button', { name: '检查词语回忆' }).click();
   await expect(review.getByRole('status')).toContainText('借助提示答对了');
   const record = await page.evaluate(
@@ -224,9 +224,7 @@ test('supplementary licensed dictionary and arbitrary personal vocabulary work w
   ).toBeVisible();
   await page.getByRole('button', { name: '关闭词典' }).click();
   await page.getByRole('button', { name: '查词 What', exact: true }).first().click();
-  await expect(
-    page.getByRole('dialog').getByText('这个词或短语尚无本站审核的中文单独释义。'),
-  ).toBeVisible();
+  await expect(page.getByRole('dialog').getByText('什么；所…的事物')).toBeVisible();
   await page.getByLabel('我的中文笔记').fill('疑问词，用来询问内容');
   await page.getByRole('dialog').getByRole('button', { name: '加入个人词库' }).click();
   await page.getByRole('button', { name: '关闭词典' }).click();

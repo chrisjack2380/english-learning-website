@@ -17,6 +17,8 @@ import {
 import { isStageUnlocked } from '../journey-learning';
 import { useTeaching } from '../components/TeachingContext';
 import { optionOrder } from '../option-order';
+import { contrastsFor } from '../recall';
+import { glossaryCount } from '../dictionary';
 import { LearningText, useKnowledge } from '../components/KnowledgeContext';
 import { Speak } from '../components/Speech';
 import type { CommunicationScene } from '../scene-schema';
@@ -27,7 +29,9 @@ export function KnowledgePage({
   advanced = false,
   onJourney,
   onBasic,
+  onBooks,
 }: {
+  onBooks: () => void;
   onOpen: (s: CommunicationScene) => void;
   advanced?: boolean;
   onJourney: (id: string, stageId?: string) => void;
@@ -57,8 +61,9 @@ export function KnowledgePage({
   const nextStage = blocked
     ? journey.stages.find((stage) => !stages[stage.id]?.completed)
     : undefined;
+  const peers = contrastsFor(e.term, round);
   const options = round
-    ? optionOrder(e.question.options, e.id, 'self-test-' + round)
+    ? optionOrder([e.zh, ...peers.map((p) => p.meaning)], e.id, 'self-test-' + round)
     : e.question.options;
   const personalWords = savedOnly
     ? (state.words || []).filter((w) =>
@@ -153,13 +158,14 @@ export function KnowledgePage({
                   (r) => r.introducedAt && dayKey(r.introducedAt) === dayKey(),
                 ).length
               }{' '}
-              个 · 已收藏 {Object.values(state.records).filter((r) => r.saved).length} 个 · 已辨认{' '}
-              {Object.values(state.records).filter((r) => r.recognitions).length} 个 · 到期{' '}
+              个 · 已收藏 {Object.values(state.records).filter((r) => r.saved).length} 个 · 独立回忆{' '}
+              {Object.values(state.records).filter((r) => r.recalls).length} 个 · 看选项答对{' '}
+              {Object.values(state.records).filter((r) => r.selections).length} 个 · 到期{' '}
               {dueWordIds(state).length} 个
             </p>
             <p className="muted small-text">
-              收藏和看过不代表掌握。辨认、应用输出分别累计；答错 10 分钟后再练，正确按 1 / 3 / 7 /
-              14 天复习，同日重复不延长间隔。
+              同一个词可有多种练习记录。新练习区分独立填写与选项辨认，旧记录保留原分类。答错或借助后
+              10 分钟内再练，独立回忆按 1 / 3 / 7 / 14 天复习。
             </p>
           </section>
         </>
@@ -176,6 +182,15 @@ export function KnowledgePage({
                 placeholder="allocate、语法、商务…"
               />
             </label>
+            {/[a-z]/i.test(search) && (
+              <button
+                type="button"
+                className="text-button dictionary-search"
+                onClick={() => open(search.trim(), search.trim())}
+              >
+                查词典 · {search.trim()}
+              </button>
+            )}
             <label className="check-field">
               <input
                 type="checkbox"
@@ -198,13 +213,15 @@ export function KnowledgePage({
                   <strong>{unit.term}</strong>
                   <small>
                     {unit.zh} · {unit.level}
-                    {state.records[unit.id]?.recognitions
-                      ? ' · 已辨认'
-                      : state.records[unit.id]?.understood
-                        ? ' · 已理解'
-                        : state.records[unit.id]?.introducedAt
-                          ? ' · 已发现'
-                          : ''}
+                    {state.records[unit.id]?.recalls
+                      ? ' · 已独立回忆'
+                      : state.records[unit.id]?.recognitions || state.records[unit.id]?.selections
+                        ? ' · 已辨认'
+                        : state.records[unit.id]?.understood
+                          ? ' · 已理解'
+                          : state.records[unit.id]?.introducedAt
+                            ? ' · 已发现'
+                            : ''}
                   </small>
                 </button>
               ))}
@@ -213,7 +230,7 @@ export function KnowledgePage({
               <button
                 className="personal-word"
                 key={w.term}
-                onClick={() => open(w.term, w.context, w.zh)}
+                onClick={() => open(w.term, w.context)}
               >
                 <strong>{w.term}</strong>
                 <small>{w.zh || '待补中文笔记'} · 我的摘词</small>
@@ -282,8 +299,11 @@ export function KnowledgePage({
                     update(recordKnowledge(state, e.id, 'understand'));
                     setFeedback(`答对了。已记录含义理解。${e.question.why}`);
                   } else {
-                    update(recordKnowledge(state, e.id, 'miss'));
-                    setFeedback(`这里指“${e.zh}”。${e.question.why} 已安排 10 分钟内再练。`);
+                    const near = peers.find((p) => p.meaning === answer);
+                    update(recordKnowledge(state, e.id, 'miss', near?.term));
+                    setFeedback(
+                      `这里指“${e.zh}”。${near ? '你选的“' + answer + '”更接近 ' + near.term + '。' : ''}${e.question.why} 已安排 10 分钟内再练。`,
+                    );
                   }
                 }}
               >
@@ -364,7 +384,7 @@ export function KnowledgePage({
                 )}
               </div>
               <p className="small-text muted">
-                理解题不代表掌握；场景辨认与应用后安排 1/3/7/14
+                理解题不代表掌握。独立回忆与应用后安排 1/3/7/14
                 天复习。IELTS/TOEFL/六级为原创选编方向，并非完整官方词表或考试分数预测。
               </p>
               {state.records[e.id]?.lastOutput && (
@@ -381,9 +401,12 @@ export function KnowledgePage({
         <>
           <section className="card private-reading">
             <h2>从我的资料发现知识</h2>
+            <button className="button ghost" onClick={onBooks}>
+              进入书本课程 · 导入 PDF 或扫描图
+            </button>
             <p>
               粘贴或导入个人 TXT/Markdown
-              笔记（最多200KB），仅在当前页面内存处理；不自动保存、上传模型或进入GitHub。当前只匹配已审核知识，PDF/教材章节解析后续扩展。
+              笔记（最多200KB），仅在当前页面内存处理；不自动保存、上传模型或进入GitHub。下方用于快速查找课内词条。扫描书和长文可以进入书本课程，校对后按原文练习。
             </p>
             <label>
               私人学习资料
@@ -421,6 +444,17 @@ export function KnowledgePage({
               清除私人资料
             </button>
             {uploadStatus && <p role="status">{uploadStatus}</p>}
+            {privateText.trim() && (
+              <div className="reading-preview">
+                <h3>点词阅读</h3>
+                <p className="muted small-text">
+                  下方显示前 1,200 个字符。点词可查看常用义，长文可从书本课程分段阅读。
+                </p>
+                <p lang="en">
+                  <LearningText text={privateText.slice(0, 1200)} />
+                </p>
+              </div>
+            )}
             <div className="row wrap">
               {related.map((e) => (
                 <button className="button ghost" key={e.id} onClick={() => choose(e.id)}>
@@ -436,7 +470,7 @@ export function KnowledgePage({
             <h2>来源与版权</h2>
             <p>
               当前共 {knowledgeEntries.length} 个原创词语与知识单元，含{' '}
-              {coreKnowledgeEntries.length} 个核心单元，另有 1154
+              {coreKnowledgeEntries.length} 个核心单元，另有 {glossaryCount} 条中文常用释义和 1154
               个授权英文词典词条。官方资源链接供学习参考；本站课程为原创选编，非
               Cambridge/IELTS/TOEFL 官方授权教材，不转载受保护的书籍、真题或官方释义。
             </p>

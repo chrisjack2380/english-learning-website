@@ -4,6 +4,7 @@ import { Check, ArrowRight, Lightbulb } from 'lucide-react';
 import { matches, type Question } from '../content';
 import { exerciseOptions } from '../option-order';
 import { Speak, VoiceInput } from './Speech';
+import { SentenceFrame } from './SentenceFrame';
 import { LearningText } from './KnowledgeContext';
 
 export function Exercise({
@@ -11,16 +12,24 @@ export function Exercise({
   onDone,
   number,
   review = false,
+  supported = false,
+  onSupport,
 }: {
   question: Question;
   onDone: (firstCorrect: boolean) => void;
   number?: string;
   review?: boolean;
+  supported?: boolean;
+  onSupport?: () => void;
 }) {
   const [confirmed, setConfirmed] = useState(false);
   const [answer, setAnswer] = useState('');
   const [feedback, setFeedback] = useState<'correct' | 'wrong' | null>(null);
-  const [missed, setMissed] = useState(false);
+  const [missed, setMissed] = useState(supported);
+  function support() {
+    if (!missed) onSupport?.();
+    setMissed(true);
+  }
   const [showText, setShowText] = useState(false);
   function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -28,7 +37,7 @@ export function Exercise({
       ? confirmed && /[a-z]{2}/i.test(answer) && grammarIssues(answer).length === 0
       : matches(answer, question);
     setFeedback(good ? 'correct' : 'wrong');
-    if (!good) setMissed(true);
+    if (!good) support();
   }
   return (
     <div className="exercise">
@@ -43,7 +52,7 @@ export function Exercise({
             type="button"
             className="text-button"
             onClick={() => {
-              if (!showText && !feedback) setMissed(true);
+              if (!showText && !feedback) support();
               setShowText(!showText);
             }}
           >
@@ -88,6 +97,21 @@ export function Exercise({
           </fieldset>
         ) : (
           <>
+            {review && feedback !== 'correct' && question.sample && (
+              <SentenceFrame
+                sample={question.sample}
+                draft={answer}
+                onSupport={support}
+                onUse={(text) => {
+                  setAnswer(text);
+                  setFeedback(null);
+                  setConfirmed(false);
+                }}
+              />
+            )}
+            {review && missed && (
+              <p className="small-text muted">本题已经借助提示或重试，完成后会安排短期巩固。</p>
+            )}
             <label className="field-label" htmlFor="written-answer">
               你的英文回答
             </label>
@@ -144,7 +168,7 @@ export function Exercise({
             <p>{question.explanation}</p>
             {feedback === 'wrong' && (
               <p>
-                <Lightbulb size={15} /> 参考：<span lang="en">{question.sample}</span>
+                <Lightbulb size={15} /> 本课参考 <span lang="en">{question.sample}</span>
               </p>
             )}
           </div>

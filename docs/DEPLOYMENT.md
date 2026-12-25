@@ -1,6 +1,8 @@
 # GitHub Pages 在线交付
 
-当前发布：第三阶段源码93ea6ab，Pages run[38315384715](https://github.com/chrisjack2380/english-learning-website/actions/runs/38315384715)构建/部署/实际HTTPS53项全部成功，常规CI通过。网址保持不变，具体时间与截图证据见HANDOFF.md、TESTING.md；无需重新配置Pages或私人Token。
+最新发布状态以 [测试记录](TESTING.md) 和 [交接](../HANDOFF.md) 顶部为准。当前站点仍使用原 GitHub Pages 地址。`npm ci` 后构建需包含 `reader/` 中的站内资源。不要单独发布 `assets/` 或手动解压语言包。生产检查时需验证 PDF worker、OCR worker、对应的 CPU 核心、两个训练数据文件的真实识别及 CSP。阅读器的首次下载和整站部署体积需分开报告。
+
+历史记录中，第三阶段源码93ea6ab，Pages run[38315384715](https://github.com/chrisjack2380/english-learning-website/actions/runs/38315384715)构建/部署/实际HTTPS53项全部成功，常规CI通过。网址保持不变，具体时间与截图证据见HANDOFF.md、TESTING.md；无需重新配置Pages或私人Token。
 
 关联 REQUIREMENTS.md、RULES.md、HANDOFF.md。用户要求开发者完成发布与在线验收，并选择 GitHub Pages；用户只在在线网站测试。
 

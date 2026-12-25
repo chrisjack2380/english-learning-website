@@ -2,7 +2,11 @@
 
 先核对 REQUIREMENTS 的输入先行当前基准与 [教学引擎](TEACHING-ENGINE.md)。新增生活过程在 life-content.ts 增加结构化数据，共用 JourneyPlayer；阶段、词语、表达、听力、填空和简单回应须保持连贯。新增知识先有含义、搭配、区别、理解题和应用任务，再进入场景。稳定 ID 关系到已有进度，标题可以改，ID 不随意变。
 
-扩展题目须保持同题刷新顺序稳定，使用 `option-order.ts` 的任务键，复用 guided 阶段时须带课程身份。生活词语在 `context-practice.ts` 配消歧线索和不含答案的首级提示，听力与回应需逐项核对目标和错误选项。增加知识单元时检查 `knowledgeRoute` 的场景、阶段与锁定状态。运行 answer-quality、course-order、knowledge-quality 和浏览器回归。不要在缺乏次日独立表达证据时批量复制换境试点。
+扩展题目须保持同题刷新顺序稳定，使用 `option-order.ts` 的任务键，复用 guided 阶段时须带课程身份。生活词语在 `context-practice.ts` 配消歧线索和不含答案的首级提示，听力与回应需逐项核对目标和错误选项。增加知识单元时检查 `knowledgeRoute` 的场景、阶段与锁定状态。运行 answer-quality、course-order、knowledge-quality 和浏览器回归。换境任务逐段核对真实情境、事实和音频，保持自愿，不将选练覆盖率当作次日独立表达表现。
+
+- 扩展词条时同步检查 `src/learner-glossary.json` 与 `src/contrasts.json`。每个词配置三个用法相近但意义不同的对比项，词形与实际例句需一致。旧题保留数组下标含义，它与已保存的易混项有关。不要按词表顺序或个人最近所学自动填充干扰项。
+- 句框用 `src/response-frames.json` 配置目标片段与功能提示。换境在 `src/transfer-tasks.json` 维护，优先使用本段已有音频。运行 `src/recall.test.ts`、`tests/recall.e2e.ts` 和完整回归。
+- [书本课程](BOOKS.md) 只允许使用已校对的原文定位练习。新增解析组件须更新 `book-assets.ts`、许可和子路径验证。测试资料在内存中自建。
 
 ## 数据驱动场景库
 

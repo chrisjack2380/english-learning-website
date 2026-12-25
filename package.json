@@ -17,9 +17,13 @@
     "check:security": "node scripts/check-security.ts"
   },
   "dependencies": {
+    "@tesseract.js-data/chi_sim": "1.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
     "lucide-react": "1.53.0",
+    "pdfjs-dist": "6.5.438",
     "react": "19.3.0",
     "react-dom": "19.3.0",
+    "tesseract.js": "7.0.0",
     "three": "0.186.1"
   },
   "devDependencies": {

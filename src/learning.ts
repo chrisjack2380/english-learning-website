@@ -16,6 +16,7 @@ export type SkillRecord = {
   due: number;
   interval: number;
   correctReviews: number;
+  pendingSupport?: boolean;
 };
 export type Attempt = { lessonId: string; correct: number; total: number; at: number };
 export type LearningState = {
@@ -107,6 +108,7 @@ export function parseState(raw: string): LearningState {
       !['review', 'learned'].includes(v.status) ||
       !finite(v.due) ||
       ![0, 1, 3, 7, 14].includes(v.interval) ||
+      (v.pendingSupport !== undefined && typeof v.pendingSupport !== 'boolean') ||
       !finite(v.correctReviews)
     )
       throw new Error('知识记录格式错误');
@@ -198,7 +200,13 @@ export function parseState(raw: string): LearningState {
     skills: Object.fromEntries(
       Object.entries(s.skills).map(([id, v]) => [
         id,
-        { status: v.status, due: v.due, interval: v.interval, correctReviews: v.correctReviews },
+        {
+          status: v.status,
+          due: v.due,
+          interval: v.interval,
+          correctReviews: v.correctReviews,
+          ...(v.pendingSupport ? { pendingSupport: true } : {}),
+        },
       ]),
     ),
     attempts: s.attempts.map((a) => ({
@@ -292,6 +300,7 @@ export function reviewSkill(
   now = Date.now(),
 ): LearningState {
   const old = s.skills[id];
+  if (old?.pendingSupport) correct = false;
   // Voluntary early practice never advances the spaced review schedule.
   if (!old || (correct && old.due > now)) return s;
   const streak = correct ? old.correctReviews + 1 : 0;

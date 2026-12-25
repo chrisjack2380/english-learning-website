@@ -8,6 +8,16 @@ import { beginnerVocabulary } from './beginner-teaching';
 import { replyTranslations } from './translations';
 import basicExpressions from './basic-expressions.json' with { type: 'json' };
 
+// Same topic, one meaningful difference. Matching the whole first line avoids
+// coupling listening alternatives to a route ID or to unrelated later turns.
+const beginnerListening = new Map([
+  ['Hello!', ['回头见！', '欢迎回来！']],
+  ['One cup or two cups?', ['一个杯子还是三个杯子？', '两个杯子还是三个杯子？']],
+  ['Hi! What would you like?', ['你好！你想要多大的？', '你好！你还想再要一杯吗？']],
+  ['Where is the cup?', ['哪个是你的杯子？', '杯子里有什么？']],
+  ['Hello. Can I help you?', ['你好，能帮帮我吗？', '你好，你需要我带路吗？']],
+]);
+
 function guidedResponse(scene: CommunicationScene, challenge: boolean): JourneyStage['output'] {
   const simple = adultOutput(scene.id);
   const [first, , later, final] = scene.turns;
@@ -162,7 +172,10 @@ export function basicJourney(scene: Scene, id: string, focusTerm?: string): Lear
           line: first.line,
           zh: first.zh,
           question: '这句话的意思是什么？',
-          options: [...new Set(scene.turns.map((t) => t.zh))].slice(0, 3),
+          options: [
+            first.zh,
+            ...(beginnerListening.get(first.line) ?? scene.turns.slice(1, 3).map((t) => t.zh)),
+          ],
           answer: first.zh,
           why: first.feedback,
         },

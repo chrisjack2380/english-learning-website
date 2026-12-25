@@ -6,7 +6,7 @@ import { scenes } from './content';
 import { lifeJourneys } from './life-content';
 import { officeLab } from './office-lab';
 import { contextRecall, stageRecallTerms } from './context-practice';
-import { optionOrder } from './option-order';
+import { contrastsFor, orderedChoices } from './recall';
 
 describe('knowledge checks and entry points', () => {
   it('spreads the correct meanings and recall words over all three slots without stock distractors', () => {
@@ -22,14 +22,16 @@ describe('knowledge checks and entry points', () => {
       const others = reviewAlternatives(e);
       expect(others, e.id).toHaveLength(2);
       expect(others).not.toContain(e.term);
-      expect(others.map((term) => lookupKnowledge(term)?.zh).sort()).toEqual(
-        options.filter((v) => v !== answer).sort(),
-      );
+      expect(
+        contrastsFor(e.term)
+          .map((p) => p.meaning)
+          .sort(),
+      ).toEqual(options.filter((v) => v !== answer).sort());
       const pair = others.slice().sort().join('|');
       repeatedPairs.set(pair, (repeatedPairs.get(pair) || 0) + 1);
       const q = contextRecall(e, others);
       expect(q.hint.toLowerCase(), e.id).not.toContain(e.term.toLowerCase());
-      const shuffled = optionOrder(q.options, e.id, 'word-review');
+      const shuffled = orderedChoices(e.term, contrastsFor(e.term), 0, 'word-review');
       review[shuffled.indexOf(q.answer)]++;
     }
     expect(Math.max(...repeatedPairs.values())).toBeLessThan(6);

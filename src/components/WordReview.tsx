@@ -1,79 +1,67 @@
 import { useRef, useState } from 'react';
-import { contextRecall } from '../context-practice';
-import { knowledgeEntries, reviewAlternatives } from '../knowledge';
+import { knowledgeEntries } from '../knowledge';
 import { dueWordIds, recordKnowledge } from '../knowledge-learning';
+import { recallRound } from '../recall';
+import { contextRecall } from '../context-practice';
 import { useKnowledge } from './KnowledgeContext';
 import { Speak } from './Speech';
-import { optionOrder } from '../option-order';
+import { ContrastNotes, RecallTask } from './RecallTask';
+
 export function WordReview() {
   const k = useKnowledge();
   const [queue, setQueue] = useState(() => dueWordIds(k.state));
   const heading = useRef<HTMLHeadingElement>(null);
-  const [index, setIndex] = useState(0),
-    [choice, setChoice] = useState(''),
-    [feedback, setFeedback] = useState(''),
-    [checked, setChecked] = useState(false),
-    [hint, setHint] = useState(false);
+  const [index, setIndex] = useState(0);
+  const [checked, setChecked] = useState<{
+    feedback: string;
+    answer: string;
+    round: number;
+    confusedWith?: number;
+  } | null>(null);
+  const [streak, setStreak] = useState({ independent: 0, assisted: 0, retry: 0 });
   const e = knowledgeEntries.find((e) => e.id === queue[index]);
-  const recall = e && contextRecall(e, reviewAlternatives(e));
-  const assisted = !!(e && k.state.records[e.id]?.pendingHint);
+  const record = e && k.state.records[e.id];
+  const round = recallRound(record);
+  const assisted = !!record?.pendingHint;
   return (
     <section className="card word-review">
       <h2 ref={heading} tabIndex={-1}>
         场景词语复习
       </h2>
-      {e && recall ? (
+      {e ? (
         <>
-          <p>
-            主动回忆 {index + 1} / {queue.length}
-          </p>
-          <p>{recall.prompt}</p>
-          {recall.clue && <p>{recall.clue}</p>}
-          <h3 lang={e.term === e.example ? 'zh-CN' : 'en'}>{recall.line}</h3>
-          {!checked && (
-            <>
-              <button
-                className="text-button"
-                aria-expanded={hint}
-                onClick={() => {
-                  if (!hint && !assisted) k.update(recordKnowledge(k.state, e.id, 'hint'));
-                  setHint(!hint);
-                }}
-              >
-                {hint ? '收起提示' : '需要一点提示'}
-              </button>
-              {assisted && <p className="muted small-text">这题用过提示，答对后会安排短期巩固。</p>}
-              {hint && <p className="note">{recall.hint}</p>}
-            </>
-          )}
-          <div className="guided-options" role="group" aria-label="词语复习选项">
-            {optionOrder(recall.options, e.id, 'word-review').map((o) => (
-              <button
-                key={o}
-                disabled={checked}
-                aria-pressed={choice === o}
-                onClick={() => setChoice(o)}
-              >
-                {o}
-              </button>
-            ))}
+          <div className="recall-count">
+            <span>
+              主动回忆 {index + 1} / {queue.length}
+            </span>
+            <progress
+              className="word-progress"
+              aria-label="词语复习进度"
+              value={index + Number(!!checked)}
+              max={queue.length}
+            />
           </div>
           {checked ? (
             <>
               <p className="note" role="status">
-                {feedback}
+                {checked.feedback}
               </p>
-              <p lang="en">{e.example}</p>
+              <p className="english" lang="en">
+                {e.example}
+              </p>
               <p>{e.translation}</p>
               <Speak text={e.example} />
+              <ContrastNotes
+                entry={e}
+                round={checked.round}
+                confusedWith={checked.confusedWith}
+                picked={checked.answer}
+              />
               <button
                 className="button primary"
                 onClick={() => {
                   setIndex(index + 1);
-                  setChecked(false);
-                  setChoice('');
-                  setFeedback('');
-                  setHint(false);
+                  setChecked(null);
                   heading.current?.focus();
                 }}
               >
@@ -81,23 +69,48 @@ export function WordReview() {
               </button>
             </>
           ) : (
-            <button
-              className="button primary"
-              disabled={!choice}
-              onClick={() => {
-                const right = choice === recall.answer;
-                const event = !right ? 'miss' : assisted ? 'assisted' : 'recognize';
-                k.update(recordKnowledge(k.state, e.id, event));
-                setFeedback(
-                  event === 'recognize'
-                    ? `独立回忆正确。这里用 ${e.term}（${e.zh}）。`
-                    : `${right ? '借助提示答对了。' : '再看一次原句。'} 这里用 ${e.term}（${e.zh}）。已安排 10 分钟内再练。`,
-                );
-                setChecked(true);
+            <RecallTask
+              key={e.id}
+              entry={e}
+              review
+              round={round}
+              confusedWith={record?.confusedWith}
+              assisted={assisted}
+              onSupport={() => k.update(recordKnowledge(k.state, e.id, 'hint'))}
+              onCheck={({ correct, answer, selected, detail }) => {
+                const event = !correct
+                  ? 'miss'
+                  : selected
+                    ? 'select'
+                    : assisted
+                      ? 'assisted'
+                      : 'recall';
+                const kind = !correct ? 'retry' : selected || assisted ? 'assisted' : 'independent';
+                const note =
+                  kind === 'independent'
+                    ? '独立回忆正确。'
+                    : kind === 'assisted'
+                      ? selected
+                        ? '看选项后辨认正确。'
+                        : '借助提示答对了。'
+                      : detail || '和课内原词不同，只核对本课用语。';
+                k.update(recordKnowledge(k.state, e.id, event, correct ? '' : answer));
+                setStreak({ ...streak, [kind]: streak[kind] + 1 });
+                setChecked({
+                  answer,
+                  round,
+                  confusedWith: record?.confusedWith,
+                  feedback:
+                    note +
+                    ' 本课目标是 ' +
+                    contextRecall(e, []).form +
+                    '（' +
+                    e.zh +
+                    '）。' +
+                    (kind === 'independent' ? '' : '已安排 10 分钟内再练。'),
+                });
               }}
-            >
-              检查词语回忆
-            </button>
+            />
           )}
         </>
       ) : (
@@ -106,6 +119,11 @@ export function WordReview() {
             {queue.length ? '本轮词语复习已记录。' : '当前没有到期词语。'}
             辨认正确与自主使用分别记录。
           </p>
+          {queue.length > 0 && (
+            <p className="note">
+              独立回忆 {streak.independent} · 借助后答对 {streak.assisted} · 再练 {streak.retry}
+            </p>
+          )}
           <button
             className="text-button"
             onClick={() => {
@@ -120,9 +138,8 @@ export function WordReview() {
                   .map((e) => e.id),
               );
               setIndex(0);
-              setChoice('');
-              setChecked(false);
-              setHint(false);
+              setChecked(null);
+              setStreak({ independent: 0, assisted: 0, retry: 0 });
               heading.current?.focus();
             }}
           >

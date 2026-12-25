@@ -153,5 +153,5 @@ it('legacy full-word evidence remains valid and a sentence task retains its comm
       .stages[stage.id].completed,
   ).toBe(true);
   const phrase = lookupKnowledge(stage.expressions[0][0])!;
-  expect(contextRecall(phrase, ['Could we leave later?']).line).toBe(phrase.usage);
+  expect(contextRecall(phrase, ['Could we leave later?']).line).toBe(phrase.translation);
 });

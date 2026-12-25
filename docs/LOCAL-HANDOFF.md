@@ -1,10 +1,12 @@
 # 本机与其他智能体接手指南
 
-更新于 2026-12-25（Asia/Shanghai）。当前开发在 Windows 本机，GitHub Pages 继续使用原地址。已完成从 `8039755` 起的连续学习升级。先看 [本轮交接](../HANDOFF.md) 和 [量化验收](TESTING.md)。
+更新于 2026-12-26（Asia/Shanghai）。当前开发在 Windows 本机，GitHub Pages 继续使用原地址。本轮从 `2b0d7b6` 升级复习、词典和书本课程。先看 [本轮交接](../HANDOFF.md) 和 [量化验收](TESTING.md)。
 
 **本轮预览** 使用 `http://127.0.0.1:5191/`。重启可在项目目录运行 `node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 5191 --strictPort`。此前 5173、当前 5191 与线上地址各自保存数据，切换地址不会自动迁移。生产回归使用 4173，线上测试不启动本地服务。测试前清除当前终端遗留的 SITE_URL 环境设置，避免把本地图片放入线上目录。
 
-**恢复与回退** 先导出学习备份。读取失败时保留原始副本和临时学习备份，不清空或覆盖。多标签冲突先导出各自记录。仅在独立浏览器核对导入结果，确认后才替换需要恢复的档案。若需撤回换境，先关闭 `TransferPractice.tsx` 的试点配置，保持读取与保存支持。若需撤回其他界面改动，在原分支做普通修复提交，参照 `8039755` 的相关文件，保留新读档保护和可选字段。避免老版本丢弃重练和提示记录。复跑生产回归后再快进发布，不回退分支指针。
+**恢复与回退** 先导出学习备份。读取失败时保留原始副本和临时学习备份，不清空或覆盖。多标签冲突先导出各自记录。仅在独立浏览器核对导入结果，确认后才替换需要恢复的档案。书架和未完成校对另行导出，按 [书本课程指南](BOOKS.md) 恢复。版本回退可参照 `2b0d7b6` 做普通修复或反向提交，保留新增记录的兼容读取和书本导出入口，再执行生产回归和快进发布。旧站不显示书架，旧版重存可能丢弃新提示字段。不要清空站点数据或强行回退分支。
+
+**安装与验收** 在项目根目录运行 `npm ci`。运行 `npm run format:check`、`npm test` 和 `$env:VITE_BASE_PATH='/english-learning-website/'; npm run test:production`。发布后运行 `$env:SITE_URL='https://chrisjack2380.github.io/english-learning-website/'; npm run test:online`。备份和测试截图存放在仓库忽略的 `output/local/` 或 `output/online/`，避免把个人资料作为测试素材。
 
 本机接手已建立 `E:\appdevelop\english-learning-website`，分支仍为 `feat/english-learning-mvp`，起点 `3b10287`。本机 Node 24.15.0 / npm 11.12.1 可安装并启动项目，开发地址 `http://127.0.0.1:5173/`；仓库 CI 继续使用 `.node-version` 指定的版本。本机实测与后续发布结果见 HANDOFF / TESTING 顶部，不能沿用历史云结果。
 

@@ -44,13 +44,7 @@ async function discover(page: Page, s: JourneyStage) {
 async function recognition(page: Page, s: JourneyStage) {
   await page.getByRole('button', { name: '开始情境回忆', exact: true }).click();
   for (const term of stageRecallTerms(s)) {
-    await page
-      .getByRole('group', { name: '情境回忆选项' })
-      .getByRole('button', {
-        name: term,
-        exact: true,
-      })
-      .click();
+    await page.getByLabel('情境回忆作答').fill(term);
     await page.getByRole('button', { name: '理解并继续', exact: true }).click();
   }
 }
@@ -191,18 +185,16 @@ test('wrong recognition retains a short review and unknown paraphrases are not l
   await discover(page, s);
   await page.getByRole('button', { name: '学习词汇与表达' }).click();
   await page.getByRole('button', { name: '开始情境回忆' }).click();
-  const q = { answer: s.words[0][0], options: s.words.map((w) => w[0]) };
+  await page.getByRole('button', { name: '辨析易混项' }).click();
   await page
     .getByRole('group', { name: '情境回忆选项' })
-    .getByRole('button', { name: q.options.find((o) => o !== q.answer)!, exact: true })
+    .getByRole('button', { name: 'get up', exact: true })
     .click();
   await page.getByRole('button', { name: '理解并继续', exact: true }).click();
   await expect(page.locator('.journey-lesson p.note[role=status]')).toContainText('再读一次');
+  await page.getByRole('button', { name: '返回填写' }).click();
   for (const term of stageRecallTerms(s)) {
-    await page
-      .getByRole('group', { name: '情境回忆选项' })
-      .getByRole('button', { name: term, exact: true })
-      .click();
+    await page.getByLabel('情境回忆作答').fill(term);
     await page.getByRole('button', { name: '理解并继续', exact: true }).click();
   }
   await page
@@ -240,10 +232,8 @@ test('due word recall updates the word bank and learning backup excludes private
   await page.reload();
   await page.getByRole('button', { name: '开始今天的学习' }).click();
   await expect(page.getByRole('heading', { name: '场景词语复习' })).toBeVisible();
-  await page
-    .getByRole('group', { name: '词语复习选项' })
-    .getByRole('button', { name: 'wake up', exact: true })
-    .click();
+  await expect(page.getByRole('group', { name: '词语复习选项' })).toHaveCount(0);
+  await page.getByLabel('独立回忆词语').fill('wake up');
   await page.getByRole('button', { name: '检查词语回忆' }).click();
   await page.getByRole('button', { name: '继续词语复习' }).click();
   const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), STORAGE_KEY);

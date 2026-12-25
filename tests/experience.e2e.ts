@@ -23,10 +23,7 @@ async function outputStep(page: Page, office = true) {
   await page.getByRole('button', { name: '学习词汇与表达' }).click();
   await page.getByRole('button', { name: '开始情境回忆' }).click();
   for (const term of stageRecallTerms(s)) {
-    await page
-      .getByRole('group', { name: '情境回忆选项' })
-      .getByRole('button', { name: term, exact: true })
-      .click();
+    await page.getByLabel('情境回忆作答').fill(term);
     await page.getByRole('button', { name: '理解并继续' }).click();
   }
   await page
@@ -215,10 +212,7 @@ for (const action of ['visible', 'hidden', 'reload'])
       await page.reload();
       await page.getByRole('button', { name: '开始今天的学习' }).click();
     }
-    await page
-      .getByRole('group', { name: '情境回忆选项' })
-      .getByRole('button', { name: 'wake up', exact: true })
-      .click();
+    await page.getByLabel('情境回忆作答').fill('wake up');
     await page.getByRole('button', { name: '理解并继续' }).click();
     const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), STORAGE_KEY);
     expect(saved.knowledge.records['wake-up'].understood).toBe(false);
@@ -361,12 +355,11 @@ test('keyboard can progress from discovery to recall without revealing an answer
   await page.keyboard.press('Enter');
   await expect(page.getByRole('heading', { name: '让词语回到真实表达里。' })).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: '需要一点提示' })).toBeFocused();
+  await expect(page.getByLabel('情境回忆作答')).toBeFocused();
+  await expect(page.locator('.world-word-elements button')).toHaveCount(0);
+  await page.getByRole('button', { name: /回看场景与词卡/ }).click();
   await page.locator('.world-word-elements button').first().click();
-  await page
-    .getByRole('group', { name: '情境回忆选项' })
-    .getByRole('button', { name: 'wake up' })
-    .click();
+  await page.getByLabel('情境回忆作答').fill('wake up');
   await page.getByRole('button', { name: '理解并继续' }).click();
   const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), STORAGE_KEY);
   expect(saved.knowledge.records['wake-up'].assisted).toBe(1);
