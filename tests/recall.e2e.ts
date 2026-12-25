@@ -176,6 +176,10 @@ test('word lookups explain everyday forms and phrases at the clicked location wh
   for (const [key, meaning] of [
     ['ordered', '点过的'],
     ['meetings', '会议'],
+    ['context', '上下文'],
+    ['fewer', '更少的'],
+    ['comparison', '对照'],
+    ['used to', '被用来'],
     ['constructor', '本地词典暂未收录'],
   ]) {
     await page.getByLabel('搜索知识').fill(key);

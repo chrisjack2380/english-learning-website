@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { knowledgeEntries, lookupKnowledge } from './knowledge';
+import { knowledgeEntries, knowledgeRoute, lookupKnowledge } from './knowledge';
+import { knowledgeToScene } from './knowledge-application';
 import { freshKnowledge, recordKnowledge, parseKnowledge, dueWordIds } from './knowledge-learning';
 import { lifeJourneys } from './life-content';
 import { officeLab } from './office-lab';
@@ -80,6 +81,47 @@ describe('input first, then retrieval', () => {
     const unknown = [...bookOfWords(texts)].filter((w) => !dictionaryEntry(w).meaning);
     expect(unknown).toEqual([]);
   });
+  it('includes spoken lines, definitions, knowledge dialogues and response alternatives in the reading glossary', () => {
+    const texts = Object.keys(clips);
+    for (const e of knowledgeEntries) {
+      texts.push(e.en);
+      if (knowledgeRoute(e).kind !== 'communication') continue;
+      const scene = knowledgeToScene(e.id);
+      texts.push(
+        ...scene.responseAlternatives!,
+        ...(scene.exampleGap || []),
+        ...scene.expressions.flatMap((x) => [x.basic, x.natural, x.fluent]),
+        ...scene.turns.flatMap((t) => [t.line, t.sample, t.followUp]),
+      );
+    }
+    for (const j of journeys) {
+      texts.push(j.english);
+      for (const s of j.stages) {
+        const t = transferFor(s)!;
+        texts.push(
+          ...s.words.flatMap((w) => [w[0], w[2], w[5]]),
+          ...s.cloze.alternatives,
+          ...s.output.options,
+          ...s.output.equivalents,
+          t.line,
+          t.model,
+        );
+      }
+    }
+    for (const s of communicationScenes) texts.push(s.english, ...s.turns.map((t) => t.followUp));
+    for (const s of scenes)
+      texts.push(s.english, ...s.turns.flatMap((t) => [...t.options, ...(t.equivalents || [])]));
+    for (const l of lessons)
+      texts.push(
+        l.english,
+        ...l.examples.map((x) => x.en),
+        ...[...l.questions, l.review].flatMap((q) => [q.sample, ...(q.options || [])]),
+      );
+    const missing = [...bookOfWords(texts)].filter(
+      (word) => !/[\u3400-\u9fff]/u.test(dictionaryEntry(word).meaning || ''),
+    );
+    expect(missing).toEqual([]);
+  });
   it('covers everyday numbers, calendars, travel and English textbook terms offline', () => {
     // A separate fixed reading sample. Do not count it as part of the built-in course.
     const words = `
@@ -123,6 +165,18 @@ describe('input first, then retrieval', () => {
     });
     expect(dictionaryEntry('fifteen').meaning).toBe('十五');
     expect(dictionaryEntry('fifty').meaning).toBe('五十');
+    expect(dictionaryEntry('fewer')).toMatchObject({
+      lemma: 'few',
+      meaning: expect.stringContaining('更少'),
+    });
+    expect(dictionaryEntry('lives').meaning).toContain('居住');
+    expect(dictionaryEntry('lives').meaning).toContain('生命');
+    expect(dictionaryEntry('used to').meaning).toContain('被用来');
+    const context = 'That rule applies to all three groups.';
+    expect(phraseAt(context, context.indexOf('applies'))).toMatchObject({
+      lemma: 'apply to',
+      meaning: expect.stringContaining('适用于'),
+    });
     expect(dictionaryEntry('May').meaning).toContain('五月');
     expect(dictionaryEntry('leaves').meaning).toContain('叶');
     expect(dictionaryEntry('means').meaning).toContain('手段');
