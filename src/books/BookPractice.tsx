@@ -15,7 +15,7 @@ import {
   type StudyItem,
 } from './course';
 import { firstDifference, nearbyWords, references, scrambled, type Neighbor } from './exercises';
-import { bookFrame, dialogueCue, readingCues, retellingChecks } from './guidance';
+import { bookFrame, dialogueCue, readingCues, retellingChecks, rowNote } from './guidance';
 
 const labels = ['观察原文', '回想关键词', '还原句子', '试着转述', '本次记录'];
 const outcomes = {
@@ -50,7 +50,8 @@ export function BookPractice({
   const [examples, showExamples] = useState<ReturnType<typeof references>>();
   const [typed, setTyped] = useState('');
   const [unlocked, setUnlocked] = useState(false);
-  const [step, setStep] = useState(0);
+  const [wordHint, setWordHint] = useState<'initial' | 'compare' | 'show'>();
+  const [compared, setCompared] = useState(false);
   const [rebuild, setRebuild] = useState('');
   const [tiles, setTiles] = useState(false);
   const [framed, setFramed] = useState(false);
@@ -78,6 +79,7 @@ export function BookPractice({
   const cues = useMemo(() => readingCues(line), [line]);
   const turn = useMemo(() => dialogueCue(page.text, item.line), [page.text, item.line]);
   const frame = bookFrame(line, spans[focus]);
+  const note = useMemo(() => rowNote(page.text, item.line), [page.text, item.line]);
   const peers = useMemo(
     () => nearbyWords(pool, target, line, item.page),
     [pool, target, line, item.page],
@@ -89,6 +91,7 @@ export function BookPractice({
   );
   const chunks = useMemo(() => chunksOf(line), [line]);
   const order = useMemo(() => scrambled(chunks, item.id + '/' + round), [chunks, item.id, round]);
+  const single = spans.length === 1 && chunks.length === 1;
   const sentence = tiles ? positions.map((i) => chunks[i]).join(' ') : rebuild;
   function help() {
     if (!record?.pending) save({ ...record, focus, pending: true });
@@ -112,7 +115,9 @@ export function BookPractice({
     if (!typed.trim()) return;
     if (sameQuote(typed, target)) {
       setUnlocked(true);
-      notify('与原文一致。把它放回整句，再读一遍。');
+      notify(
+        single ? '与原词一致。想一想这个词在书中的意思。' : '与原文一致。把它放回整句，再读一遍。',
+      );
     } else {
       help();
       const peer = peers.find((p) => sameQuote(typed, p.term));
@@ -148,15 +153,18 @@ export function BookPractice({
         <span className="tag">原文依据 · 第 {item.page} 页</span>
       </div>
       <ol className="book-steps" aria-label="书本练习步骤">
-        {labels.map((label, n) => (
-          <li
-            key={n}
-            aria-current={n === phase ? 'step' : undefined}
-            className={n < phase ? 'done' : ''}
-          >
-            {n + 1} · {label}
-          </li>
-        ))}
+        {labels.map((label, n) =>
+          chunks.length === 1 && n === 2 ? null : (
+            <li
+              key={n}
+              aria-current={n === phase ? 'step' : undefined}
+              className={n < phase ? 'done' : ''}
+            >
+              {n + 1 - Number(chunks.length === 1 && n > 2)} ·{' '}
+              {single && n === 1 ? '回想单词' : label}
+            </li>
+          ),
+        )}
       </ol>
       <article className="card book-block practice-sheet">
         <div className="row spread wrap">
@@ -164,10 +172,10 @@ export function BookPractice({
             {
               [
                 '先读懂这段话',
-                '刚才那句话，少了什么？',
+                single ? '刚才读到的是哪个词？' : '刚才那句话，少了什么？',
                 '把刚才的原句连起来',
                 '合上书，试着说一遍',
-                '这一句，练完了',
+                single ? '这个词，练完了' : '这一句，练完了',
               ][phase]
             }
           </h2>
@@ -211,24 +219,30 @@ export function BookPractice({
                 ))}
               </div>
             )}
-            <h3>选一个想记住的词</h3>
-            <div className="book-chips" role="group" aria-label="选择回想词">
-              {spans.map((s, i) => (
-                <button
-                  key={s.start}
-                  aria-pressed={focus === i}
-                  onClick={() => {
-                    showExamples(undefined);
-                    setFocus(i);
-                    save({ ...record, focus: i });
-                  }}
-                  lang="en"
-                >
-                  {quote(line, s)}
-                </button>
-              ))}
-            </div>
-            <p className="small-text muted">可直接沿用推荐词。下一步会把这个词遮住，先独立回想。</p>
+            {!single && (
+              <>
+                <h3>选一个想记住的词</h3>
+                <div className="book-chips" role="group" aria-label="选择回想词">
+                  {spans.map((s, i) => (
+                    <button
+                      key={s.start}
+                      aria-pressed={focus === i}
+                      onClick={() => {
+                        showExamples(undefined);
+                        setFocus(i);
+                        save({ ...record, focus: i });
+                      }}
+                      lang="en"
+                    >
+                      {quote(line, s)}
+                    </button>
+                  ))}
+                </div>
+                <p className="small-text muted">
+                  可直接沿用推荐词。下一步会把这个词遮住，先独立回想。
+                </p>
+              </>
+            )}
             <div className="book-references">
               <button
                 type="button"
@@ -263,9 +277,19 @@ export function BookPractice({
         )}
         {phase === 1 && (
           <>
-            <p className="english book-line" lang="en">
-              {unlocked ? line : gapText(line, spans[focus])}
-            </p>
+            {!unlocked &&
+              (note ? (
+                <p className="reading-cues">
+                  同一行的原文 · <strong>{note}</strong>
+                </p>
+              ) : spans.length === 1 ? (
+                <p className="muted">回想刚才高亮的单词。想不起来可以看首字母。</p>
+              ) : null)}
+            {(!single || unlocked) && (
+              <p className="english book-line" lang="en">
+                {unlocked ? line : gapText(line, spans[focus])}
+              </p>
+            )}
             {!unlocked && (
               <>
                 <form
@@ -287,36 +311,60 @@ export function BookPractice({
                       notify('');
                     }}
                   />
-                  <div className="row wrap proof-tools">
+                  <div className="row wrap proof-tools book-word-tools">
                     <button className="button primary" type="submit" disabled={!typed.trim()}>
                       核对原词
                     </button>
-                    <button
-                      className="text-button"
-                      type="button"
-                      disabled={step === 3}
-                      onClick={() => {
-                        help();
-                        setStep(step === 1 && peers.length === 0 ? 3 : step + 1);
-                      }}
-                    >
-                      <Lightbulb size={16} />
-                      {step === 0
-                        ? '看首字母'
-                        : step === 1 && peers.length
-                          ? '辨析书中词'
-                          : step === 3
-                            ? '已显示原词'
-                            : '查看原词'}
-                    </button>
+                    {wordHint !== 'show' && (
+                      <>
+                        <button
+                          className="text-button"
+                          type="button"
+                          aria-expanded={wordHint === 'initial'}
+                          onClick={() => {
+                            help();
+                            setWordHint(wordHint === 'initial' ? undefined : 'initial');
+                          }}
+                        >
+                          <Lightbulb size={16} />
+                          {wordHint === 'initial' ? '收起首字母' : '看首字母'}
+                        </button>
+                        {peers.length > 0 && (
+                          <button
+                            className="text-button"
+                            type="button"
+                            aria-expanded={wordHint === 'compare'}
+                            onClick={() => {
+                              help();
+                              setCompared(true);
+                              setWordHint(wordHint === 'compare' ? undefined : 'compare');
+                            }}
+                          >
+                            {wordHint === 'compare' ? '收起书中词' : '辨析书中词'}
+                          </button>
+                        )}
+                        {wordHint && (
+                          <button
+                            className="text-button"
+                            type="button"
+                            onClick={() => {
+                              help();
+                              setWordHint('show');
+                            }}
+                          >
+                            查看原词
+                          </button>
+                        )}
+                      </>
+                    )}
                   </div>
                 </form>
-                {step === 1 && (
+                {wordHint === 'initial' && (
                   <p className="note" lang="en">
                     {initials(target)} · {target.length} 个字符
                   </p>
                 )}
-                {step === 2 && (
+                {wordHint === 'compare' && (
                   <div className="book-chips" role="group" aria-label="书中词语选项">
                     {options.map((t) => (
                       <button
@@ -332,7 +380,7 @@ export function BookPractice({
                     ))}
                   </div>
                 )}
-                {step === 3 && (
+                {wordHint === 'show' && (
                   <p className="note">
                     第 {item.page} 页原词 · <strong lang="en">{target}</strong>，请自己输入一次。
                   </p>
@@ -454,7 +502,7 @@ export function BookPractice({
         )}
         {phase === 1 && unlocked && (
           <>
-            {step === 2 && peers.length > 0 && (
+            {compared && peers.length > 0 && (
               <details>
                 <summary>比较另外的词在书里怎样用</summary>
                 {peers.map((w) => (
@@ -550,6 +598,11 @@ export function BookPractice({
                 <p className="english book-line" lang="en">
                   {line}
                 </p>
+                {note && (
+                  <p className="reading-cues">
+                    同一行的原文 · <strong>{note}</strong>
+                  </p>
+                )}
                 {retellingChecks(line, version).map((t) => (
                   <p key={t} className="proof-warnings">
                     {t}
@@ -561,7 +614,8 @@ export function BookPractice({
                   </p>
                 ))}
                 <p>
-                  核对人物、动作、时间、数量和语气。自己的表达不按字面判错，系统也不会自动认证语义。
+                  {single ? '对照原书，核对词义和用法。' : '核对人物、动作、时间、数量和语气。'}
+                  自己的表达不按字面判错，系统也不会自动认证语义。
                 </p>
                 <div className="row wrap">
                   <button className="button primary" onClick={() => finish('self')}>

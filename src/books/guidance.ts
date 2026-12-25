@@ -66,6 +66,32 @@ export function dialogueCue(text: string, line: Segment) {
   return { role, question: before };
 }
 
+// A prompt may quote a short Chinese annotation on this exact line.
+// Never offer a guessed translation or copy the English answer into the clue.
+export function rowNote(text: string, line: Segment) {
+  const value = quote(text, line);
+  if (subjectWords(value).length > 6 || /[\n?!]/.test(value)) return;
+  const start = text.lastIndexOf('\n', line.start - 1) + 1;
+  const end = text.indexOf('\n', line.end);
+  const left = text.slice(start, line.start);
+  const right = text.slice(line.end, end < 0 ? text.length : end);
+  const han = /[\u3400-\u9fff][\u3400-\u9fff，、；·]{0,45}/gu;
+  // Ignore mixed rows with multiple paired terms rather than present the
+  // wrong Chinese phrase as a cue for a neighboring word.
+  const before = left.match(han),
+    after = right.match(han);
+  if (before && after) return;
+  if (after && /[a-z]/i.test(right.slice(right.indexOf(after[0]) + after[0].length))) return;
+  const middle = after ? right.slice(0, right.indexOf(after[0])) : left;
+  if (
+    after &&
+    /^[^A-Za-z]*$/.test(left) &&
+    !/[a-z]{2}/i.test(middle.replace(/\/[^/\n]{1,90}\/|\[[^\]\n]{1,90}\]|\b[a-z]{1,6}\./gi, ''))
+  )
+    return after[0];
+  if (before && !/[a-z]/i.test(left + right)) return before.at(-1);
+}
+
 export function bookFrame(line: string, focus: Segment) {
   const words = subjectWords(line);
   if (words.length < 3) return;

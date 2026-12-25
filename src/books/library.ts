@@ -1,4 +1,5 @@
 import {
+  currentEdition,
   maxBookLength,
   maxPageLength,
   maxPages,
@@ -40,7 +41,7 @@ export function parseCourse(data: unknown): Course {
   const c = data as Course;
   if (
     !c ||
-    c.version !== 1 ||
+    (c.version !== 1 && c.version !== currentEdition) ||
     typeof c.id !== 'string' ||
     !/^[a-z0-9-]{8,80}$/.test(c.id) ||
     typeof c.title !== 'string' ||
@@ -62,7 +63,7 @@ export function parseCourse(data: unknown): Course {
   )
     throw invalid();
   const pageMap = new Map(pages.map((p) => [p.number, p.text]));
-  const items = new Map(studyItems(pages).map((s) => [s.id, s]));
+  const items = new Map(studyItems(pages, c.version).map((s) => [s.id, s]));
   if (!items.has(c.current)) throw invalid();
   const records: Record<string, Evidence> = {};
   for (const [key, v] of Object.entries(c.records)) {
@@ -105,7 +106,7 @@ export function parseCourse(data: unknown): Course {
     records[key] = entry;
   }
   return {
-    version: 1,
+    version: c.version,
     id: c.id,
     title: c.title.trim(),
     pages,

@@ -1,17 +1,31 @@
 import { english, quote, subjectWords, type StudyItem, type SourcePage } from './course';
 import { optionOrder } from '../option-order';
 
-export type Neighbor = { term: string; page: number; line: string };
+export type Neighbor = {
+  term: string;
+  page: number;
+  line: string;
+  before?: string;
+  after?: string;
+};
 export function bookPool(pages: SourcePage[], items: StudyItem[]) {
   const byPage = new Map(pages.map((p) => [p.number, p.text]));
   const vocabulary = new Map<string, Neighbor>();
   // One source example per spelling, with case and provenance intact.
   for (const item of items) {
     const line = quote(byPage.get(item.page)!, item.line);
-    for (const span of subjectWords(line)) {
+    const words = subjectWords(line);
+    for (const [i, span] of words.entries()) {
       const term = quote(line, span);
       const key = term.toLowerCase();
-      if (!vocabulary.has(key)) vocabulary.set(key, { term, page: item.page, line });
+      if (!vocabulary.has(key))
+        vocabulary.set(key, {
+          term,
+          page: item.page,
+          line,
+          before: i ? quote(line, words[i - 1]).toLowerCase() : undefined,
+          after: words[i + 1] ? quote(line, words[i + 1]).toLowerCase() : undefined,
+        });
     }
   }
   return [...vocabulary.values()];
@@ -51,21 +65,66 @@ export function references(pages: SourcePage[], target: string, item: StudyItem)
   return result;
 }
 
+// These groups rank evidence inside this book only. No word from a
+// category list can become an option unless it occurs on a confirmed page.
+const grammarGroups = [
+  /^(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million)$/,
+  /^(?:i|you|he|she|they|we|it|him|them|us|me|her|its|his|our|their|your|my)$/,
+  /^(?:a|an|the|this|that|these|those|some|any|each|every)$/,
+  /^(?:can|could|will|would|shall|should|must|may|might)$/,
+  /^(?:am|is|are|was|were|be|been|being|do|does|did|has|have|had)$/,
+  /^(?:at|by|for|from|in|into|of|on|to|over|under|with|before|after|without|through)$/,
+  /^(?:who|what|when|where|which|why|how)$/,
+  /^(?:and|or|but|so|because|although|if|while|unless|until)$/,
+  /^(?:not|never|no|yes|again|also|just|still|too|very|quite|now|then|here|there|already|more|less|few|much|many)$/,
+];
+const groupOf = (word: string) => grammarGroups.findIndex((pattern) => pattern.test(word));
+// Only rank by likely role. These cues are deliberately not used for marking.
+const nounCue =
+  /^(?:the|an?|that|this|next|last|first|second|every|our|their|my|her|his|your|no|another|each|its|some|many|several|few|more|less|new|old|front|blue|small|big|large|by|on|in)$/;
+const verbCue =
+  /^(?:to|please|should|will|can|would|could|must|you|they|we|i|he|she|not|might|may)$/;
+function likelyRole(before?: string, after?: string) {
+  if (before && nounCue.test(before)) return 'noun';
+  if (before && verbCue.test(before)) return 'verb';
+  if (after && /^(?:at|from|until|by|to|on|with|the|an?)$/.test(after)) return 'verb';
+}
 export function nearbyWords(pool: Neighbor[], target: string, line: string, page: number) {
-  const present = new Set(subjectWords(line).map((w) => quote(line, w).toLowerCase()));
+  const words = subjectWords(line).map((w) => quote(line, w).toLowerCase());
+  const present = new Set(words);
   const key = target.toLowerCase();
+  const at = words.indexOf(key);
+  const group = groupOf(key);
+  const role = likelyRole(words[at - 1], words[at + 1]);
   const stem = key.slice(0, 2);
   const tail = key.slice(-2);
   const choices: { rank: number; word: Neighbor }[] = [];
   for (const item of pool) {
     const word = item.term.toLowerCase();
-    if (present.has(word) || word.length < 2 || Math.abs(word.length - key.length) > 3) continue;
+    if (present.has(word) || group !== groupOf(word) || (word.length < 2 && group < 0)) continue;
+    // Prefer a similar slot ("the train leaves" / "the bus leaves").
+    const sameBefore = !!item.before && item.before === words[at - 1];
+    const sameAfter = !!item.after && item.after === words[at + 1];
+    const distance = Math.abs(word.length - key.length);
+    const otherRole = likelyRole(item.before, item.after);
+    const sameRole = !!role && role === otherRole;
+    if (
+      group < 0 &&
+      !sameBefore &&
+      !sameAfter &&
+      !sameRole &&
+      (distance > 3 || (role && otherRole))
+    )
+      continue;
     const rank =
-      Number(word.endsWith(tail)) * 5 +
+      Number(sameRole) * 7 +
+      Number(sameBefore) * 9 +
+      Number(sameAfter) * 9 +
+      Number(word.endsWith(tail)) * 4 +
       Number(word.startsWith(stem)) * 4 +
-      Number(key.endsWith('s') === word.endsWith('s')) * 2 +
+      Number(key.endsWith('s') === word.endsWith('s')) * 3 +
       Number(item.page === page) * 2 -
-      Math.abs(word.length - key.length);
+      Math.min(4, distance);
     if (!choices[1] || choices[1].rank < rank) {
       choices.push({ rank, word: item });
       choices.sort((a, b) => b.rank - a.rank);

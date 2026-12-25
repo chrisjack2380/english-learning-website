@@ -25,8 +25,11 @@ export type Evidence = {
   interval?: number;
   result?: 'original' | 'supported' | 'self' | 'again';
 };
+// The assignment IDs are offsets in a confirmed page. Pin segmentation to
+// the saved edition so changing a rule cannot silently reassign progress.
+export const currentEdition = 2;
 export type Course = {
-  version: 1;
+  version: 1 | typeof currentEdition;
   id: string;
   title: string;
   pages: SourcePage[];
@@ -67,9 +70,40 @@ const quizInstruction =
   /^(?:(?:choose|select|underline|circle|complete|fill in|listen to|match|translate|rewrite|answer|read)\b.*(?:best|questions?|answer|sentence|blanks?|passage|correct|following|dialogue|words?|phrases?)\b|(?:[A-Da-d][.)]\s)|.*_{2,})/i;
 const endMark = /[.?!。！？][”"’')\]]*$/;
 
+// In a bilingual word list, practise the headword and leave phonetics,
+// part of speech and definitions in the confirmed page.
+const wordListHeading =
+  /^(?:(?:new words(?: and (?:expressions|phrases))?|vocabulary(?: list)?|word list|glossary|key words|useful expressions|phrases and expressions)\s*[:：]?|page\s+\d+(?:\s+of\s+\d+)?)$/i;
+const dictionaryLine =
+  /^(?:\d{1,3}[.)]\s+)?([a-z]+(?:['’-][a-z]+)*(?:[ \t]+[a-z]+(?:['’-][a-z]+)*){0,5})[ \t]*(?=\/[^/\n]{1,90}\/|\[[^\]\n]{1,90}\]|[ \t]+\(?(?:n|v|vi|vt|adj|adv|prep|pron|conj|det|aux|interj|num|phr)\.\)?(?:\s|[\u3400-\u9fff]|$))/i;
+function dictionarySpan(line: string) {
+  const match = line.match(dictionaryLine);
+  if (!match) return;
+  const tail = line.slice(match[0].length).trimStart();
+  if (
+    /^[\/\[]/.test(tail) &&
+    !/[\u3400-\u9fff\u0250-\u02ff]/u.test(tail) &&
+    !/^(?:\[[^\]]+\]|\/[^/]+\/)\s*(?:$|[a-z]{1,6}\.)/i.test(tail)
+  )
+    return;
+  const start = line.indexOf(match[1]);
+  return { start, end: start + match[1].length };
+}
+function insideAbbreviation(before: string, after: string) {
+  // Later in the line an abbreviation may close a sentence. Keep the
+  // stop unless the next word clearly continues it.
+  if (/\b(?:[A-Z]\.){2,}$/.test(before) && /^\s+(?:[a-z]|\d)/.test(after)) return true;
+  if (
+    /^(?:at|by|before|after|from|until|around)\s+\d{1,2}(?::\d{2})?\s*[ap]\.m\.$/i.test(before) &&
+    /^\s+[A-Za-z]/.test(after)
+  )
+    return true;
+  return false;
+}
+
 // Build ranges into the *confirmed page*. No reconstructed English, inferred
 // answer key, or dictionary meaning is ever inserted into a course.
-function quoteRanges(text: string, range: Segment): Segment[] {
+function quoteRanges(text: string, range: Segment, edition: Course['version']): Segment[] {
   const output: Segment[] = [];
   const part = quote(text, range);
   const flush = (a: number, b: number) => {
@@ -106,6 +140,21 @@ function quoteRanges(text: string, range: Segment): Segment[] {
       const lineEnd = part.indexOf('\n', i);
       const end = lineEnd < 0 ? part.length : lineEnd;
       const value = part.slice(i, end).trim();
+      if (edition === 2) {
+        const placeholder =
+          /\[(?:name|place|number|date|time|verb|noun|adjective|answer|your [a-z]+)\]/i.test(value);
+        const headword = !placeholder && dictionarySpan(value);
+        if (headword || wordListHeading.test(value) || placeholder) {
+          flush(start, i);
+          if (headword) {
+            const base = i + part.slice(i, end).indexOf(value);
+            flush(base + headword.start, base + headword.end);
+          }
+          i = end;
+          start = i + 1;
+          continue;
+        }
+      }
       if (
         optionOrKey.test(value) ||
         quizInstruction.test(value.replace(/^\d+[.)]\s+/u, '')) ||
@@ -131,6 +180,7 @@ function quoteRanges(text: string, range: Segment): Segment[] {
         .slice(i + 1, i + 110)
         .split('\n')[0]
         .trim();
+      if (edition === 2 && insideAbbreviation(before, ' ' + after)) continue;
       if (
         !before ||
         !after ||
@@ -152,6 +202,11 @@ function quoteRanges(text: string, range: Segment): Segment[] {
       if (
         ch === '.' &&
         (/\d/.test(part[i + 1] || '') ||
+          (edition === 2 &&
+            insideAbbreviation(
+              part.slice(Math.max(start, i - 64), i + 1).trimStart(),
+              part.slice(i + 1, i + 45),
+            )) ||
           (/\b[ap]\.m\.$/i.test(part.slice(Math.max(start, i - 5), i + 1)) &&
             /^\s+[a-z]/.test(part.slice(i + 1, i + 65))) ||
           /(?:\b(?:mr|mrs|ms|dr|prof|st|vs|etc)|[ei]\.[eg])\.$/i.test(
@@ -171,7 +226,10 @@ function quoteRanges(text: string, range: Segment): Segment[] {
   return output;
 }
 
-export function sectionsFor(pages: SourcePage[]): Section[] {
+export function sectionsFor(
+  pages: SourcePage[],
+  edition: Course['version'] = currentEdition,
+): Section[] {
   const sections: Section[] = [];
   let heading = '';
   for (const { text, number: page } of pages) {
@@ -183,7 +241,7 @@ export function sectionsFor(pages: SourcePage[]): Section[] {
       const range = trimRange(text, start, end);
       start = end;
       if (range.start === range.end) return;
-      const quotes = quoteRanges(text, range);
+      const quotes = quoteRanges(text, range, edition);
       // Keep study units small. The whole source page remains available,
       // including Chinese notes and lines that did not become exercises.
       if (!quotes.length) {
@@ -302,8 +360,11 @@ export function nextEvidence(
   };
 }
 export type StudyItem = Omit<Section, 'quotes'> & { line: Segment };
-export function studyItems(pages: SourcePage[]): StudyItem[] {
-  return sectionsFor(pages).flatMap(({ quotes, ...section }) =>
+export function studyItems(
+  pages: SourcePage[],
+  edition: Course['version'] = currentEdition,
+): StudyItem[] {
+  return sectionsFor(pages, edition).flatMap(({ quotes, ...section }) =>
     quotes.map((line) => ({ ...section, id: section.page + '-' + line.start, line })),
   );
 }
@@ -330,7 +391,7 @@ export function correctPage(book: Course, number: number, corrected: string) {
   );
   if (pages.reduce((n, p) => n + p.text.length, 0) > maxBookLength)
     throw Error('校对稿超过 300 万字符。');
-  const items = studyItems(pages);
+  const items = studyItems(pages, book.version);
   if (!items.length) throw Error('课程需保留至少一处可练习的英文原文。');
   // Keys are source offsets. Reuse evidence on this page only for exact,
   // unique matches. Never attach a prior completion to a changed sentence.
@@ -342,7 +403,7 @@ export function correctPage(book: Course, number: number, corrected: string) {
     }
     return ids;
   }
-  const old = unique(original.text, studyItems([original]));
+  const old = unique(original.text, studyItems([original], book.version));
   const next = unique(
     corrected,
     items.filter((i) => i.page === number),

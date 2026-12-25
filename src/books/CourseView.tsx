@@ -41,7 +41,10 @@ export function CourseView({
   update: (next: Course) => void;
   persist: () => void;
 }) {
-  const items = useMemo(() => studyItems(course.pages), [course.pages]);
+  const items = useMemo(
+    () => studyItems(course.pages, course.version),
+    [course.pages, course.version],
+  );
   const lookup = useMemo(() => new Map(course.pages.map((p) => [p.number, p])), [course.pages]);
   const byPage = useMemo(() => {
     const result = new Map<number, StudyItem[]>();

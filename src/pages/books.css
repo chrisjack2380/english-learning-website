@@ -702,3 +702,22 @@
 .books .book-references small {
   color: #486451;
 }
+.books .book-word-tools .text-button {
+  padding-inline: 8px;
+  min-height: 44px;
+}
+@media (max-width: 560px) {
+  .books .book-word-tools {
+    gap: 5px 10px;
+    align-items: stretch;
+  }
+  .books .book-word-tools .button {
+    width: 100%;
+  }
+  .books .book-word-tools .text-button {
+    justify-content: center;
+    padding-inline: 10px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+  }
+}

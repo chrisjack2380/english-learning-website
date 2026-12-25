@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   chunksOf,
+  currentEdition,
   correctPage,
   focusWord,
   gapText,
@@ -15,7 +16,7 @@ import {
   type SourcePage,
 } from './course';
 import { bookPool, firstDifference, nearbyWords, references, scrambled } from './exercises';
-import { bookFrame, dialogueCue, readingCues, retellingChecks } from './guidance';
+import { bookFrame, dialogueCue, readingCues, retellingChecks, rowNote } from './guidance';
 import { importBook, parseCourse } from './library';
 import { suspicious } from './ProofWarnings';
 import { validateProof } from './proof';
@@ -32,7 +33,7 @@ function makeBook(pages = [train, next]): Course {
   const items = studyItems(pages);
   return {
     id: 'course-1',
-    version: 1,
+    version: currentEdition,
     title: 'Example',
     pages,
     updated: 1,
@@ -183,6 +184,92 @@ describe('proofreading and original-only lessons', () => {
       for (const s of block.quotes) expect(quote(p.text, block)).toContain(quote(p.text, s));
     }
   });
+  it('keeps time and country abbreviations, and extracts exact glossary headwords without IPA, labels or placeholders', () => {
+    const a = page(
+      [
+        'Unit 1 · Work',
+        'Tom: Dr. Reed works at the U.S. office.',
+        'I work for a U.K.\nbank.',
+        "At 8 p.m. I'll leave.",
+        'We leave by 8 p.m. I will call you.',
+        'Page 15',
+        'Please call [name] before leaving.',
+        'New words and expressions',
+        'work /wɜːk/ 工作',
+        '2. take off /teɪk ɒf/ 起飞',
+        'listen v. 听',
+        'exit [ˈeksɪt] n. 出口',
+        '车票 ticket',
+      ].join('\n'),
+    );
+    const study = studyItems([a]);
+    expect(lines(a)).toEqual([
+      'Dr. Reed works at the U.S. office.',
+      'I work for a U.K.\nbank.',
+      "At 8 p.m. I'll leave.",
+      'We leave by 8 p.m.',
+      'I will call you.',
+      'work',
+      'take off',
+      'listen',
+      'exit',
+      'ticket',
+    ]);
+    expect(study.slice(5).map((i) => rowNote(a.text, i.line))).toEqual([
+      '工作',
+      '起飞',
+      '听',
+      '出口',
+      '车票',
+    ]);
+    for (const t of [
+      'train 火车 bus 巴士',
+      'Do you like coffee?\n请回答问题。',
+      'train ticket 车票\nTrain leaves.',
+    ]) {
+      const item = studyItems([page(t)])[0];
+      if (t.startsWith('train ticket')) expect(rowNote(t, item.line)).toBe('车票');
+      else expect(rowNote(t, item.line)).toBeUndefined();
+    }
+  });
+  it('never reassigns saved progress when newer segmentation joins a broken abbreviation', () => {
+    const raw = page('This is the U.S. office.\nOne more sentence.');
+    const old = studyItems([raw], 1);
+    expect(old.map((i) => quote(raw.text, i.line))).toEqual([
+      'This is the U.S.',
+      'office.',
+      'One more sentence.',
+    ]);
+    const legacy = {
+      ...makeBook([raw]),
+      version: 1 as const,
+      current: old[1].id,
+      records: { [old[1].id]: nextEvidence({ focus: 0 }, 'self', 10) },
+    };
+    const opened = parseCourse(legacy);
+    expect(opened).toEqual(legacy);
+    expect(importBook({ type: 'little-by-little-book', course: legacy }).version).toBe(1);
+    expect(lines(raw)).toEqual(['This is the U.S. office.', 'One more sentence.']);
+    expect(() => parseCourse({ ...legacy, version: currentEdition })).toThrow();
+    const fixed = correctPage(opened, 1, 'Hi. ' + raw.text);
+    const idx = studyItems(fixed.pages, fixed.version).find(
+      (i) => quote(fixed.pages[0].text, i.line) === 'office.',
+    )!.id;
+    expect(fixed.records[idx]).toEqual(legacy.records[old[1].id]);
+  });
+  it('prefers words with the same slot and uses only comparable numbers or function words from this book', () => {
+    const p = page(
+      'The train leaves at five. The bus leaves at eleven. The ferry leaves at six. We will wait and write again. They can talk to me.',
+    );
+    const items = studyItems([p]);
+    const pool = bookPool([p], items);
+    const peers = (word: string, line: string) =>
+      nearbyWords(pool, word, line, p.number).map((n) => n.term);
+    expect(peers('train', 'The train leaves at five.').sort()).toEqual(['bus', 'ferry']);
+    expect(peers('five', 'The train leaves at five.').sort()).toEqual(['eleven', 'six']);
+    expect(peers('can', 'They can talk to me.')).toEqual(['will']);
+    expect(peers('and', 'We will wait and write again.')).toEqual([]);
+  });
   it('shows only verbatim same-word examples and bilingual notes from this book', () => {
     const pages = [
       page('Take the train.\nTraining is fun.'),
@@ -276,7 +363,7 @@ describe('proofreading and original-only lessons', () => {
     expect(imported).not.toHaveProperty('raw');
     expect(() => importBook({ course: c })).toThrow();
     for (const change of [
-      { version: 2 },
+      { version: 3 },
       { current: 'unknown' },
       { pages: [train, train] },
       { records: { missing: { focus: 1 } } },

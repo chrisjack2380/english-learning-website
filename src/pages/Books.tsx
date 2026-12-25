@@ -118,7 +118,7 @@ export function BooksPage({ guard }: { guard: (dirty: boolean) => void }) {
     generation.current++;
     revision.current = mode === 'local' ? book.updated : undefined;
     savedPages.current = mode === 'local' ? book.pages : undefined;
-    count.current = studyItems(book.pages).length;
+    count.current = studyItems(book.pages, book.version).length;
     setError('');
     confirmRemove('');
     setCourse(book);
@@ -155,7 +155,8 @@ export function BooksPage({ guard }: { guard: (dirty: boolean) => void }) {
           edit={(value) => protect(!persistent || value)}
           persist={() => persist(course)}
           update={(book) => {
-            if (book.pages !== course.pages) count.current = studyItems(book.pages).length;
+            if (book.pages !== course.pages)
+              count.current = studyItems(book.pages, book.version).length;
             const next = { ...book, updated: Math.max(Date.now(), course.updated + 1) };
             setCourse(next);
             if (persistent) persist(next);

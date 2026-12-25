@@ -15,7 +15,14 @@ import {
   ZoomOut,
 } from 'lucide-react';
 import { exportProof, restoreProof } from './proof';
-import { maxBookLength, maxPageLength, maxPages, studyItems, type Course } from './course';
+import {
+  currentEdition,
+  maxBookLength,
+  maxPageLength,
+  maxPages,
+  studyItems,
+  type Course,
+} from './course';
 import {
   openSource,
   pageRange,
@@ -162,6 +169,7 @@ export function ImportBook({
     () => (busy ? [] : drafts.map((p) => p.state === 'check' && hasRisk(p))),
     [busy, drafts],
   );
+  const flagged = useMemo(() => ready.filter((p) => suspicious(p.text).length > 0), [ready]);
   const pending = drafts.filter((p) => p.state === 'waiting');
   const reviewed = drafts.filter((p) => p.state === 'accepted').length;
   const skipped = drafts.filter((p) => p.state === 'excluded').length;
@@ -777,6 +785,24 @@ export function ImportBook({
             <h3>
               已校对 {reviewed} / {drafts.length} 页 · 跳过 {skipped} 页
             </h3>
+            {flagged.length > 0 && (
+              <div className="proof-warnings" role="status">
+                {flagged.length}{' '}
+                页仍有疑似误读，含竖线等异常符号的句子可能不会出题。请按原书核对，确有这些符号可以保留。
+                <div className="row wrap">
+                  {flagged.slice(0, 6).map((p) => (
+                    <button
+                      className="text-button"
+                      type="button"
+                      key={p.number}
+                      onClick={() => showPage(drafts.findIndex((d) => d.number === p.number))}
+                    >
+                      复查第 {p.number} 页
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             {ready.length > 0 ? (
               analyses.length > 0 ? (
                 <p>
@@ -817,7 +843,7 @@ export function ImportBook({
               onClick={() => {
                 onCreate(
                   {
-                    version: 1,
+                    version: currentEdition,
                     id: crypto.randomUUID(),
                     title: title.trim(),
                     pages: ready,
