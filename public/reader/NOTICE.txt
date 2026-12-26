@@ -1,0 +1,29 @@
+Reading components and source acknowledgements
+
+Only the static reader assets below are distributed. Private books are not
+bundled. The production build copies the referenced license files alongside
+the bundled assets under this site's reader/ directory.
+
+PDF.js (pdfjs-dist 6.5.438), Mozilla and PDF.js contributors
+https://github.com/mozilla/pdf.js
+Apache License 2.0, see pdf/LICENSE.txt. The browser worker and renderer
+use a .js extension for static hosting. Fonts, character maps, colour
+profiles and codecs have their own notices under pdf/standard_fonts/,
+pdf/cmaps/, pdf/iccs/ and pdf/wasm/ including LICENSE_FOXIT,
+LICENSE_LIBERATION, LICENSE_JBIG2, LICENSE_OPENJPEG and LICENSE_QCMS.
+
+Tesseract.js 7.0.0 and tesseract.js-core 7.0.0
+https://github.com/naptha/tesseract.js
+https://github.com/naptha/tesseract.js-core
+Apache License 2.0, see ocr/LICENSE.md and ocr/LICENSE-core.txt.
+Additional bundled-code notices are ocr/worker.min.js.LICENSE.txt and
+ocr/tesseract.min.js.LICENSE.txt.
+
+English and simplified Chinese recognition data, 4.0.0_best_int
+https://github.com/naptha/tessdata
+https://github.com/naptha/tessdata/blob/gh-pages/LICENSE
+Trained data under the upstream Apache License 2.0 (see ocr/LICENSE-core.txt).
+Unmodified .traineddata.gz files shipped by @tesseract.js-data/eng 1.0.0
+and @tesseract.js-data/chi_sim 1.0.0. Package metadata credits Balearica
+and jeromewu and identifies the packaging as MIT. No npm package wrapper
+code from these two data packages is included in the website.

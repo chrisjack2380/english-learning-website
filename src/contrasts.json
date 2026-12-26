@@ -1,0 +1,2004 @@
+{
+  "allocate": [
+    ["commit", "承诺投入资源"],
+    ["divert", "把资源转作他用"],
+    ["restore", "恢复原有资源"]
+  ],
+  "assess": [
+    ["collect", "收集证据或数据"],
+    ["present", "展示证据或数据"],
+    ["verify", "核实证据真伪"]
+  ],
+  "evidence": [
+    ["analysis", "对材料所作的分析"],
+    ["estimate", "对数量的估算"],
+    ["prediction", "对未来的预测"]
+  ],
+  "constraint": [
+    ["forecast", "对预算的预测"],
+    ["increase", "预算的增长"],
+    ["surplus", "剩余未用的预算"]
+  ],
+  "sustainable": [
+    ["scalable", "能随规模扩大而扩展的"],
+    ["profitable", "有利可图的"],
+    ["flexible", "可灵活调整的"]
+  ],
+  "mitigate": [
+    ["monitor", "持续观察风险"],
+    ["quantify", "测量风险大小"],
+    ["transfer", "转移风险"]
+  ],
+  "implement": [
+    ["propose", "提出方案"],
+    ["approve", "批准方案"],
+    ["announce", "公布方案"]
+  ],
+  "evaluate": [
+    ["predict", "预估未来效果"],
+    ["improve", "改善适配程度"],
+    ["describe", "描述适配情况"]
+  ],
+  "justify": [
+    ["calculate", "计算额外费用"],
+    ["reduce", "压低额外费用"],
+    ["disclose", "披露额外费用"]
+  ],
+  "infer": [
+    ["assume", "把推论当作前提"],
+    ["prove", "给出证明"],
+    ["predict", "作出预测"]
+  ],
+  "coherent": [
+    ["concise", "简明扼要的"],
+    ["comprehensive", "全面详尽的"],
+    ["plausible", "听起来可信的"]
+  ],
+  "significant": [
+    ["consistent", "前后一致的"],
+    ["representative", "有代表性的"],
+    ["insignificant", "不显著的"]
+  ],
+  "reliable": [
+    ["preliminary", "初步的"],
+    ["conservative", "偏保守的"],
+    ["precise", "精确的"]
+  ],
+  "perspective": [
+    ["experience", "亲身经历"],
+    ["observation", "观察所得"],
+    ["understanding", "个人理解"]
+  ],
+  "clarify": [
+    ["decide", "决定优先考虑什么"],
+    ["predict", "预判接下来的情况"],
+    ["confirm", "核实已经提出的信息"]
+  ],
+  "negotiate": [
+    ["define", "界定范围"],
+    ["expand", "扩大范围"],
+    ["confirm", "确认范围"]
+  ],
+  "prioritize": [
+    ["schedule", "安排具体时间"],
+    ["complete", "做完检查"],
+    ["postpone", "把事项推迟"]
+  ],
+  "trade-off": [
+    ["benefit", "获得的好处"],
+    ["drawback", "单方面的不足"],
+    ["compromise", "各方作出的妥协"]
+  ],
+  "follow up": [
+    ["check in", "简短联系了解情况"],
+    ["catch up", "叙旧或互通近况"],
+    ["sign off", "签字确认"]
+  ],
+  "subject to approval": [
+    ["pending review", "仍待审查"],
+    ["ready for approval", "已准备好送批"],
+    ["approved in principle", "已获原则性批准"]
+  ],
+  "provided that": [
+    ["even though", "尽管情况如此"],
+    ["unless", "除非满足条件"],
+    ["now that", "既然情况如此"]
+  ],
+  "whereas": [
+    ["therefore", "因此引出结果"],
+    ["because", "因为引出原因"],
+    ["unless", "除非满足条件"]
+  ],
+  "causal relationship": [
+    ["statistical association", "统计上的相关性"],
+    ["temporal sequence", "时间先后关系"],
+    ["working hypothesis", "暂待检验的假说"]
+  ],
+  "hypothesis": [
+    ["conclusion", "研究所得的结论"],
+    ["observation", "观察到的现象"],
+    ["recommendation", "据此提出的建议"]
+  ],
+  "synthesize": [
+    ["summarize", "概括要点"],
+    ["compare", "对比异同"],
+    ["replicate", "重复研究以验证结果"]
+  ],
+  "acknowledge": [
+    ["accept", "接受现有条件"],
+    ["underestimate", "低估影响"],
+    ["question", "质疑是否存在"]
+  ],
+  "hedging": [
+    ["emphasis", "加强语气以突出重点"],
+    ["generalization", "把个别发现推广到整体"],
+    ["attribution", "说明观点或信息来源"]
+  ],
+  "present perfect continuous": [
+    ["present perfect", "现在完成时"],
+    ["past perfect continuous", "过去完成进行时"],
+    ["present continuous", "现在进行时"]
+  ],
+  "get into": [
+    ["get back into", "重新开始一项旧爱好", "getting back into"],
+    ["get better at", "提高某项技能", "getting better at"],
+    ["give up", "放弃一项活动", "giving up"]
+  ],
+  "find my feet": [
+    ["find my way", "认路或找到方向", "finding my way"],
+    ["get back on my feet", "从困境中恢复", "getting back on my feet"],
+    ["stand on my own feet", "靠自己独立生活", "standing on my own feet"]
+  ],
+  "written confirmation": [
+    ["written estimate", "书面估价"],
+    ["written request", "书面申请"],
+    ["written reminder", "书面提醒"]
+  ],
+  "on the other hand": [
+    ["as a result", "说明由此产生的结果"],
+    ["in other words", "换个说法重新解释"],
+    ["in the meantime", "描述同时发生的事"]
+  ],
+  "wake up": [
+    ["get up", "起床离开床铺"],
+    ["stay up", "熬夜不睡"],
+    ["doze off", "迷迷糊糊睡着"]
+  ],
+  "get ready": [
+    ["get dressed", "穿好衣服"],
+    ["get going", "开始动身"],
+    ["get packed", "收拾好行李"]
+  ],
+  "leave home": [
+    ["head home", "往家走"],
+    ["get home", "到家"],
+    ["leave work", "下班离开工作地点"]
+  ],
+  "running late": [
+    ["running early", "比计划提前"],
+    ["running behind on work", "工作进度落后"],
+    ["already late", "已经迟到"]
+  ],
+  "commute": [
+    ["shift", "一次轮班"],
+    ["break", "工间休息"],
+    ["detour", "绕行的路程"]
+  ],
+  "grab": [
+    ["drop", "放下或掉落"],
+    ["check", "检查是否带齐"],
+    ["return", "归还物品"]
+  ],
+  "I am running late.": [
+    ["I am already late.", "我已经迟到了。"],
+    ["I am running early.", "我比计划提前了。"],
+    ["I might be late tomorrow.", "我明天可能迟到。"]
+  ],
+  "How long does your commute take?": [
+    ["How far is your commute?", "你通勤的距离有多远？"],
+    ["How much does your commute cost?", "你的通勤费是多少？"],
+    ["How often do you commute?", "你多久通勤一次？"]
+  ],
+  "subway station": [
+    ["train station", "火车站"],
+    ["bus terminal", "公交总站"],
+    ["subway entrance", "地铁入口"]
+  ],
+  "ticket machine": [
+    ["ticket counter", "人工售票柜台"],
+    ["ticket office", "售票处"],
+    ["card reader", "读卡器"]
+  ],
+  "platform": [
+    ["track", "列车行驶的轨道"],
+    ["gate", "进出车站的闸口"],
+    ["line", "列车运行的线路"]
+  ],
+  "entrance": [
+    ["exit", "出口"],
+    ["crossing", "过街路口"],
+    ["turnstile", "旋转闸机"]
+  ],
+  "exit": [
+    ["entrance", "入口"],
+    ["escalator", "自动扶梯"],
+    ["underpass", "地下通道"]
+  ],
+  "fare": [
+    ["toll", "道路通行费"],
+    ["surcharge", "额外附加费"],
+    ["fine", "违规罚款"]
+  ],
+  "Which platform do I need?": [
+    ["Which line do I need?", "我应该坐哪条线？"],
+    ["Which exit do I need?", "我应该走哪个出口？"],
+    ["Which ticket do I need?", "我需要哪种票？"]
+  ],
+  "How much is a single ticket?": [
+    ["How much is a return ticket?", "往返票多少钱？"],
+    ["How much is a day pass?", "一日通票多少钱？"],
+    ["How much is a child ticket?", "儿童票多少钱？"]
+  ],
+  "rush hour": [
+    ["the lunch break", "午休时段"],
+    ["off-peak hours", "非高峰时段"],
+    ["the morning shift", "早班时段"]
+  ],
+  "crowded": [
+    ["delayed", "晚点的"],
+    ["noisy", "嘈杂的"],
+    ["almost empty", "快空了的"]
+  ],
+  "transfer": [
+    ["get off", "下车结束这一程"],
+    ["board", "上车开始行程"],
+    ["turn back", "折返"]
+  ],
+  "next stop": [
+    ["last stop", "上一站或终点站"],
+    ["first stop", "第一站"],
+    ["nearest stop", "离这里最近的站"]
+  ],
+  "announcement": [
+    ["conversation", "乘客之间的谈话"],
+    ["reminder", "提醒事项"],
+    ["complaint", "投诉"]
+  ],
+  "hold on": [
+    ["move closer", "靠近一点"],
+    ["pay attention", "留意"],
+    ["come back", "回到原处"]
+  ],
+  "I need to transfer at the next station.": [
+    ["I need to get off at the next station.", "我需要在下一站下车。"],
+    ["I need to transfer at the last station.", "我需要在最后一站换乘。"],
+    ["I need to transfer at this station.", "我需要在这一站换乘。"]
+  ],
+  "Excuse me, are you getting off here?": [
+    ["Excuse me, are you getting on here?", "请问，你在这里上车吗？"],
+    ["Excuse me, are you getting off next?", "请问，你下一站下车吗？"],
+    ["Excuse me, are you transferring here?", "请问，你在这里换乘吗？"]
+  ],
+  "office": [
+    ["lobby", "接待大厅"],
+    ["conference room", "会议室"],
+    ["break room", "员工休息室"]
+  ],
+  "coworker": [
+    ["supervisor", "主管"],
+    ["client", "客户"],
+    ["visitor", "访客"]
+  ],
+  "clock in": [
+    ["clock out", "打卡下班"],
+    ["sign out", "登记离开"],
+    ["start work", "开始工作"]
+  ],
+  "meeting": [
+    ["briefing", "简报会"],
+    ["shift", "轮班"],
+    ["interview", "面试"]
+  ],
+  "reception": [
+    ["security", "安保处"],
+    ["the entrance", "入口处"],
+    ["the gate", "大门口"]
+  ],
+  "sign in": [
+    ["sign out", "登记离开"],
+    ["sign up", "报名参加"],
+    ["clock in", "记录员工上班时间"]
+  ],
+  "I am here for the team meeting.": [
+    ["I am here to lead the team meeting.", "我来主持团队会议。"],
+    ["I am here for a job interview.", "我来参加面试。"],
+    ["I am here to book the meeting room.", "我来预订会议室。"]
+  ],
+  "Could you show me where the meeting room is?": [
+    ["Could you show me how to book the meeting room?", "能教我怎么订会议室吗？"],
+    ["Could you show me where the break room is?", "能告诉我休息室在哪里吗？"],
+    ["Could you tell me when the meeting starts?", "能告诉我会议何时开始吗？"]
+  ],
+  "traffic": [
+    ["parking", "停车情况"],
+    ["visibility", "能见度"],
+    ["roadwork", "道路施工"]
+  ],
+  "delay": [
+    ["cancellation", "取消运行"],
+    ["breakdown", "设备故障"],
+    ["disruption", "服务中断"]
+  ],
+  "miss the train": [
+    ["catch the train", "赶上列车", "caught the train"],
+    ["take the wrong train", "坐错列车", "took the wrong train"],
+    ["miss the stop", "坐过站", "missed the stop"]
+  ],
+  "on time": [
+    ["in time", "赶得上某件事"],
+    ["ahead of time", "提前"],
+    ["after hours", "下班后"]
+  ],
+  "packed": [
+    ["delayed", "晚点的"],
+    ["half empty", "只有一半乘客的"],
+    ["out of service", "暂停运营的"]
+  ],
+  "give someone a ride": [
+    ["offer someone a ride", "提出可以捎某人", "offered me a ride"],
+    ["ask someone for a ride", "请别人捎自己", "asked me for a ride"],
+    ["give someone directions", "给某人指路", "gave me directions"]
+  ],
+  "Traffic was terrible today.": [
+    ["Traffic was light today.", "今天路上车很少。"],
+    ["Traffic was terrible yesterday.", "昨天路况很糟。"],
+    ["Parking was terrible today.", "今天停车情况很糟。"]
+  ],
+  "I almost missed the train.": [
+    ["I missed the train.", "我没赶上那趟车。"],
+    ["I almost missed my stop.", "我差点坐过站。"],
+    ["I almost caught the train.", "我差一点就赶上列车了。"]
+  ],
+  "shopping list": [
+    ["wish list", "愿望清单"],
+    ["packing list", "装箱清单"],
+    ["to-do list", "待办事项清单"]
+  ],
+  "grocery store": [
+    ["department store", "百货商店"],
+    ["drugstore", "药店"],
+    ["hardware store", "五金店"]
+  ],
+  "cart": [
+    ["basket", "手提购物篮"],
+    ["bag", "购物袋"],
+    ["crate", "装货箱"]
+  ],
+  "basket": [
+    ["cart", "手推购物车"],
+    ["box", "纸箱"],
+    ["tote", "手提袋"]
+  ],
+  "aisle": [
+    ["section", "分区"],
+    ["row", "一排陈列位"],
+    ["bin", "货物箱"]
+  ],
+  "in stock": [
+    ["on order", "已经订货待到货"],
+    ["available for pre-order", "接受预订"],
+    ["on sale", "正在促销"]
+  ],
+  "Where can I find the rice?": [
+    ["Where can I find the flour?", "我在哪里能找到面粉？"],
+    ["Where can I weigh the rice?", "我在哪里可以给米称重？"],
+    ["Where can I pay for the rice?", "我在哪里能给米付款？"]
+  ],
+  "We only need a few things.": [
+    ["We still need a few things.", "我们还缺几样东西。"],
+    ["We only have a few things.", "我们只有几样东西。"],
+    ["We need quite a few things.", "我们需要不少东西。"]
+  ],
+  "produce": [
+    ["dairy", "乳制品"],
+    ["bakery", "烘焙食品"],
+    ["frozen food", "冷冻食品"]
+  ],
+  "ripe": [
+    ["unripe", "还没成熟的"],
+    ["overripe", "熟过头的"],
+    ["bruised", "磕伤的"]
+  ],
+  "weigh": [
+    ["count", "数清数量"],
+    ["place", "把东西放好"],
+    ["sort", "分类挑拣"]
+  ],
+  "scale": [
+    ["scanner", "扫描器"],
+    ["display stand", "展示架"],
+    ["label printer", "标签打印机"]
+  ],
+  "per pound": [
+    ["per item", "按件计价"],
+    ["per ounce", "每盎司"],
+    ["per pack", "按包计价"]
+  ],
+  "fresh": [
+    ["frozen", "冷冻的"],
+    ["canned", "罐装的"],
+    ["dried", "干制的"]
+  ],
+  "Are these sold by weight?": [
+    ["Are these sold by the box?", "这些按箱卖吗？"],
+    ["Are these sold by the piece?", "这些按个卖吗？"],
+    ["Are these sold in pairs?", "这些成对卖吗？"]
+  ],
+  "Could you help me use the scale?": [
+    ["Could you help me find the scale?", "能帮我找一下秤吗？"],
+    ["Could you help me read the label?", "能帮我看看标签吗？"],
+    ["Could you help me reset the scale?", "能帮我把秤归零吗？"]
+  ],
+  "ingredients": [
+    ["nutrients", "营养成分"],
+    ["allergens", "可能引起过敏的成分"],
+    ["instructions", "使用说明"]
+  ],
+  "allergen": [
+    ["ingredient", "配料"],
+    ["additive", "添加剂"],
+    ["alternative", "替代选择"]
+  ],
+  "expiration date": [
+    ["packaging date", "包装日期"],
+    ["production date", "生产日期"],
+    ["purchase date", "购买日期"]
+  ],
+  "serving": [
+    ["package", "一整包"],
+    ["scoop", "一勺"],
+    ["portion of the recipe", "食谱中的一部分"]
+  ],
+  "dairy-free": [
+    ["lactose-free", "不含乳糖的"],
+    ["fat-free", "不含脂肪的"],
+    ["sugar-free", "不含糖的"]
+  ],
+  "label": [
+    ["price tag", "价格牌"],
+    ["receipt", "购物收据"],
+    ["shelf sign", "货架标牌"]
+  ],
+  "Does this contain milk?": [
+    ["Does this contain lactose?", "这里面含乳糖吗？"],
+    ["Does this contain eggs?", "这里面含鸡蛋吗？"],
+    ["Does this come with milk?", "这个配牛奶吗？"]
+  ],
+  "I need a dairy-free option.": [
+    ["I need a lactose-free option.", "我需要不含乳糖的选择。"],
+    ["I need a gluten-free option.", "我需要不含麸质的选择。"],
+    ["I need a low-fat option.", "我需要低脂的选择。"]
+  ],
+  "out of stock": [
+    ["on back order", "缺货待交付"],
+    ["out of date", "过期的"],
+    ["discontinued", "已停止生产或供应的"]
+  ],
+  "substitute": [
+    ["coupon", "优惠券"],
+    ["sample", "试用装"],
+    ["discount", "折扣"]
+  ],
+  "brand": [
+    ["flavor", "口味"],
+    ["size", "规格"],
+    ["variety", "品种"]
+  ],
+  "unit price": [
+    ["sale price", "促销价格"],
+    ["regular price", "常规价格"],
+    ["total price", "总价"]
+  ],
+  "on sale": [
+    ["back in stock", "重新到货"],
+    ["in demand", "需求旺盛"],
+    ["on display", "正在陈列"]
+  ],
+  "restock": [
+    ["reorder", "重新订购"],
+    ["discount", "打折出售"],
+    ["discontinue", "停止供应"]
+  ],
+  "Do you have something similar?": [
+    ["Do you have the same one?", "有一模一样的吗？"],
+    ["Do you have something cheaper?", "有便宜一点的吗？"],
+    ["Do you have another size?", "还有别的尺寸吗？"]
+  ],
+  "When will it be back in stock?": [
+    ["When will it go on sale?", "什么时候会开始促销？"],
+    ["When will it be out of stock?", "什么时候会没货？"],
+    ["When was it last in stock?", "上次有货是什么时候？"]
+  ],
+  "checkout": [
+    ["customer service", "客服台"],
+    ["the entrance", "入口处"],
+    ["the returns desk", "退货处"]
+  ],
+  "receipt": [
+    ["price tag", "价格标签"],
+    ["coupon", "优惠券"],
+    ["warranty", "保修凭证"]
+  ],
+  "bag": [
+    ["basket", "购物篮"],
+    ["cart", "购物车"],
+    ["container", "容器"]
+  ],
+  "cash": [
+    ["installments", "分期付款"],
+    ["advance", "提前付款"],
+    ["full", "全额付款"]
+  ],
+  "contactless": [
+    ["mobile", "手机支付的"],
+    ["online", "线上支付的"],
+    ["chip-and-PIN", "插卡输密码的"]
+  ],
+  "total": [
+    ["subtotal", "小计"],
+    ["tax rate", "税率"],
+    ["discount", "折扣"]
+  ],
+  "I brought my own bag.": [
+    ["I forgot my own bag.", "我忘带自己的袋子了。"],
+    ["I bought my own bag.", "我自己买了一个袋子。"],
+    ["I need another bag.", "我还要一个袋子。"]
+  ],
+  "Could I have a receipt, please?": [
+    ["Could I have a refund, please?", "可以给我退款吗？"],
+    ["Could I have a bag, please?", "请给我一个袋子好吗？"],
+    ["Could I have a discount, please?", "可以给我打个折吗？"]
+  ],
+  "reservation": [
+    ["voucher", "代金券"],
+    ["table", "一张桌子"],
+    ["gift card", "礼品卡"]
+  ],
+  "party of two": [
+    ["party of three", "三位客人"],
+    ["group of four", "四人同行"],
+    ["party of one", "一位客人"]
+  ],
+  "waitlist": [
+    ["guest list", "受邀来宾名单"],
+    ["mailing list", "邮件订阅名单"],
+    ["reservation book", "预订登记簿"]
+  ],
+  "host": [
+    ["server", "上菜和点单的服务员"],
+    ["cashier", "收银员"],
+    ["chef", "厨师"]
+  ],
+  "available": [
+    ["reserved", "被预订的"],
+    ["occupied", "有人在用的"],
+    ["being cleared", "正在收拾的"]
+  ],
+  "booth": [
+    ["private room", "包间"],
+    ["patio section", "露台区域"],
+    ["corner", "靠角落的位置"]
+  ],
+  "I have a reservation under Chen.": [
+    ["I have a reservation for two.", "我预订了两人位。"],
+    ["I have a reservation under Lin.", "我有预订，姓林。"],
+    ["I would like a reservation under Chen.", "我想用陈这个姓预订。"]
+  ],
+  "How long is the wait?": [
+    ["How long was the wait?", "之前等了多久？"],
+    ["How long is the waitlist?", "候位名单有多长？"],
+    ["How late are you open?", "你们营业到几点？"]
+  ],
+  "menu": [
+    ["wine list", "酒单"],
+    ["bill", "账单"],
+    ["reservation list", "预订名单"]
+  ],
+  "appetizer": [
+    ["entrée", "主菜（美式菜单中）"],
+    ["extra side", "额外的配菜"],
+    ["ice cream", "冰激凌"]
+  ],
+  "main course": [
+    ["first course", "第一道菜"],
+    ["side dish", "配菜"],
+    ["dessert", "甜点"]
+  ],
+  "side dish": [
+    ["main course", "主菜"],
+    ["free refill", "免费续杯"],
+    ["starter", "前菜"]
+  ],
+  "special": [
+    ["soup", "汤品"],
+    ["dessert", "甜点"],
+    ["set menu", "套餐菜单"]
+  ],
+  "grilled": [
+    ["steamed", "清蒸的"],
+    ["fried", "油炸或煎炒的"],
+    ["boiled", "水煮的"]
+  ],
+  "What does this come with?": [
+    ["What is this made with?", "这道菜用什么做的？"],
+    ["What does this taste like?", "这道菜吃起来怎么样？"],
+    ["What goes well with this?", "什么适合搭配这道菜？"]
+  ],
+  "What would you recommend?": [
+    ["What did you order?", "你点了什么？"],
+    ["What would you avoid?", "你会避开什么？"],
+    ["What would you change?", "你会改动什么？"]
+  ],
+  "allergy": [
+    ["intolerance", "不耐受"],
+    ["preference", "偏好"],
+    ["aversion", "厌恶"]
+  ],
+  "vegetarian": [
+    ["vegan", "纯素的"],
+    ["dairy-free", "不含乳制品的"],
+    ["low-fat", "低脂的"]
+  ],
+  "gluten-free": [
+    ["wheat-free", "不含小麦的"],
+    ["nut-free", "不含坚果的"],
+    ["dairy-free", "不含乳制品的"]
+  ],
+  "sauce": [
+    ["salad", "沙拉"],
+    ["side dish", "配菜"],
+    ["garnish", "装饰配料"]
+  ],
+  "on the side": [
+    ["on top", "浇在上面"],
+    ["in the salad", "拌在沙拉里"],
+    ["on the bottom", "放在底下"]
+  ],
+  "check with": [
+    ["speak to", "与某人交谈"],
+    ["call up", "打电话给"],
+    ["pass this on to", "把这件事转告给"]
+  ],
+  "I have a peanut allergy.": [
+    ["I avoid peanuts.", "我会避开花生。"],
+    ["I have a milk allergy.", "我对牛奶过敏。"],
+    ["I have a peanut intolerance.", "我对花生不耐受。"]
+  ],
+  "Could you put the sauce on the side?": [
+    ["Could you leave out the sauce?", "能不加酱汁吗？"],
+    ["Could you put the sauce on top?", "能把酱汁浇在上面吗？"],
+    ["Could you bring extra sauce?", "能再拿点酱汁吗？"]
+  ],
+  "order": [
+    ["cancel", "取消点单", "canceled"],
+    ["receive", "收到菜品", "received"],
+    ["recommend", "推荐菜品", "recommended"]
+  ],
+  "refill": [
+    ["bottle", "一瓶"],
+    ["pitcher", "一壶"],
+    ["glass", "一杯"]
+  ],
+  "undercooked": [
+    ["overcooked", "烹饪过度的"],
+    ["overseasoned", "调味过重的"],
+    ["cold", "已经凉了的"]
+  ],
+  "replace": [
+    ["reheat", "重新加热"],
+    ["remove", "撤走"],
+    ["refund", "退还费用"]
+  ],
+  "mix-up": [
+    ["delay", "延误"],
+    ["mistake on the bill", "账单上的错误"],
+    ["cancellation", "取消订单"]
+  ],
+  "apologize": [
+    ["pay", "支付费用", "paid"],
+    ["compensate someone", "补偿某人", "compensated us"],
+    ["take responsibility", "承担责任", "took responsibility"]
+  ],
+  "Sorry, this is not what I ordered.": [
+    ["Sorry, this is not what I expected.", "不好意思，这和我预期不一样。"],
+    ["Sorry, this is not what I paid for.", "不好意思，这不是我付钱买的。"],
+    ["Sorry, this is not what I recommended.", "不好意思，这不是我推荐的。"]
+  ],
+  "Could you check our order, please?": [
+    ["Could you take our order, please?", "能帮我们点单吗？"],
+    ["Could you change our order, please?", "能改一下我们的点单吗？"],
+    ["Could you cancel our order, please?", "能取消我们的点单吗？"]
+  ],
+  "check": [
+    ["receipt", "付款后的收据"],
+    ["menu", "点餐菜单"],
+    ["change", "找回的零钱"]
+  ],
+  "split the bill": [
+    ["pay the bill", "结清账单"],
+    ["check the bill", "核对账单"],
+    ["cover the bill", "承担整笔账单"]
+  ],
+  "tip": [
+    ["tax", "税金"],
+    ["discount", "折扣"],
+    ["deposit", "押金"]
+  ],
+  "service charge": [
+    ["delivery fee", "配送费"],
+    ["cover charge", "入场费"],
+    ["booking fee", "预订费"]
+  ],
+  "separately": [
+    ["together", "合在一起地"],
+    ["equally", "平均地"],
+    ["in advance", "提前"]
+  ],
+  "takeout box": [
+    ["lunch special", "午间特餐"],
+    ["paper bag", "纸袋"],
+    ["spare plate", "备用餐盘"]
+  ],
+  "Could we have the check, please?": [
+    ["Could we have the receipt, please?", "请给我们收据好吗？"],
+    ["Could we have the menu, please?", "请给我们菜单好吗？"],
+    ["Could we have the change, please?", "请把零钱找给我们好吗？"]
+  ],
+  "Is the service charge included?": [
+    ["Is the service charge optional?", "服务费是自愿付的吗？"],
+    ["Is the delivery charge included?", "配送费包含了吗？"],
+    ["Is the tax included?", "税款包含了吗？"]
+  ],
+  "passport": [
+    ["visa", "签证"],
+    ["boarding pass", "登机牌"],
+    ["travel permit", "旅行许可"]
+  ],
+  "boarding pass": [
+    ["booking confirmation", "预订确认函"],
+    ["flight schedule", "航班时刻表"],
+    ["baggage receipt", "行李收据"]
+  ],
+  "booking reference": [
+    ["flight number", "航班号"],
+    ["seat number", "座位号"],
+    ["passport number", "护照号"]
+  ],
+  "check-in counter": [
+    ["boarding gate", "登机口"],
+    ["security checkpoint", "安检处"],
+    ["information desk", "问讯处"]
+  ],
+  "checked bag": [
+    ["cabin bag", "带入客舱的行李"],
+    ["oversized bag", "超尺寸行李"],
+    ["personal item", "个人随身物品"]
+  ],
+  "carry-on": [
+    ["checked bag", "托运的行李"],
+    ["suitcase", "行李箱"],
+    ["backpack", "双肩背包"]
+  ],
+  "I have one bag to check.": [
+    ["I have one bag to carry on.", "我有一件行李要带上飞机。"],
+    ["I have two bags to check.", "我有两件行李要托运。"],
+    ["I have one bag to collect.", "我有一件行李要领取。"]
+  ],
+  "Could I have an aisle seat?": [
+    ["Could I have a window seat?", "能给我靠窗座位吗？"],
+    ["Could I have a middle seat?", "能给我中间座位吗？"],
+    ["Could I have an exit row seat?", "能给我紧急出口排的座位吗？"]
+  ],
+  "security checkpoint": [
+    ["passport control", "护照查验处"],
+    ["customs desk", "海关柜台"],
+    ["check-in area", "值机区"]
+  ],
+  "tray": [
+    ["locker", "储物柜"],
+    ["suitcase", "行李箱"],
+    ["cart", "购物车或推车"]
+  ],
+  "liquid": [
+    ["battery", "电池", "batteries"],
+    ["powder", "粉末", "powders"],
+    ["gel", "凝胶", "gels"]
+  ],
+  "remove": [
+    ["unplug", "拔下插头断开连接"],
+    ["separate", "与其他物品分开"],
+    ["unpack", "拆包取出整套物品"]
+  ],
+  "screening": [
+    ["boarding", "登机"],
+    ["check-in", "办理值机"],
+    ["customs clearance", "清关"]
+  ],
+  "belongings": [
+    ["receipts", "收据"],
+    ["documents", "证件或文件"],
+    ["valuables", "贵重物品"]
+  ],
+  "Should I take my laptop out?": [
+    ["Should I take my laptop along?", "我该带上电脑吗？"],
+    ["Should I turn my laptop off?", "我要把电脑关掉吗？"],
+    ["Should I leave my laptop inside?", "我要把电脑留在里面吗？"]
+  ],
+  "Do I need to remove my shoes?": [
+    ["Do I need to remove my belt?", "需要解下腰带吗？"],
+    ["Do I need to loosen my shoes?", "需要把鞋松开吗？"],
+    ["Do I need to put my shoes back on?", "需要重新穿上鞋吗？"]
+  ],
+  "gate": [
+    ["terminal", "航站楼"],
+    ["airport", "机场"],
+    ["runway", "起飞跑道"]
+  ],
+  "terminal": [
+    ["gate", "登机口"],
+    ["queue", "队伍"],
+    ["counter", "柜台"]
+  ],
+  "departure board": [
+    ["arrival board", "到达航班信息屏"],
+    ["boarding pass", "登机牌"],
+    ["airport map", "机场地图"]
+  ],
+  "delayed": [
+    ["canceled", "已取消的"],
+    ["boarding", "正在登机的"],
+    ["on time", "准点的"]
+  ],
+  "boarding time": [
+    ["departure time", "起飞时间"],
+    ["arrival time", "到达时间"],
+    ["check-in time", "值机时间"]
+  ],
+  "gate change": [
+    ["schedule change", "航班时间变动"],
+    ["seat change", "座位变更"],
+    ["terminal change", "航站楼变更"]
+  ],
+  "Has the gate changed?": [
+    ["Has the boarding time changed?", "登机时间变了吗？"],
+    ["Has the terminal changed?", "航站楼变了吗？"],
+    ["Has the gate closed?", "登机口关闭了吗？"]
+  ],
+  "Where can I check the latest update?": [
+    ["When can I check the latest update?", "我什么时候能查到最新消息？"],
+    ["Where can I change my booking?", "我在哪能更改预订？"],
+    ["Where can I check my bag?", "我在哪能托运行李？"]
+  ],
+  "boarding group": [
+    ["seat number", "座位号"],
+    ["flight number", "航班号"],
+    ["row number", "座位排号"]
+  ],
+  "aisle seat": [
+    ["exit row seat", "出口排座位"],
+    ["extra legroom seat", "腿部空间更大的座位"],
+    ["economy seat", "经济舱座位"]
+  ],
+  "window seat": [
+    ["aisle seat", "靠过道座位"],
+    ["middle seat", "中间座位"],
+    ["front seat", "前排座位"]
+  ],
+  "overhead bin": [
+    ["seat pocket", "座椅背袋"],
+    ["cargo hold", "货舱"],
+    ["storage closet", "储物柜"]
+  ],
+  "seat belt": [
+    ["life jacket", "救生衣"],
+    ["shoulder strap", "肩带"],
+    ["tray table", "小桌板"]
+  ],
+  "keep clear": [
+    ["keep closed", "保持关闭", "keep the door closed"],
+    ["keep clean", "保持清洁", "keep the aisle clean"],
+    ["keep quiet", "保持安静", "keep the cabin quiet"]
+  ],
+  "Excuse me, I think this is my seat.": [
+    ["Excuse me, I think this is your seat.", "不好意思，我想这是你的座位。"],
+    ["Excuse me, is this seat taken?", "不好意思，这个座位有人吗？"],
+    ["Excuse me, I think this is my row.", "不好意思，我想这是我所在的那一排。"]
+  ],
+  "Is there space in the overhead bin?": [
+    ["Is there space under the seat?", "座位下面还有位置吗？"],
+    ["Is there space in the seat pocket?", "座椅背袋还有空间吗？"],
+    ["Is the overhead bin closed?", "头顶行李舱关好了吗？"]
+  ],
+  "baggage claim": [
+    ["baggage drop", "行李托运处"],
+    ["lost and found", "失物招领处"],
+    ["customs", "海关"]
+  ],
+  "carousel": [
+    ["flight", "航班"],
+    ["belt at security", "安检传送带"],
+    ["shuttle", "接驳车"]
+  ],
+  "baggage tag": [
+    ["boarding pass", "登机牌"],
+    ["luggage lock", "行李锁"],
+    ["lost property form", "失物登记表"]
+  ],
+  "missing": [
+    ["damaged", "受损的"],
+    ["overweight", "超重的"],
+    ["open", "打开的"]
+  ],
+  "file a report": [
+    ["request an update", "询问处理进展"],
+    ["make a claim", "提出索赔"],
+    ["check the records", "核对记录"]
+  ],
+  "ground transportation": [
+    ["flight connections", "航班中转"],
+    ["baggage claim", "行李领取处"],
+    ["international departures", "国际出发区"]
+  ],
+  "My bag has not arrived.": [
+    ["My bag has just arrived.", "我的包刚刚到了。"],
+    ["My bag has been damaged.", "我的包受损了。"],
+    ["My bag has not been checked.", "我的包还没办托运。"]
+  ],
+  "What information do you need for the report?": [
+    ["What information is on the report?", "报告上有什么信息？"],
+    ["What documents do I need to collect my bag?", "领行李要带什么证件？"],
+    ["What information do you need for the refund?", "退款需要哪些信息？"]
+  ],
+  "check in": [
+    ["check out", "办理退房"],
+    ["book a room", "预订房间"],
+    ["extend my stay", "延长住宿"]
+  ],
+  "front desk": [
+    ["concierge desk", "礼宾服务台"],
+    ["information board", "信息公告板"],
+    ["service entrance", "员工出入口"]
+  ],
+  "confirmation": [
+    ["reference", "预订编号"],
+    ["request", "预订请求"],
+    ["receipt", "预订收据"]
+  ],
+  "deposit": [
+    ["surcharge", "附加费用"],
+    ["penalty", "违约罚金"],
+    ["tip", "小费"]
+  ],
+  "ID": [
+    ["payment", "付款方式"],
+    ["insurance", "保险"],
+    ["confirmation", "确认证明"]
+  ],
+  "room key": [
+    ["room number", "房间号码"],
+    ["safe key", "保险箱钥匙"],
+    ["access code", "门禁密码"]
+  ],
+  "Could you explain the deposit policy?": [
+    ["Could you explain the refund policy?", "能解释一下退款政策吗？"],
+    ["Could you explain the cancellation policy?", "能解释一下取消政策吗？"],
+    ["Could you confirm the deposit amount?", "能确认押金金额吗？"]
+  ],
+  "elevator": [
+    ["escalator", "自动扶梯"],
+    ["staircase", "楼梯"],
+    ["exit", "出口"]
+  ],
+  "floor": [
+    ["corridor", "走廊"],
+    ["landing", "楼梯平台"],
+    ["wing", "侧楼"]
+  ],
+  "hallway": [
+    ["staircase", "楼梯"],
+    ["driveway", "车道"],
+    ["lobby", "大堂"]
+  ],
+  "key card": [
+    ["credit card", "信用卡"],
+    ["membership card", "会员卡"],
+    ["gift card", "礼品卡"]
+  ],
+  "luggage": [
+    ["backpack", "背包"],
+    ["coat", "外套"],
+    ["passport", "护照"]
+  ],
+  "accessible": [
+    ["alternative", "可供替代的"],
+    ["indirect", "间接绕行的"],
+    ["outdoor", "室外的"]
+  ],
+  "Which floor is my room on?": [
+    ["Which wing is my room in?", "我的房间在哪栋侧楼？"],
+    ["Which way is my room?", "我的房间往哪边走？"],
+    ["Which room am I in?", "我住哪个房间？"]
+  ],
+  "Could you help me with my luggage?": [
+    ["Could you help me find my luggage?", "能帮我找到行李吗？"],
+    ["Could you help me with my key card?", "能帮我处理门卡问题吗？"],
+    ["Could you help me store my luggage?", "能帮我寄存行李吗？"]
+  ],
+  "breakfast included": [
+    ["breakfast available", "可以提供早餐"],
+    ["dinner included", "包含晚餐"],
+    ["parking included", "包含停车"]
+  ],
+  "Wi-Fi": [
+    ["mobile network", "移动网络"],
+    ["hotspot", "个人热点"],
+    ["wired network", "有线网络"]
+  ],
+  "housekeeping": [
+    ["room service", "客房送餐"],
+    ["maintenance", "维修部门"],
+    ["reception", "前台接待"]
+  ],
+  "towel": [
+    ["pillow", "枕头"],
+    ["blanket", "毯子"],
+    ["bathrobe", "浴袍"]
+  ],
+  "amenities": [
+    ["meals", "餐食"],
+    ["fees", "费用"],
+    ["discounts", "折扣"]
+  ],
+  "quiet hours": [
+    ["visiting hours", "探访时段"],
+    ["breakfast hours", "早餐时段"],
+    ["pool hours", "泳池开放时间"]
+  ],
+  "Is breakfast included in my booking?": [
+    ["Is dinner included in my booking?", "我的预订包含晚餐吗？"],
+    ["Is breakfast available at the hotel?", "酒店供应早餐吗？"],
+    ["Can I add breakfast to my booking?", "能在我的预订里加上早餐吗？"]
+  ],
+  "Could I have an extra towel?": [
+    ["Could I have an extra pillow?", "能再给我一个枕头吗？"],
+    ["Could I have a clean towel?", "能给我一条干净毛巾吗？"],
+    ["Could I have an extra blanket?", "能再给我一条毯子吗？"]
+  ],
+  "air conditioning": [
+    ["heating", "供暖系统"],
+    ["ventilation", "通风系统"],
+    ["ceiling fan", "吊扇"]
+  ],
+  "maintenance": [
+    ["reception", "前台接待"],
+    ["housekeeping", "客房保洁"],
+    ["security", "安保部门"]
+  ],
+  "noise": [
+    ["traffic", "来往车辆或人流"],
+    ["music", "音乐"],
+    ["light", "光亮"]
+  ],
+  "not working": [
+    ["not here", "不在这里"],
+    ["not mine", "不是我的"],
+    ["about to expire", "快要失效"]
+  ],
+  "room change": [
+    ["room upgrade", "升级房型"],
+    ["room inspection", "检查房间"],
+    ["late check-out", "延迟退房"]
+  ],
+  "resolve": [
+    ["report", "报告问题"],
+    ["investigate", "调查问题"],
+    ["explain", "解释问题"]
+  ],
+  "The air conditioning is not working.": [
+    ["The air conditioning is too cold.", "空调温度太低。"],
+    ["The heating is not working.", "暖气不工作。"],
+    ["The air conditioning is making a noise.", "空调在发出噪声。"]
+  ],
+  "Could someone take a look?": [
+    ["Could someone take a message?", "能请人捎个口信吗？"],
+    ["Could someone give me a call?", "能请人给我打个电话吗？"],
+    ["Could someone take care of it?", "能请人处理一下吗？"]
+  ],
+  "check out": [
+    ["check in", "办理入住"],
+    ["extend my stay", "延长住宿时间"],
+    ["change rooms", "调换房间"]
+  ],
+  "itemized bill": [
+    ["estimated bill", "预估账单"],
+    ["outstanding balance", "尚未支付的余额"],
+    ["electronic receipt", "电子收据"]
+  ],
+  "charge": [
+    ["discount", "折扣"],
+    ["deposit", "押金"],
+    ["refund", "退款"]
+  ],
+  "refund": [
+    ["payment", "付款"],
+    ["deduction", "扣除"],
+    ["increase", "上调"]
+  ],
+  "store luggage": [
+    ["collect luggage", "领取行李", "collect my luggage"],
+    ["send luggage", "寄送行李", "send my luggage"],
+    ["pack luggage", "收拾行李", "pack my luggage"]
+  ],
+  "late check-out": [
+    ["early check-in", "提前入住"],
+    ["early check-out", "提前退房"],
+    ["late check-in", "延迟入住"]
+  ],
+  "Could you explain this charge?": [
+    ["Could you remove this charge?", "能取消这项收费吗？"],
+    ["Could you confirm this charge?", "能确认这项收费吗？"],
+    ["Could you explain this discount?", "能解释这项折扣吗？"]
+  ],
+  "Can I leave my luggage here until this afternoon?": [
+    ["Can I collect my luggage here this afternoon?", "我下午能在这里取行李吗？"],
+    ["Can I leave my luggage here until tomorrow?", "我能把行李留到明天吗？"],
+    ["Can I leave my luggage here after this afternoon?", "过了今天下午我还能把行李留在这里吗？"]
+  ],
+  "appointment": [
+    ["inquiry", "询问情况"],
+    ["insurance claim", "保险索赔"],
+    ["appointment change", "更改已有预约"]
+  ],
+  "clinic": [
+    ["pharmacy", "药房"],
+    ["laboratory", "检验室"],
+    ["reception desk", "接待处"]
+  ],
+  "patient": [
+    ["visitor", "访客"],
+    ["doctor", "医生"],
+    ["nurse", "护士"]
+  ],
+  "insurance": [
+    ["referral", "转诊单"],
+    ["payment", "付款"],
+    ["prescription", "处方"]
+  ],
+  "intake form": [
+    ["consent form", "同意书"],
+    ["claim form", "理赔申请表"],
+    ["referral form", "转诊表"]
+  ],
+  "availability": [
+    ["arrival time", "到达时间"],
+    ["closing time", "关门时间"],
+    ["cancellation deadline", "取消截止时间"]
+  ],
+  "I would like to make an appointment.": [
+    ["I would like to move my appointment.", "我想更改预约。"],
+    ["I would like to confirm my appointment.", "我想确认预约。"],
+    ["I would like to cancel my appointment.", "我想取消预约。"]
+  ],
+  "Do you accept my insurance?": [
+    ["Do you need my insurance card?", "你们需要我的保险卡吗？"],
+    ["Do you accept new patients?", "你们接收新患者吗？"],
+    ["Can you check my insurance coverage?", "你们能核查我的保险范围吗？"]
+  ],
+  "symptom": [
+    ["treatment", "治疗"],
+    ["recovery", "恢复过程"],
+    ["consultation", "问诊"]
+  ],
+  "headache": [
+    ["toothache", "牙痛"],
+    ["stomachache", "胃痛或腹痛"],
+    ["backache", "背痛"]
+  ],
+  "sore throat": [
+    ["dry cough", "干咳"],
+    ["stuffy nose", "鼻塞"],
+    ["stiff neck", "颈部僵硬"]
+  ],
+  "dizzy": [
+    ["tired", "疲倦的"],
+    ["nauseous", "恶心想吐的"],
+    ["weak", "虚弱的"]
+  ],
+  "since": [
+    ["on", "在特定的一天"],
+    ["until", "到某时为止"],
+    ["before", "在某时之前"]
+  ],
+  "severity": [
+    ["duration", "持续时间"],
+    ["location", "所在部位"],
+    ["frequency", "发生频率"]
+  ],
+  "I have had a headache since yesterday.": [
+    ["I had a headache yesterday.", "我昨天头痛过。"],
+    ["I have had a headache since this morning.", "我从今天早上起一直头痛。"],
+    ["I often get a headache in the morning.", "我早上经常头痛。"]
+  ],
+  "It gets worse when I stand up.": [
+    ["It gets better when I stand up.", "我站起来时会好一些。"],
+    ["It gets worse when I sit down.", "我坐下时会更严重。"],
+    ["It gets worse when I lie down.", "我躺下时会更严重。"]
+  ],
+  "medical history": [
+    ["insurance card", "保险卡"],
+    ["appointment letter", "预约通知"],
+    ["medication list", "用药清单"]
+  ],
+  "medication": [
+    ["supplement", "补充剂"],
+    ["vitamin", "维生素"],
+    ["measurement", "测量值"]
+  ],
+  "dose": [
+    ["warning", "警告"],
+    ["expiration date", "有效期截止日期"],
+    ["ingredient list", "配料表"]
+  ],
+  "side effect": [
+    ["interaction", "药物相互作用", "interactions"],
+    ["benefit", "预期益处", "benefits"],
+    ["precaution", "注意事项", "precautions"]
+  ],
+  "allergic to": [
+    ["currently taking", "正在服用"],
+    ["asking about", "正在询问"],
+    ["familiar with", "对某物熟悉"]
+  ],
+  "currently": [
+    ["regularly", "有规律地"],
+    ["usually", "通常"],
+    ["always", "总是"]
+  ],
+  "I am not currently taking any medication.": [
+    ["I am currently taking medication.", "我目前正在服药。"],
+    ["I am not taking this medication anymore.", "我不再服用这种药。"],
+    ["I have never taken any medication.", "我从未服用过任何药。"]
+  ],
+  "I am allergic to penicillin.": [
+    ["I am taking penicillin.", "我正在服用青霉素。"],
+    ["I am allergic to aspirin.", "我对阿司匹林过敏。"],
+    ["I was asked about penicillin.", "有人问过我青霉素的事。"]
+  ],
+  "instructions": [
+    ["warnings", "警告事项"],
+    ["symptoms", "症状"],
+    ["ingredients", "成分"]
+  ],
+  "prescription": [
+    ["order", "订单"],
+    ["request", "申请"],
+    ["container", "容器"]
+  ],
+  "pharmacist": [
+    ["receptionist", "接待人员"],
+    ["nurse", "护士"],
+    ["technician", "技术人员"]
+  ],
+  "repeat": [
+    ["explain", "解释说明"],
+    ["translate", "翻译"],
+    ["read", "朗读"]
+  ],
+  "in writing": [
+    ["in person", "当面"],
+    ["by phone", "通过电话"],
+    ["out loud", "出声地"]
+  ],
+  "Could you repeat that more slowly?": [
+    ["Could you explain that more slowly?", "能慢一点解释吗？"],
+    ["Could you repeat that more loudly?", "能大声一点重复吗？"],
+    ["Could you write that down?", "能把它写下来吗？"]
+  ],
+  "Let me check that I understood correctly.": [
+    ["Let me check that I wrote it correctly.", "让我确认自己写对了。"],
+    ["Let me check that I heard correctly.", "让我确认自己听清了。"],
+    ["Let me check that you understood correctly.", "让我确认你理解对了。"]
+  ],
+  "follow-up appointment": [
+    ["initial consultation", "初次问诊"],
+    ["test appointment", "检查预约"],
+    ["annual checkup", "年度体检"]
+  ],
+  "test results": [
+    ["test instructions", "检查说明"],
+    ["appointment details", "预约详情"],
+    ["test reminders", "检查提醒"]
+  ],
+  "contact details": [
+    ["appointment details", "预约信息"],
+    ["payment details", "付款信息"],
+    ["insurance details", "保险信息"]
+  ],
+  "reschedule": [
+    ["cancel", "取消安排"],
+    ["confirm", "确认时间"],
+    ["book", "首次安排"]
+  ],
+  "urgent": [
+    ["recurring", "反复出现的"],
+    ["complicated", "复杂的"],
+    ["persistent", "持续存在的"]
+  ],
+  "confirm": [
+    ["change", "更改时间"],
+    ["suggest", "提出建议"],
+    ["record", "记录下来"]
+  ],
+  "How will I receive the test results?": [
+    ["When will I receive the test results?", "我何时收到检查结果？"],
+    ["Who will explain the test results?", "谁会解释检查结果？"],
+    ["How will I receive the appointment details?", "我怎么收到预约信息？"]
+  ],
+  "Who should I contact if things get worse?": [
+    ["When should I contact you if things get worse?", "情况变差时我应该何时联系你？"],
+    ["How should I contact you if things get worse?", "情况变差时我应该怎么联系你？"],
+    ["Who should I contact if nothing changes?", "情况没变化时我该联系谁？"]
+  ],
+  "agenda": [
+    ["minutes", "会议纪要"],
+    ["backlog", "待办工作清单"],
+    ["calendar", "日历"]
+  ],
+  "priority": [
+    ["milestone", "关键里程碑"],
+    ["deliverable", "交付成果"],
+    ["obstacle", "障碍"]
+  ],
+  "deadline": [
+    ["start date", "开始日期"],
+    ["review date", "评审日期"],
+    ["timeline", "整体时间安排"]
+  ],
+  "workload": [
+    ["schedule", "日程安排"],
+    ["responsibility", "职责"],
+    ["backlog", "积压工作"]
+  ],
+  "blocker": [
+    ["risk", "潜在风险"],
+    ["constraint", "限制条件"],
+    ["dependency", "依赖项"]
+  ],
+  "check-in": [
+    ["handoff", "工作交接"],
+    ["recap", "简短回顾"],
+    ["debrief", "事后复盘"]
+  ],
+  "What should I prioritize today?": [
+    ["What should I postpone today?", "我今天应该推迟什么？"],
+    ["What should I delegate today?", "我今天应该把什么交给别人做？"],
+    ["What should I prioritize tomorrow?", "我明天应该优先做什么？"]
+  ],
+  "Could we confirm the deadline?": [
+    ["Could we extend the deadline?", "能延长截止期限吗？"],
+    ["Could we confirm the start date?", "能确认开始日期吗？"],
+    ["Could we set a deadline?", "能定一个截止日期吗？"]
+  ],
+  "scope": [
+    ["budget", "预算"],
+    ["schedule", "日程安排"],
+    ["proposal", "提案"]
+  ],
+  "deliverable": [
+    ["requirement", "需求条件"],
+    ["dependency", "前置依赖"],
+    ["reference", "参考材料"]
+  ],
+  "requirement": [
+    ["assumption", "假设前提"],
+    ["preference", "偏好"],
+    ["recommendation", "建议"]
+  ],
+  "assumption": [
+    ["requirement", "明确要求"],
+    ["conclusion", "已有结论"],
+    ["estimate", "估计数值"]
+  ],
+  "clarification": [
+    ["confirmation", "确认"],
+    ["feedback", "反馈"],
+    ["agreement", "一致同意"]
+  ],
+  "align on": [
+    ["report on", "汇报情况"],
+    ["focus on", "把注意力集中在"],
+    ["comment on", "就某事发表评论"]
+  ],
+  "Just to clarify, does this include the testing phase?": [
+    ["Just to clarify, does this exclude the testing phase?", "确认一下，这排除了测试阶段吗？"],
+    ["Just to clarify, does this include the design phase?", "确认一下，这包括设计阶段吗？"],
+    ["Just to clarify, when does the testing phase start?", "确认一下，测试阶段何时开始？"]
+  ],
+  "Let me check that we are on the same page.": [
+    ["Let me check that we are on schedule.", "让我确认进度符合计划。"],
+    ["Let me check that we are on the right page.", "让我确认我们翻到了正确的页。"],
+    ["Let me check that we have the same file.", "让我确认我们拿到的是同一份文件。"]
+  ],
+  "attend": [
+    ["organize", "组织安排", "organized"],
+    ["chair", "主持会议", "chaired"],
+    ["postpone", "推迟时间", "postponed"]
+  ],
+  "raise a concern": [
+    ["address a concern", "处理已有顾虑"],
+    ["raise a question", "提出问题"],
+    ["make a suggestion", "提出建议"]
+  ],
+  "allocate resources": [
+    ["commit resources", "承诺投入资源", "commit more resources"],
+    ["divert resources", "调走资源转作别用", "divert more resources"],
+    ["return resources", "归还资源", "return more resources"]
+  ],
+  "reach consensus": [
+    ["start a discussion", "开始讨论"],
+    ["express disagreement", "表达分歧"],
+    ["request feedback", "征求反馈"]
+  ],
+  "tentative": [
+    ["final", "最终确定的"],
+    ["detailed", "详细的"],
+    ["long-term", "长期的"]
+  ],
+  "I see your point, but I have a concern about the timeline.": [
+    ["I see your point, but I have a concern about the budget.", "我理解你的观点，但担心预算。"],
+    ["I see your point, and I agree with the timeline.", "我理解你的观点，也赞同这个时间安排。"],
+    ["I see your point, but I have a concern about the scope.", "我理解你的观点，但担心范围。"]
+  ],
+  "Could we consider a smaller first step?": [
+    ["Could we consider a bigger first step?", "能考虑第一步做得更多吗？"],
+    ["Could we consider a later start?", "能考虑晚一点开始吗？"],
+    ["Could we consider a smaller team?", "能考虑缩小团队吗？"]
+  ],
+  "progress": [
+    ["changes", "改动"],
+    ["notes", "笔记"],
+    ["comments", "评论"]
+  ],
+  "on track": [
+    ["ahead of schedule", "进度超前"],
+    ["behind schedule", "进度落后"],
+    ["on hold", "暂时搁置"]
+  ],
+  "behind schedule": [
+    ["ahead of schedule", "进度超前"],
+    ["back on track", "重新回到正轨"],
+    ["on hold", "暂停推进"]
+  ],
+  "dependency": [
+    ["deadline", "最后期限"],
+    ["milestone", "关键节点"],
+    ["deliverable", "交付成果"]
+  ],
+  "support": [
+    ["clarification", "澄清说明"],
+    ["practice", "练习"],
+    ["experience", "经验"]
+  ],
+  "update": [
+    ["recap", "简短回顾"],
+    ["decision", "决定"],
+    ["recommendation", "建议"]
+  ],
+  "We are on track, but one issue still needs attention.": [
+    ["We are behind schedule, but one issue is resolved.", "我们进度落后，但已解决一个问题。"],
+    ["We are on track, and no issues need attention.", "我们按计划推进，目前没有问题需要处理。"],
+    [
+      "We are ahead of schedule, but one issue still needs attention.",
+      "我们进度超前，但还有一个问题需要处理。"
+    ]
+  ],
+  "Could you help me review the data?": [
+    ["Could you help me collect the data?", "能帮我收集数据吗？"],
+    ["Could you help me share the data?", "能帮我分享数据吗？"],
+    ["Could you help me review the report?", "能帮我审查报告吗？"]
+  ],
+  "action item": [
+    ["agenda item", "议程项目", "agenda items"],
+    ["meeting note", "会议记录", "meeting notes"],
+    ["decision", "决定", "decisions"]
+  ],
+  "owner": [
+    ["reviewer", "审核人"],
+    ["requester", "提出需求的人"],
+    ["sponsor", "项目发起人"]
+  ],
+  "handoff": [
+    ["meeting", "会议"],
+    ["interview", "面试"],
+    ["training", "培训"]
+  ],
+  "recap": [
+    ["preview", "提前预览"],
+    ["check-in", "简短交流"],
+    ["update", "最新进展"]
+  ],
+  "outstanding": [
+    ["follow-up", "后续跟进的"],
+    ["unrelated", "无关的"],
+    ["frequently asked", "经常被问到的"]
+  ],
+  "To recap, I will review the data and follow up tomorrow.": [
+    [
+      "To recap, I will send the data and follow up tomorrow.",
+      "总结一下，我会发送数据并在明天跟进。"
+    ],
+    [
+      "To recap, I will review the data and follow up today.",
+      "总结一下，我会审查数据并在今天跟进。"
+    ],
+    [
+      "To recap, you will review the data and follow up tomorrow.",
+      "总结一下，你会审查数据并在明天跟进。"
+    ]
+  ],
+  "What still needs to be confirmed?": [
+    ["What has already been confirmed?", "什么已经确认了？"],
+    ["What still needs to be changed?", "还有什么需要更改？"],
+    ["Who still needs to confirm?", "还有谁需要确认？"]
+  ],
+  "desk": [
+    ["bookshelf", "书架"],
+    ["whiteboard", "白板"],
+    ["windowsill", "窗台"]
+  ],
+  "laptop": [
+    ["tablet", "平板电脑"],
+    ["notebook", "纸质笔记本"],
+    ["charger", "充电器"]
+  ],
+  "notebook": [
+    ["laptop", "笔记本电脑"],
+    ["notepad", "便笺本"],
+    ["folder", "文件夹"]
+  ],
+  "whiteboard": [
+    ["noticeboard", "公告板"],
+    ["screen", "屏幕"],
+    ["blackboard", "黑板"]
+  ],
+  "calendar": [
+    ["agenda", "会议议程"],
+    ["to-do list", "待办清单"],
+    ["timesheet", "工时表"]
+  ],
+  "Could I borrow your notebook?": [
+    ["Could I borrow your laptop?", "我可以借用你的笔记本电脑吗？"],
+    ["Could I see your notebook?", "我可以看一下你的笔记本吗？"],
+    ["Could I borrow your notes?", "我可以借用你的笔记吗？"]
+  ],
+  "Let us put the plan on the whiteboard.": [
+    ["Let us put the plan on the calendar.", "我们把计划记在日历上吧。"],
+    ["Let us put the dates on the whiteboard.", "我们把日期写在白板上吧。"],
+    ["Let us put the plan on the screen.", "我们把计划放到屏幕上吧。"]
+  ],
+  "phased rollout": [
+    ["full rollout", "全面发布"],
+    ["limited pilot", "小范围试点"],
+    ["simultaneous launch", "同步上线"]
+  ],
+  "checkpoint": [
+    ["deadline", "最后期限"],
+    ["start date", "开始日期"],
+    ["test case", "测试用例"]
+  ],
+  "go-to": [
+    ["nearest", "最近的"],
+    ["newest", "最新的"],
+    ["least favorite", "最不喜欢的"]
+  ],
+  "mingle": [
+    ["listen", "倾听"],
+    ["present", "进行展示"],
+    ["concentrate", "集中注意力"]
+  ],
+  "workflow": [
+    ["workload", "工作量"],
+    ["schedule", "日程安排"],
+    ["strategy", "策略"]
+  ],
+  "limited pilot": [
+    ["full rollout", "全面推广"],
+    ["product demo", "产品演示"],
+    ["written proposal", "书面提案"]
+  ],
+  "commit": [
+    ["proceed", "继续推进"],
+    ["announce the plan", "公布计划"],
+    ["negotiate", "协商"]
+  ],
+  "coordinate": [
+    ["conduct", "执行评审"],
+    ["observe", "旁听观察"],
+    ["request", "请求发起"]
+  ],
+  "ownership": [
+    ["timing", "时间安排"],
+    ["scope", "范围"],
+    ["cost", "成本"]
+  ],
+  "in hindsight": [
+    ["in advance", "事先"],
+    ["in theory", "理论上"],
+    ["in the meantime", "与此同时"]
+  ],
+  "the ask": [
+    ["the obstacle", "主要障碍"],
+    ["the assumption", "假设前提"],
+    ["the trade-off", "需要权衡的得失"]
+  ],
+  "queue": [
+    ["cache", "临时缓存"],
+    ["log", "日志记录"],
+    ["database", "数据库"]
+  ],
+  "retry": [
+    ["timeout", "超时"],
+    ["failure", "故障"],
+    ["restart", "重新启动"]
+  ],
+  "duplicate": [
+    ["delayed", "延迟的"],
+    ["incomplete", "不完整的"],
+    ["unread", "未读的"]
+  ],
+  "scope of service": [
+    ["level of service", "服务等级"],
+    ["cost of service", "服务成本"],
+    ["length of service", "服务时长"]
+  ],
+  "concession": [
+    ["request", "提出的要求"],
+    ["commitment", "承诺"],
+    ["extension", "期限延长"]
+  ],
+  "pain point": [
+    ["selling point", "主要卖点"],
+    ["decision point", "决策节点"],
+    ["starting point", "起点"]
+  ],
+  "integration": [
+    ["interface", "系统接口"],
+    ["installation", "安装过程"],
+    ["migration", "数据迁移"]
+  ],
+  "inconvenience": [
+    ["confusion", "造成的困惑"],
+    ["misunderstanding", "误会"],
+    ["delay", "耽搁"]
+  ],
+  "escalate": [
+    ["explain", "解释情况"],
+    ["report", "上报情况"],
+    ["assign", "分派任务"]
+  ],
+  "status update": [
+    ["written estimate", "书面估计"],
+    ["delivery confirmation", "送达确认"],
+    ["follow-up question", "后续问题"]
+  ],
+  "revisit": [
+    ["accept", "接受假设"],
+    ["reject", "否定假设"],
+    ["document", "记录假设"]
+  ],
+  "overlap": [
+    ["extension", "工时延长"],
+    ["interruption", "工作时间被打断"],
+    ["increase", "工时增加"]
+  ],
+  "additional charge": [
+    ["service charge", "服务费"],
+    ["initial deposit", "最初的押金"],
+    ["discount", "折扣"]
+  ],
+  "I see your point, but I'm concerned about the timeline.": [
+    ["I see your point, but I'm concerned about the cost.", "我理解你的观点，但担心成本。"],
+    [
+      "I see your point, and I'm comfortable with the timeline.",
+      "我理解你的观点，也接受时间安排。"
+    ],
+    ["I see your point, but I'm concerned about the workload.", "我理解你的观点，但担心工作量。"]
+  ],
+  "Could we start with a small pilot?": [
+    ["Could we start with a full rollout?", "我们能先全面上线吗？"],
+    ["Could we start with a short demo?", "我们能先做简短演示吗？"],
+    ["Could we extend the small pilot?", "我们能延长小范围试点吗？"]
+  ],
+  "How are you finding the city so far?": [
+    ["How did you find the city on the map?", "你怎么在地图上找到这座城市的？"],
+    ["How long have you been in the city?", "你在这个城市住多久了？"],
+    ["How are you getting around the city?", "你在这座城市怎么出行？"]
+  ],
+  "I've been getting into hiking lately.": [
+    ["I've been getting back into hiking lately.", "我最近又开始喜欢上徒步了。"],
+    ["I've been getting better at hiking lately.", "我最近的徒步水平在提高。"],
+    ["I've been getting tired of hiking lately.", "我最近开始厌倦徒步了。"]
+  ],
+  "It brings your task updates into one place.": [
+    ["It brings your task deadlines into one place.", "它把任务截止日期集中在一起。"],
+    ["It sends your task updates to everyone.", "它向所有人发送任务更新。"],
+    ["It keeps your task updates separate.", "它把各项任务更新分别保存。"]
+  ],
+  "You can start with one project and see how it fits your workflow.": [
+    [
+      "You can start with one team and see how it fits your workflow.",
+      "可以从一个团队开始看它是否适合流程。"
+    ],
+    [
+      "You can start with one project and see how it affects your costs.",
+      "可以先用一个项目看对成本的影响。"
+    ],
+    [
+      "You can start with all projects and see how it fits your workflow.",
+      "可以从全部项目开始看是否适合工作流程。"
+    ]
+  ],
+  "I help teams clarify responsibilities.": [
+    ["I help teams share responsibilities.", "我帮助团队分担责任。"],
+    ["I help teams assign responsibilities.", "我帮助团队分派责任。"],
+    ["I help teams clarify priorities.", "我帮助团队明确优先事项。"]
+  ],
+  "The team delivered on the revised schedule.": [
+    ["The team delivered on the original schedule.", "团队按原定时间交付。"],
+    ["The team fell behind the revised schedule.", "团队落后于调整后的进度。"],
+    ["The team agreed on the revised schedule.", "团队同意了调整后的日程。"]
+  ],
+  "Data cleanup is our main blocker.": [
+    ["Data collection is our main blocker.", "数据收集是主要阻碍。"],
+    ["Data cleanup is our main deliverable.", "数据清理是主要交付成果。"],
+    ["Data cleanup was our main blocker.", "数据清理曾是主要阻碍。"]
+  ],
+  "We can reduce scope or extend the schedule.": [
+    ["We can extend scope or reduce the schedule.", "我们可以扩大范围或缩短时间。"],
+    ["We can reduce scope and extend the schedule.", "我们可以既缩小范围又延长时间。"],
+    ["We can reduce costs or extend the schedule.", "我们可以降低成本或延长时间。"]
+  ],
+  "The queue holds tasks until a worker can process them.": [
+    ["The queue deletes tasks before a worker can process them.", "队列会在处理前删除任务。"],
+    ["The queue holds results until a user requests them.", "队列保存结果直到用户请求。"],
+    ["The queue logs tasks after a worker processes them.", "队列在工作进程处理任务后记录任务。"]
+  ],
+  "This can shorten the time users wait for a response.": [
+    ["This can shorten the time users spend entering data.", "这可以减少用户输入数据所用的时间。"],
+    ["This can increase the time users wait for a response.", "这可能增加用户等待响应的时间。"],
+    ["This has shortened the time users wait for a response.", "这已经缩短了用户等待响应的时间。"]
+  ],
+  "That price would not cover the current training scope.": [
+    ["That price would cover the current training scope.", "这个价格够覆盖目前培训范围。"],
+    [
+      "That price would not cover the expanded training scope.",
+      "这个价格不够覆盖扩大后的培训范围。"
+    ],
+    ["That price would not cover the current delivery costs.", "这个价格不够支付目前的交付成本。"]
+  ],
+  "We could review the price if the scope changes.": [
+    ["We could review the scope if the price changes.", "如果价格改变，我们可以重新讨论范围。"],
+    ["We will reduce the price if the scope changes.", "如果范围改变，我们一定会降价。"],
+    ["We could review the price if the schedule changes.", "如果日程改变，我们可以重新讨论价格。"]
+  ],
+  "Could you walk me through a typical handoff?": [
+    ["Could you walk me through a typical meeting?", "你能带我了解一次典型会议吗？"],
+    ["Could you handle a typical handoff for me?", "你能替我处理一次常规工作交接吗？"],
+    ["Could you walk me through the latest handoff?", "你能带我了解最近一次交接吗？"]
+  ],
+  "A shared board could make ownership easier to see.": [
+    ["A shared board has made ownership easier to see.", "共享看板已让责任归属更清楚。"],
+    ["A shared board could make deadlines easier to see.", "共享看板可能让截止日期更清楚。"],
+    ["A shared board could make ownership harder to see.", "共享看板可能让责任归属更难看清。"]
+  ],
+  "I am sorry the delay disrupted your schedule.": [
+    ["I am sorry the delay disrupted my schedule.", "很遗憾延误影响了我的安排。"],
+    ["I am sorry the delay might disrupt your schedule.", "很抱歉延误可能会影响你的安排。"],
+    ["I am sorry the change disrupted your schedule.", "很抱歉这次变动影响了你的安排。"]
+  ],
+  "We have not received a confirmed arrival time yet.": [
+    ["We have just received a confirmed arrival time.", "我们刚收到确认的到达时间。"],
+    ["We have not received a confirmed departure time yet.", "我们尚未收到确认的出发时间。"],
+    ["We have not sent a confirmed arrival time yet.", "我们尚未发送确认的到达时间。"]
+  ],
+  "Could you clarify which part you are concerned about?": [
+    ["Could you clarify which part you agree with?", "能说清你赞同哪部分吗？"],
+    ["Could you clarify why you are concerned?", "能说清你为何担心吗？"],
+    ["Could you confirm which part you can complete?", "能确认你能完成哪部分吗？"]
+  ],
+  "I have a different view of that assumption.": [
+    ["I have the same view of that assumption.", "我对那个假设持相同看法。"],
+    ["I have a different view of that conclusion.", "我对那个结论有不同看法。"],
+    ["I have a question about that assumption.", "我对那个假设有一个问题。"]
+  ],
+  "The sink has been leaking since Monday.": [
+    ["The sink stopped leaking on Monday.", "水槽从周一起不再漏水。"],
+    ["The sink was leaking on Monday.", "水槽周一当时在漏水。"],
+    ["The sink has been leaking since Sunday.", "水槽从周日起一直漏水。"]
+  ],
+  "Could you give me an estimated timeline for the repair?": [
+    ["Could you give me an estimated cost for the repair?", "能给我预计维修费用吗？"],
+    ["Could you give me a confirmed date for the repair?", "能给我一个确定的维修日期吗？"],
+    ["Could you give me an estimated timeline for the inspection?", "能给我预计检查时间安排吗？"]
+  ],
+  "Hello!": [
+    ["Goodbye!", "再见！"],
+    ["Welcome back!", "欢迎回来！"],
+    ["See you soon!", "回头见！"]
+  ],
+  "neighbor": [
+    ["coworker", "同事"],
+    ["roommate", "室友"],
+    ["classmate", "同学"]
+  ],
+  "name": [
+    ["nickname", "昵称"],
+    ["family name", "姓氏"],
+    ["middle name", "中间名"]
+  ],
+  "introduce": [
+    ["call", "给某人打电话"],
+    ["invite", "邀请"],
+    ["thank", "感谢"]
+  ],
+  "meet": [
+    ["help", "帮助"],
+    ["hear", "听见"],
+    ["see again", "再次见到"]
+  ],
+  "Goodbye!": [
+    ["Hello!", "你好！"],
+    ["Welcome!", "欢迎！"],
+    ["Come in!", "请进！"]
+  ],
+  "coffee": [
+    ["tea", "茶"],
+    ["latte", "拿铁"],
+    ["juice", "果汁"]
+  ],
+  "cup": [
+    ["bowl", "碗"],
+    ["glass", "玻璃杯"],
+    ["bottle", "瓶子"]
+  ],
+  "small": [
+    ["medium", "中等大小的"],
+    ["large", "大号的"],
+    ["regular", "常规大小的"]
+  ],
+  "large": [
+    ["small", "小号的"],
+    ["medium", "中号的"],
+    ["regular", "标准大小的"]
+  ],
+  "dollar": [
+    ["cent", "美分", "cents"],
+    ["pound", "英镑", "pounds"],
+    ["euro", "欧元", "euros"]
+  ],
+  "price": [
+    ["size", "尺寸"],
+    ["weight", "重量"],
+    ["name", "名称"]
+  ],
+  "left": [
+    ["right", "向右"],
+    ["around", "掉头"],
+    ["toward the station", "朝车站方向"]
+  ],
+  "right": [
+    ["left", "向左"],
+    ["toward the park", "朝公园方向"],
+    ["around", "掉头"]
+  ],
+  "straight": [
+    ["back", "往回走"],
+    ["left", "往左走"],
+    ["right", "往右走"]
+  ],
+  "corner": [
+    ["left", "左边"],
+    ["right", "右边"],
+    ["next block", "下一个街区"]
+  ],
+  "near": [
+    ["behind", "在后面"],
+    ["inside", "在里面"],
+    ["opposite", "在对面"]
+  ],
+  "across from": [
+    ["next to", "紧挨着"],
+    ["behind", "在后面"],
+    ["inside", "在里面"]
+  ],
+  "I'm Lin.": [
+    ["I'm Chen.", "我是陈。"],
+    ["You're Lin.", "你是林。"],
+    ["This is Lin.", "这位是林。"]
+  ],
+  "Nice to meet you, too.": [
+    ["Nice to meet you.", "很高兴认识你。"],
+    ["Nice to see you again.", "很高兴再次见到你。"],
+    ["Nice to hear from you, too.", "我也很高兴收到你的消息。"]
+  ],
+  "I'd like a coffee, please.": [
+    ["I'd like a tea, please.", "我想要一杯茶，谢谢。"],
+    ["I'd like two coffees, please.", "我想要两杯咖啡，谢谢。"],
+    ["I'd like some milk, please.", "我想要些牛奶，谢谢。"]
+  ],
+  "A small one, please.": [
+    ["A medium one, please.", "请给我中杯。"],
+    ["A large one, please.", "请给我大杯。"],
+    ["Two small ones, please.", "请给我两小杯。"]
+  ],
+  "Three dollars.": [
+    ["Two dollars.", "两美元。"],
+    ["Three cents.", "三美分。"],
+    ["Thirteen dollars.", "十三美元。"]
+  ],
+  "Yes, that's fine.": [
+    ["No, that's too much.", "不行，太贵了。"],
+    ["Yes, that's mine.", "是的，那是我的。"],
+    ["Yes, that's all.", "对，就这些。"]
+  ],
+  "Thank you.": [
+    ["You're welcome.", "不客气。"],
+    ["Excuse me.", "打扰一下。"],
+    ["No, thank you.", "不用了，谢谢。"]
+  ],
+  "Excuse me. Where is the cafe?": [
+    ["Excuse me. Where is the station?", "打扰一下，车站在哪里？"],
+    ["Excuse me. Is this the cafe?", "打扰一下，这就是那家咖啡店吗？"],
+    ["Excuse me. When does the cafe open?", "打扰一下，咖啡店什么时候开门？"]
+  ],
+  "Go straight.": [
+    ["Go back.", "往回走。"],
+    ["Go left.", "往左走。"],
+    ["Go right.", "往右走。"]
+  ],
+  "Turn right.": [
+    ["Turn left.", "左转。"],
+    ["Turn around.", "掉头。"],
+    ["Go straight.", "直走。"]
+  ],
+  "Thank you for your help.": [
+    ["Thank you for your time.", "谢谢你抽出时间。"],
+    ["Thank you for your patience.", "谢谢你的耐心。"],
+    ["Thank you for your advice.", "谢谢你的建议。"]
+  ],
+  "Two cups.": [
+    ["Three cups.", "三个杯子。"],
+    ["Two bowls.", "两个碗。"],
+    ["Two bottles.", "两个瓶子。"]
+  ],
+  "Three cups.": [
+    ["Two cups.", "两个杯子。"],
+    ["Three bowls.", "三个碗。"],
+    ["Three bottles.", "三个瓶子。"]
+  ],
+  "The cup is on the table.": [
+    ["The cup is under the table.", "杯子在桌子下。"],
+    ["The cup is on the box.", "杯子在盒子上。"],
+    ["The cup is beside the table.", "杯子在桌子旁边。"]
+  ],
+  "The cup is under the table.": [
+    ["The cup is on the table.", "杯子在桌子上。"],
+    ["The cup is under the chair.", "杯子在椅子下。"],
+    ["The cup is beside the table.", "杯子在桌子旁边。"]
+  ],
+  "The cup is in the box.": [
+    ["The cup is on the box.", "杯子在盒子上。"],
+    ["The cup is under the box.", "杯子在盒子下。"],
+    ["The cup is in the bag.", "杯子在袋子里。"]
+  ]
+}

@@ -1,0 +1,317 @@
+{
+  "station": {
+    "intro": "工作人员等你提问。这次已买好票，想知道去哪个站台。",
+    "line": "Can I help you?",
+    "task": "询问自己要去哪个站台。",
+    "hint": "问“哪一个”，别再问价格。",
+    "model": "Which platform do I need?",
+    "check": "提到的是站台，还是票价？",
+    "why": "Which platform 指站台选择，How much 问价钱。"
+  },
+  "train": {
+    "intro": "你和同伴都要去机场，广播刚刚播报换乘。",
+    "line": "The next stop is Central. Change here for the airport line.",
+    "task": "告诉同伴你需要在 Central 换乘。",
+    "hint": "说出换乘动作和站名。",
+    "model": "I need to transfer at Central.",
+    "check": "是否在 Central 换乘，地点有没有说清？",
+    "why": "get off 只说下车，transfer 还表示要换乘另一班车。"
+  },
+  "office-arrival": {
+    "intro": "你已经登记，但还不知道会议室在哪儿。",
+    "line": "Welcome. Please sign in at reception.",
+    "task": "请前台指一下会议室的位置。",
+    "hint": "礼貌求助，再说明要找的地点。",
+    "model": "Could you show me where the meeting room is?",
+    "check": "有没有说清你在找会议室？",
+    "why": "把问题放进 Could you show me 后，留意 where 后面的语序。"
+  },
+  "commute-chat": {
+    "intro": "今天路上并不拥挤，你却险些错过列车。",
+    "line": "How was your commute?",
+    "task": "告诉同事你差一点没赶上车。",
+    "hint": "强调差一点，实际赶上了。",
+    "model": "I almost missed the train.",
+    "check": "同事能听出你最终赶上车了吗？",
+    "why": "少了 almost，意思就变成真的没赶上了。"
+  },
+  "shopping-list": {
+    "intro": "你已找到牛奶，想确认平时喝的那一款有没有货。",
+    "line": "What are you looking for?",
+    "task": "问店员这个品牌的牛奶有没有货。",
+    "hint": "说清品牌和商品，再问库存。",
+    "model": "Is this brand of milk in stock?",
+    "check": "你问的是这个品牌是否有货吗？",
+    "why": "in stock 问库存，where 问位置。"
+  },
+  "produce": {
+    "intro": "这次你会用秤了，但想先弄清这批水果的计价方式。",
+    "line": "Do you need any help?",
+    "task": "问这些水果是否按重量出售。",
+    "hint": "询问卖法，重点是重量。",
+    "model": "Are these sold by weight?",
+    "check": "你问的是计价方式还是秤的位置？",
+    "why": "by weight 表示按重量，per pound 表示每磅的价格。"
+  },
+  "labels": {
+    "intro": "同伴拿起一盒酸奶，包装背面写满了配料。",
+    "line": "Check the ingredients if you need to avoid certain foods.",
+    "task": "询问这款酸奶是否不含乳制品。",
+    "hint": "将泛泛的需求改成对这一件商品的询问。",
+    "model": "Is this yogurt dairy-free?",
+    "check": "问清了商品和乳制品两点吗？",
+    "why": "dairy-free 关注乳制品，不能只凭商品名称作判断。本题只练习如何提问。"
+  },
+  "substitute": {
+    "intro": "你愿意等原来的牌子补货。",
+    "line": "That item is out of stock, but we have a different brand.",
+    "task": "问店员原来那件商品什么时候恢复供货。",
+    "hint": "用时间疑问词，把缺货换成恢复有货。",
+    "model": "When will it be back in stock?",
+    "check": "问的是补货时间，还是替代商品？",
+    "why": "back in stock 表示重新有货，something similar 指类似商品。"
+  },
+  "checkout": {
+    "intro": "你想用现金，不确定这个通道能否接受。",
+    "line": "Would you like a receipt? You can pay by card here.",
+    "task": "礼貌地询问能不能付现金。",
+    "hint": "说出付款动作和方式。",
+    "model": "Can I pay in cash?",
+    "check": "有没有明确提出现金付款？",
+    "why": "pay in cash 是现金付款，pay by card 是刷卡付款。"
+  },
+  "table": {
+    "intro": "你已经订过位，订位时用的是 Chen 这个姓。",
+    "line": "Do you have a reservation, or would you like to join the waitlist?",
+    "task": "告诉接待员你的预订登记在 Chen 名下。",
+    "hint": "说清已经有预订，再补上登记姓名。",
+    "model": "I have a reservation under Chen.",
+    "check": "对方能据此查到你的预订吗？",
+    "why": "under 后面可以接预订使用的姓名。人数和姓名是两项信息。"
+  },
+  "menu": {
+    "intro": "你在比较两份菜，准备先问问另一份的配菜。",
+    "line": "The special comes with a side salad.",
+    "task": "问服务员眼前这道菜是否带配菜。",
+    "hint": "用问句确认有没有配菜。",
+    "model": "Does this come with a side dish?",
+    "check": "问的是有没有配菜，还是想听推荐？",
+    "why": "come with 可以询问随主菜一起提供的东西。"
+  },
+  "diet": {
+    "intro": "模拟点单。你想请店员直接去后厨核实。",
+    "line": "Please tell me about any allergies so I can check with the kitchen.",
+    "task": "请服务员向厨房确认一下。",
+    "hint": "请求对方去核实，说明向谁核实。",
+    "model": "Could you check with the kitchen?",
+    "check": "是否说清需要向厨房核实？",
+    "why": "check with 表示向某人确认。这只是沟通练习，不判断食物安全。"
+  },
+  "meal-problem": {
+    "intro": "服务员已核对点单，你想请他换一道。",
+    "line": "I am sorry. Let me check the order.",
+    "task": "请服务员更换这道菜。",
+    "hint": "把发现问题改成提出解决请求。",
+    "model": "Could you replace this dish?",
+    "check": "是否明确请求换菜？",
+    "why": "check the order 是核对点单，replace this dish 才是换菜。"
+  },
+  "bill": {
+    "intro": "结账时你看到一项服务费，准备先问清是否包含在内。",
+    "line": "Together or separately?",
+    "task": "问账单是否已经包含服务费。",
+    "hint": "重点是费用和是否包含。",
+    "model": "Is the service charge included?",
+    "check": "有没有说清要确认哪笔费用？",
+    "why": "service charge 指服务费。tip 是小费，两者不可随意互换。"
+  },
+  "flight-check-in": {
+    "intro": "你能出示护照，但找不到预订编号。",
+    "line": "May I see your passport and booking reference?",
+    "task": "询问在哪里能找到自己的预订编号。",
+    "hint": "说清想找的凭证，用地点疑问词。",
+    "model": "Where can I find my booking reference?",
+    "check": "你问的是预订编号，还是登机牌？",
+    "why": "booking reference 指预订编号，boarding pass 是登机牌。"
+  },
+  "security": {
+    "intro": "来到另一个安检通道，你不确定这里的要求。",
+    "line": "Do you have a question about screening?",
+    "task": "询问是否需要脱鞋。",
+    "hint": "问当地要求，不要假设规定相同。",
+    "model": "Do I need to remove my shoes?",
+    "check": "你是在询问要求，还是陈述一条规则？",
+    "why": "Do I need to 表示询问是否有必要。实际要求以现场说明为准。"
+  },
+  "gate": {
+    "intro": "航班延误后，你已找到新登机口，但还不知道什么时候登机。",
+    "line": "The flight is delayed. The new boarding time is on the departure board.",
+    "task": "询问登机时间。",
+    "hint": "问的是开始上飞机的时间。",
+    "model": "What is the boarding time?",
+    "check": "有没有把登机和起飞分开？",
+    "why": "boarding time 是登机时间，departure time 是出发时间。"
+  },
+  "boarding": {
+    "intro": "找到座位后，你想确认头顶行李架还有没有空位。",
+    "line": "Please have your boarding pass ready and keep the aisle clear.",
+    "task": "询问行李架是否还有空间。",
+    "hint": "问是否有空间，并说清位置。",
+    "model": "Is there space in the overhead bin?",
+    "check": "让对方知道你指的是头顶行李架了吗？",
+    "why": "space 在这里指可用空间，不是询问座位号。"
+  },
+  "arrival": {
+    "intro": "你已经和行李服务人员说明情况。现在该准备登记了。",
+    "line": "If your bag has not arrived, we can help you file a report.",
+    "task": "问办理报告需要提供哪些信息。",
+    "hint": "用开放式问题问需要什么资料。",
+    "model": "What information do you need for the report?",
+    "check": "工作人员能听出你在准备登记吗？",
+    "why": "information 指所需信息，report 指要填写的报告。"
+  },
+  "hotel-arrival": {
+    "intro": "你已经开口办理入住。前台想知道预订的姓名。",
+    "line": "Certainly. What name is the reservation under?",
+    "task": "告诉前台预订登记在 Chen 名下。",
+    "hint": "说清预订和预订姓名。",
+    "model": "I have a reservation under Chen.",
+    "check": "有没有明确预订使用的姓名？",
+    "why": "under 加姓名对应预订记录，不能只描述入住意愿。"
+  },
+  "hotel-room": {
+    "intro": "你已听懂房间的位置，手里却有两只沉重的箱子。",
+    "line": "Take the elevator to the third floor. Your room is on the left.",
+    "task": "请对方帮你拿一下行李。",
+    "hint": "礼貌求助并点明行李。",
+    "model": "Could you help me with my luggage?",
+    "check": "对方知道你需要哪种帮助吗？",
+    "why": "help someone with something 可以用来请求具体的帮助。"
+  },
+  "hotel-facilities": {
+    "intro": "你知道在哪里吃早餐，想确认费用是否包含在预订里。",
+    "line": "Breakfast is served downstairs. Please check the times on your welcome card.",
+    "task": "问房价是否包含早餐。",
+    "hint": "把地点信息换成是否包含的询问。",
+    "model": "Is breakfast included in my booking?",
+    "check": "你问的是早餐费用还是用餐地点？",
+    "why": "included in 指包含在内。提到餐厅位置并不能说明费用。"
+  },
+  "room-issue": {
+    "intro": "这次空调没问题，但刷房卡打不开门。",
+    "line": "What is the issue with the room?",
+    "task": "告诉前台你的房卡不能用。",
+    "hint": "指出出问题的物件，再说不能工作。",
+    "model": "My key card is not working.",
+    "check": "你有没有把主语换成房卡？",
+    "why": "把设备换成 key card，仍可沿用 is not working。"
+  },
+  "hotel-checkout": {
+    "intro": "账单已核对。离开酒店前，你还有半天时间。",
+    "line": "Let us review your bill before you check out.",
+    "task": "请前台允许你把行李寄存到今天下午。",
+    "hint": "说明行李和想寄存到什么时候。",
+    "model": "Can I leave my luggage here until this afternoon?",
+    "check": "是否说清了寄存结束的时间？",
+    "why": "until 表示持续到某一时间，不是要求某时以前完成。"
+  },
+  "appointment": {
+    "intro": "模拟预约。你希望尽早约到，不需要提供真实信息。",
+    "line": "Let me check the available times for you.",
+    "task": "问接待员最早什么时候有空位。",
+    "hint": "强调最早可约的时间。",
+    "model": "What is the earliest availability?",
+    "check": "你问的是最早的空位吗？",
+    "why": "earliest availability 是最早可安排的时间，不等同于开门时间。"
+  },
+  "symptoms": {
+    "intro": "模拟就诊。角色设定为站起来时疼痛加重。",
+    "line": "Thank you. Has it changed since it started?",
+    "task": "按角色设定说明站起来时会更严重。",
+    "hint": "说清变化方向和发生条件。",
+    "model": "It gets worse when I stand up.",
+    "check": "变化方向和动作有没有说反？",
+    "why": "worse 指更严重，when 用来引出发生的情形。本题只练习表达。"
+  },
+  "medical-history": {
+    "intro": "模拟问诊。本题角色有青霉素过敏史。",
+    "line": "Please tell me about any medicines you take and any known allergies.",
+    "task": "按角色设定告知对方青霉素过敏。",
+    "hint": "说出过敏和角色指定的药物，不填个人资料。",
+    "model": "I am allergic to penicillin.",
+    "check": "药物名称和过敏关系有没有说清？",
+    "why": "allergic to 表示对某物过敏，与正在服药不同。仅练习模拟对话。"
+  },
+  "clarification": {
+    "intro": "只听一遍很难记住这些说明，你希望得到文字版。",
+    "line": "Please ask if anything is unclear. We can go over the instructions again.",
+    "task": "礼貌地请求书面说明。",
+    "hint": "想要的是一份能带走的文字说明。",
+    "model": "Could I have the instructions in writing?",
+    "check": "你提出了书面要求吗？",
+    "why": "in writing 指以书面形式提供，repeat 只是重复。"
+  },
+  "follow-up": {
+    "intro": "模拟预约。你需要换一个复诊时间。",
+    "line": "Before you leave, let us confirm the follow-up appointment and contact details.",
+    "task": "询问能否调整预约时间。",
+    "hint": "问是否能重新安排，暂不承诺新时间。",
+    "model": "Can I reschedule the appointment?",
+    "check": "你想改时间还是取消预约？",
+    "why": "reschedule 是重新安排，cancel 则是取消。"
+  },
+  "office-plan": {
+    "intro": "同事已说清工作顺序，你还不确定什么时候交付。",
+    "line": "Start by checking the data, then update the slides.",
+    "task": "请对方确认截止日期。",
+    "hint": "从先后顺序转到交付时间。",
+    "model": "Could we confirm the deadline?",
+    "check": "是否明确问到截止日期？",
+    "why": "deadline 说的是截止时间，priority 指优先级。"
+  },
+  "office-clarify": {
+    "intro": "同事说报告在范围内，但没有展开具体要求。",
+    "line": "The report is in scope, but the full redesign is not.",
+    "task": "请同事解释眼前这一条要求。",
+    "hint": "把大范围缩到某一条要求。",
+    "model": "Could you explain this requirement?",
+    "check": "对方知道你希望解释哪类信息吗？",
+    "why": "requirement 指具体要求，scope 指整体范围。"
+  },
+  "office-meeting": {
+    "intro": "提出顾虑后，你想给出一个范围更小的起步建议。",
+    "line": "We have two options. What concerns should we consider?",
+    "task": "建议大家考虑先走更小的一步。",
+    "hint": "以商量的口吻提出缩小第一步。",
+    "model": "Could we consider a smaller first step?",
+    "check": "你提出了可讨论的行动建议吗？",
+    "why": "Could we consider 比直接要求改方案更委婉，smaller 表示缩小起步范围。"
+  },
+  "office-update": {
+    "intro": "这次项目进度落后，原因是所需数据还没拿到。",
+    "line": "Where do you need support?",
+    "task": "说明进度落后，并指出缺少数据这个原因。",
+    "hint": "先说进度，再接原因，不要虚构日期。",
+    "model": "We are behind schedule because the data is missing.",
+    "check": "延期与缺数据两点都提到了吗？",
+    "why": "behind schedule 表示落后于计划，because 引出原因。"
+  },
+  "office-handoff": {
+    "intro": "交接时有一项任务还没指定负责人。",
+    "line": "Before we finish, let us confirm the action items and owners.",
+    "task": "确认谁是这项任务的负责人。",
+    "hint": "从跟进时间换到责任人。",
+    "model": "Who is the owner of this action item?",
+    "check": "能听出你在确认谁负责吗？",
+    "why": "owner 在项目语境里指负责人。when 询问时间，who 询问人。"
+  },
+  "office-explore": {
+    "intro": "团队简报即将开始，你希望大家都能看到计划。",
+    "line": "Morning! Take a look around. We will use the whiteboard for our team briefing.",
+    "task": "提议一起把计划写到白板上。",
+    "hint": "先提议一起行动，再指出位置。",
+    "model": "Let us put the plan on the whiteboard.",
+    "check": "你有没有说清要放什么，放在哪里？",
+    "why": "put ... on ... 连接内容和位置。Let us 在这里引出共同建议。"
+  }
+}
